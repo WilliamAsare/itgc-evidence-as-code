@@ -1,0 +1,131 @@
+"""Run configuration.
+
+Everything that an auditor would set per engagement lives here: the entity,
+the audit period, SLAs, sample sizes, the selection seed and source locations.
+Nothing period- or entity-specific is hardcoded in controls or the engine.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from datetime import date
+from importlib import resources
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Frequency = Literal[
+    "annual", "quarterly", "monthly", "weekly", "daily", "recurring", "continuous"
+]
+
+DEFAULT_SAMPLE_SIZES: dict[str, int] = {
+    "annual": 1,
+    "quarterly": 2,
+    "monthly": 2,
+    "weekly": 5,
+    "daily": 20,
+    "recurring": 25,
+}
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class AuditPeriod(_Strict):
+    start: date
+    end: date
+    label: str = Field(description="How the period is referred to in workpapers, e.g. FY2026")
+
+    @model_validator(mode="after")
+    def _ordered(self) -> AuditPeriod:
+        if self.end < self.start:
+            raise ValueError("audit period end is before start")
+        return self
+
+    def contains(self, d: date) -> bool:
+        return self.start <= d <= self.end
+
+
+class SamplingConfig(_Strict):
+    seed: int = Field(description="Documented seed; selection is reproducible from it")
+    sizes: dict[str, int] = Field(default_factory=lambda: dict(DEFAULT_SAMPLE_SIZES))
+
+
+class SLAConfig(_Strict):
+    access_review_signoff_days: int = Field(
+        30, description="Calendar days after quarter end by which the review must be signed off"
+    )
+    access_review_removal_business_days: int = Field(
+        5, description="Business days from reviewer decision to removal of flagged access"
+    )
+    termination_removal_business_days: int = 1
+
+
+class AwsConfig(_Strict):
+    profile: str | None = None
+    region: str = "us-east-1"
+
+
+class GitHubConfig(_Strict):
+    org: str | None = None
+    production_repos: list[str] = Field(default_factory=list)
+    production_branch: str = "main"
+
+
+class SourceFiles(_Strict):
+    """Client-provided reports (IPE). Relative paths resolve against the config file."""
+
+    hr_roster: Path | None = None
+    identity_map: Path | None = None
+    access_review_header: Path | None = None
+    access_review_lines: Path | None = None
+
+
+class EngagementInfo(_Strict):
+    entity: str
+    prepared_by: str = "ITGC Evidence-as-Code (automated)"
+
+
+class RunConfig(_Strict):
+    engagement: EngagementInfo
+    period: AuditPeriod
+    sampling: SamplingConfig
+    sla: SLAConfig = Field(default_factory=lambda: SLAConfig.model_validate({}))
+    holidays: list[date] = Field(default_factory=list)
+    aws: AwsConfig = Field(default_factory=AwsConfig)
+    github: GitHubConfig = Field(default_factory=GitHubConfig)
+    sources: SourceFiles = Field(default_factory=SourceFiles)
+    # Set by the loader, not by the YAML author.
+    base_dir: Path = Field(default=Path("."), exclude=True)
+    source_sha256: str = Field(default="", exclude=True)
+
+    def resolve(self, p: Path | None) -> Path | None:
+        if p is None:
+            return None
+        return p if p.is_absolute() else (self.base_dir / p).resolve()
+
+    def sample_size(self, frequency: str) -> int:
+        try:
+            return self.sampling.sizes[frequency]
+        except KeyError as exc:
+            raise KeyError(f"no sample size configured for frequency {frequency!r}") from exc
+
+
+def load_config(path: Path) -> RunConfig:
+    raw = path.read_bytes()
+    data = yaml.safe_load(raw)
+    cfg = RunConfig.model_validate(data)
+    return cfg.model_copy(
+        update={"base_dir": path.parent.resolve(), "source_sha256": hashlib.sha256(raw).hexdigest()}
+    )
+
+
+def demo_data_dir() -> Path:
+    return Path(str(resources.files("itgc") / "data" / "demo"))
+
+
+def load_demo_config() -> RunConfig:
+    return load_config(demo_data_dir() / "itgc.demo.yaml")

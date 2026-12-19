@@ -1,0 +1,98 @@
+# ITGC Evidence-as-Code
+
+Most "compliance automation" pulls a list of users and calls it evidence. An
+external auditor can't rely on that list until they know it is **complete and
+accurate**. That is the IPE (information produced by the entity) problem, and
+it is where ITGC testing usually stalls.
+
+This tool treats every population as IPE:
+
+- **Raw output is saved before parsing and hashed (SHA-256).** Each file is
+  recorded with the exact API call or report, the UTC timestamp, the identity
+  that ran it, and its record count.
+- **Each population is reconciled to an independent source** before any
+  testing. For example, IAM `ListUsers` vs the credential report, or the access
+  review listing vs IAM as at the listing date.
+- **An unreconciled difference is an IPE exception.** It is written into the
+  workpaper first, and the control is **never concluded "Effective"** while one
+  is open. The workpaper lists the alternative procedures that would be needed.
+
+The output is a Big 4-style Excel workpaper per control (Summary, Population,
+IPE Validation, Sample, Test Results, Exceptions), a roll-up with a deficiency
+listing, and a one-page Markdown summary.
+
+## 30-second demo
+
+Synthetic data, no credentials:
+
+```bash
+python -m venv .venv && source .venv/Scripts/activate   # Windows Git Bash / MSYS2
+pip install -e .
+itgc run --demo --full-population
+```
+
+The demo finds that the Q4 access review listing is missing two accounts that
+existed in IAM. AC-01 is therefore reported as *Not concluded: IPE exception
+unresolved*, even though testing still found a self-review and unactioned
+removals. See [docs/demo-data.md](docs/demo-data.md) for every planted exception.
+
+```bash
+itgc verify runs/<run id>     # recompute every evidence hash and the manifest hash
+itgc list-controls
+```
+
+## Options that matter to an auditor
+
+| Option | Effect |
+|---|---|
+| `--full-population` | Also tests attributes that can be evaluated automatically for every occurrence outside the sample. The sample remains the test of record; deviations found outside it are listed separately on the Exceptions tab and prevent an "Effective" conclusion. |
+| `--strict-ipe` | Does not test a control at all while its population has an unresolved IPE exception (the default is to test and qualify the result). |
+| `--config itgc.yaml` | Engagement settings: audit period, sampling seed, SLAs, holidays, AWS profile, client report paths. See `itgc.example.yaml`. |
+
+Sampling is random with a documented seed (`"<seed>:<control id>"`). Rerunning
+with the same configuration reproduces the selection exactly.
+
+## Run output
+
+```
+runs/<run id>/
+  run_manifest.json (+ .sha256)  tool version, config + hash, seed, every evidence record
+  evidence/SHA256SUMS            verifiable with sha256sum, no tool needed
+  evidence/aws/iam/...           raw API output, byte-for-byte
+  evidence/client/...            client-provided reports, byte-for-byte
+  workpapers/AC-01_User_access_review.xlsx
+  ITGC_Rollup.xlsx
+  summary.md
+```
+
+## Controls
+
+| Phase | Controls | Status |
+|---|---|---|
+| 1 | AC-01 user access review | Done |
+| 1 | AC-02, AC-03, CM-01 | Next |
+| 2-5 | See the project spec | Planned |
+
+Each control is a plugin: a folder under `src/itgc/controls/` with a
+`definition.yaml` (objective, risk, attributes, IPE checks, in audit language)
+and a `control.py`. The engine discovers controls automatically. Controls
+depend on capabilities (`IdentityDirectory`, `HRSystem`, `AccessReviewSource`),
+not vendors, so Entra ID or Okta can be added as adapters later.
+
+## Safety
+
+- **Read-only, enforced:** a botocore hook rejects any AWS operation outside a
+  read-only allow-list before the request is sent.
+- **No credentials in config:** AWS auth comes from your profile or environment.
+- **Run output is git-ignored.**
+
+## Development
+
+Requires Python 3.11+.
+
+```bash
+pip install -e ".[dev]"
+pytest
+ruff check src tests scripts && mypy
+python scripts/generate_demo_data.py   # regenerate fixtures (byte-stable)
+```

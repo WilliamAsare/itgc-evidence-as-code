@@ -1,0 +1,218 @@
+"""Client-provided reports (HR, identity map, access review sign-offs).
+
+These are IPE in the classic sense: reports the entity produces and hands to
+the auditor. Each file may carry a sidecar `<file>.meta.yaml` documenting how
+it was produced (report name, system, parameters, who ran it and when). The
+file is copied byte-for-byte into the evidence store and hashed before parsing.
+Rows are validated strictly; a malformed row fails the run with its line number.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Annotated, Any, Literal, TypeVar
+
+import yaml
+from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
+
+from itgc.adapters.capabilities import (
+    Employee,
+    IdentityLink,
+    ReviewHeader,
+    ReviewLine,
+)
+from itgc.ipe.evidence_store import EvidenceStore
+from itgc.ipe.models import Sourced
+
+
+def _blank_to_none(v: Any) -> Any:
+    return None if isinstance(v, str) and v.strip() == "" else v
+
+
+Opt = Annotated[Any, BeforeValidator(_blank_to_none)]
+OptStr = Annotated[str | None, BeforeValidator(_blank_to_none)]
+OptDate = Annotated[date | None, BeforeValidator(_blank_to_none)]
+
+
+class _Row(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class EmployeeRow(_Row):
+    emp_id: str
+    full_name: str
+    email: str
+    department: str
+    title: str
+    manager_emp_id: OptStr = None
+    hire_date: date
+    termination_date: OptDate = None
+    status: Literal["Active", "Terminated", "Leave"]
+
+
+class IdentityLinkRow(_Row):
+    emp_id: str
+    iam_user: OptStr = None
+    github_login: OptStr = None
+
+
+class ReviewHeaderRow(_Row):
+    review_id: str
+    period_label: str
+    quarter_end: date
+    listing_extract_date: date
+    listing_record_count: int
+    reviewer_of_record_email: str
+    signoff_date: OptDate = None
+    signoff_by_email: OptStr = None
+
+
+class ReviewLineRow(_Row):
+    review_id: str
+    principal_name: str
+    principal_type: Literal["user", "role"]
+    owner_email: OptStr = None
+    reviewer_email: str
+    decision: Literal["Retain", "Revoke"]
+    decision_date: date
+    removal_ticket: OptStr = None
+    removal_date: OptDate = None
+    comment: OptStr = None
+
+
+class ReportFormatError(ValueError):
+    pass
+
+
+R = TypeVar("R", bound=_Row)
+
+
+def parse_rows(raw: bytes, model: type[R], source: str) -> list[R]:
+    reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    expected = set(model.model_fields)
+    got = set(reader.fieldnames or [])
+    if got != expected:
+        raise ReportFormatError(
+            f"{source}: columns {sorted(got)} do not match expected {sorted(expected)}"
+        )
+    rows: list[R] = []
+    for lineno, r in enumerate(reader, start=2):
+        try:
+            rows.append(model.model_validate(r))
+        except ValidationError as exc:
+            raise ReportFormatError(f"{source} line {lineno}: {exc}") from exc
+    return rows
+
+
+@dataclass
+class ReportMeta:
+    report_name: str
+    source_system: str
+    parameters: dict[str, Any]
+    generated_by: str | None
+    generated_at: datetime | None
+    provided_by: str | None
+
+    @classmethod
+    def load(cls, path: Path) -> ReportMeta:
+        sidecar = path.with_name(path.name + ".meta.yaml")
+        if not sidecar.exists():
+            return cls(path.name, "Client-provided file (no report metadata supplied)", {}, None,
+                       None, None)
+        m = yaml.safe_load(sidecar.read_text(encoding="utf-8")) or {}
+        gen = m.get("generated_at")
+        gen_dt = None
+        if gen is not None:
+            gen_dt = gen if isinstance(gen, datetime) else datetime.fromisoformat(str(gen))
+            gen_dt = gen_dt if gen_dt.tzinfo else gen_dt.replace(tzinfo=UTC)
+        return cls(
+            report_name=m.get("report_name", path.name),
+            source_system=m.get("source_system", "Client-provided file"),
+            parameters=m.get("parameters", {}) or {},
+            generated_by=m.get("generated_by"),
+            generated_at=gen_dt,
+            provided_by=m.get("provided_by"),
+        )
+
+
+@dataclass
+class CsvReport:
+    path: Path
+    store: EvidenceStore
+    evidence_relpath: str
+    _cache: dict[str, Sourced[Any]] = field(default_factory=dict)
+
+    def load(self, model: type[R]) -> Sourced[list[R]]:
+        if "rows" in self._cache:
+            hit = self._cache["rows"]
+            self.store.tag_active(hit.evidence)
+            return hit
+        if not self.path.exists():
+            raise FileNotFoundError(f"source report not found: {self.path}")
+        started = datetime.now(UTC)
+        raw = self.path.read_bytes()
+        meta = ReportMeta.load(self.path)
+        rows = parse_rows(raw, model, self.path.name)
+        ev = self.store.capture(
+            relpath=self.evidence_relpath,
+            raw=raw,
+            source_system=meta.source_system,
+            adapter="csv_report",
+            call=f'Client-provided report "{meta.report_name}" ({self.path.name})',
+            parameters=meta.parameters,
+            started_at=started,
+            completed_at=datetime.now(UTC),
+            record_count=len(rows),
+            source_as_of=meta.generated_at,
+            caller_identity=meta.generated_by,
+            provided_by=meta.provided_by,
+            notes="DEMO: synthetic report." if self.store.mode == "demo" else "",
+        )
+        self.store.tag_active(ev)
+        sourced: Sourced[list[R]] = Sourced(rows, ev)
+        self._cache["rows"] = sourced
+        return sourced
+
+
+def _convert(sourced: Sourced[list[Any]], fn: Any) -> Sourced[list[Any]]:
+    return Sourced([fn(r) for r in sourced.value], sourced.evidence)
+
+
+@dataclass
+class HrCsv:
+    report: CsvReport
+
+    def roster(self) -> Sourced[list[Employee]]:
+        return _convert(
+            self.report.load(EmployeeRow), lambda r: Employee(**r.model_dump())
+        )
+
+
+@dataclass
+class IdentityMapCsv:
+    report: CsvReport
+
+    def links(self) -> Sourced[list[IdentityLink]]:
+        return _convert(
+            self.report.load(IdentityLinkRow), lambda r: IdentityLink(**r.model_dump())
+        )
+
+
+@dataclass
+class AccessReviewCsv:
+    header_report: CsvReport
+    line_report: CsvReport
+
+    def headers(self) -> Sourced[list[ReviewHeader]]:
+        return _convert(
+            self.header_report.load(ReviewHeaderRow), lambda r: ReviewHeader(**r.model_dump())
+        )
+
+    def lines(self) -> Sourced[list[ReviewLine]]:
+        return _convert(
+            self.line_report.load(ReviewLineRow), lambda r: ReviewLine(**r.model_dump())
+        )

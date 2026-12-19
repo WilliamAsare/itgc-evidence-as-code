@@ -1,0 +1,744 @@
+"""Deterministic generator for the bundled synthetic demo data.
+
+Run:  python scripts/generate_demo_data.py
+
+Output is committed under src/itgc/data/demo/ and is byte-stable: running the
+generator twice produces identical files (and therefore identical SHA-256
+hashes). No randomness is used; every record is derived from the tables below.
+
+The entity, Kestrel Ledger, Inc., and every person in it are fictional.
+The planted exceptions are documented in docs/demo-data.md and asserted by
+tests/test_demo_end_to_end.py.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from itgc.ipe.evidence_store import json_bytes
+
+OUT = Path(__file__).resolve().parents[1] / "src" / "itgc" / "data" / "demo"
+ACCOUNT = "210987654321"
+DOMAIN = "kestrelledger.example"
+CAPTURED_AT = datetime(2026, 12, 19, 15, 30, 14, tzinfo=UTC)
+CR_GENERATED = datetime(2026, 12, 19, 15, 29, 58, tzinfo=UTC)
+CALLER = f"arn:aws:sts::{ACCOUNT}:assumed-role/ITGC-Audit-ReadOnly/itgc-evidence"
+
+AWS = "arn:aws:iam::aws:policy/"
+CUST = f"arn:aws:iam::{ACCOUNT}:policy/"
+
+
+def ts(y: int, m: int, d: int, h: int = 9, mi: int = 0, s: int = 0) -> datetime:
+    return datetime(y, m, d, h, mi, s, tzinfo=UTC)
+
+
+def iam_id(prefix: str, name: str) -> str:
+    return prefix + hashlib.sha256(name.encode()).hexdigest()[:17].upper()
+
+
+def email(username_or_first: str, last: str | None = None) -> str:
+    if last is None:
+        return f"{username_or_first}@{DOMAIN}"
+    return f"{username_or_first.lower()}.{last.lower()}@{DOMAIN}"
+
+
+# ---------------------------------------------------------------------------
+# Policies
+# ---------------------------------------------------------------------------
+
+ALLOW_ALL = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}
+
+
+def _allow(actions: list[str], resource: str = "*") -> dict[str, Any]:
+    return {
+        "Version": "2012-10-17",
+        "Statement": [{"Effect": "Allow", "Action": actions, "Resource": resource}],
+    }
+
+
+MANAGED_POLICIES: dict[str, tuple[str, dict[str, Any]]] = {
+    AWS + "AdministratorAccess": ("AdministratorAccess", ALLOW_ALL),
+    AWS + "SecurityAudit": ("SecurityAudit", _allow(["iam:Get*", "iam:List*", "cloudtrail:Describe*", "config:Describe*"])),
+    AWS + "ReadOnlyAccess": ("ReadOnlyAccess", _allow(["*:Describe*", "*:Get*", "*:List*"])),
+    AWS + "service-role/AWSBackupServiceRolePolicyForBackup": (
+        "AWSBackupServiceRolePolicyForBackup", _allow(["backup:*", "rds:CreateDBSnapshot", "ec2:CreateSnapshot"])),
+    AWS + "service-role/AWSLambdaBasicExecutionRole": (
+        "AWSLambdaBasicExecutionRole", _allow(["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"])),
+    AWS + "service-role/AmazonECSTaskExecutionRolePolicy": (
+        "AmazonECSTaskExecutionRolePolicy", _allow(["ecr:GetAuthorizationToken", "ecr:BatchGetImage", "logs:PutLogEvents"])),
+    CUST + "EngineeringDeveloper": (
+        "EngineeringDeveloper", _allow(["ecs:Describe*", "ecs:List*", "logs:Get*", "logs:FilterLogEvents", "s3:GetObject", "s3:ListBucket"])),
+    CUST + "DataPlatformAccess": (
+        "DataPlatformAccess", _allow(["glue:*", "athena:*", "s3:GetObject", "s3:PutObject", "s3:ListBucket"], "arn:aws:s3:::kestrel-datalake*")),
+    CUST + "FinanceReportingReadOnly": (
+        "FinanceReportingReadOnly", _allow(["quicksight:Describe*", "quicksight:List*", "s3:GetObject"], "arn:aws:s3:::kestrel-finance-reports*")),
+    CUST + "ITSupportOperations": (
+        "ITSupportOperations", _allow(["ec2:Describe*", "ec2:StartInstances", "ec2:StopInstances", "ssm:StartSession"])),
+    CUST + "ReconBatchRuntime": (
+        "ReconBatchRuntime", _allow(["s3:GetObject", "s3:PutObject", "sqs:SendMessage"], "arn:aws:s3:::kestrel-recon*")),
+    CUST + "CIDeployPipeline": ("CIDeployPipeline", _allow(["ecs:UpdateService", "ecr:PutImage", "iam:PassRole"])),
+    CUST + "BackupAgent": ("BackupAgent", _allow(["backup:StartBackupJob", "backup:Describe*"])),
+    CUST + "ReportingExtract": ("ReportingExtract", _allow(["rds-data:ExecuteStatement", "s3:PutObject"])),
+    CUST + "MonitoringRead": ("MonitoringRead", _allow(["cloudwatch:Get*", "cloudwatch:List*"])),
+    CUST + "LegacyFtpDrop": ("LegacyFtpDrop", _allow(["s3:PutObject"], "arn:aws:s3:::kestrel-ftp-drop/*")),
+    CUST + "TerraformPlanApply": ("TerraformPlanApply", _allow(["ec2:*", "ecs:*", "rds:*", "s3:*", "iam:PassRole"])),
+    CUST + "DatadogIntegration": ("DatadogIntegration", _allow(["cloudwatch:Get*", "tag:GetResources"])),
+    CUST + "GlueReporting": ("GlueReporting", _allow(["glue:StartJobRun", "glue:Get*"])),
+    CUST + "QuickSightFinance": ("QuickSightFinance", _allow(["quicksight:*"])),
+}
+
+GROUPS: dict[str, list[str]] = {
+    "Admins": [AWS + "AdministratorAccess"],
+    "Engineering": [CUST + "EngineeringDeveloper"],
+    "DataEngineering": [CUST + "DataPlatformAccess"],
+    "FinanceReporting": [CUST + "FinanceReportingReadOnly"],
+    "SecurityAudit": [AWS + "SecurityAudit"],
+    "ITSupport": [CUST + "ITSupportOperations"],
+}
+GROUP_CREATED = ts(2019, 4, 2, 10)
+
+# ---------------------------------------------------------------------------
+# People
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Person:
+    first: str
+    last: str
+    dept: str
+    title: str
+    hire: date
+    iam: str | None = None
+    iam_created: datetime | None = None
+    groups: list[str] = field(default_factory=list)
+    inline: dict[str, Any] = field(default_factory=dict)
+    mfa: bool = True
+    key: tuple[datetime, datetime | None] | None = None  # (last_rotated, last_used)
+    password_last_used: datetime | None = None
+    term: date | None = None
+    iam_deleted: date | None = None
+    github: str | None = None
+    manager: str | None = None  # iam-style handle of the manager, resolved to emp_id
+    emp_id: str = ""
+
+    @property
+    def email(self) -> str:
+        return email(self.first, self.last)
+
+    @property
+    def handle(self) -> str:
+        return f"{self.first[0].lower()}.{self.last.lower()}"
+
+
+P = Person
+# Named people that carry planted conditions or key roles.
+PEOPLE: list[Person] = [
+    P("Priya", "Raman", "Finance", "Chief Financial Officer", date(2019, 2, 4),
+      iam="p.raman", iam_created=ts(2019, 3, 11, 14), groups=["FinanceReporting"],
+      password_last_used=ts(2026, 12, 15, 17, 2)),
+    P("Marcus", "Okafor", "IT", "IT Manager", date(2019, 3, 1),
+      iam="m.okafor", iam_created=ts(2019, 3, 5, 10, 12), groups=["Admins"],
+      password_last_used=ts(2026, 12, 18, 8, 41), manager="p.raman"),
+    P("Lena", "Fischer", "Security", "Security Lead", date(2020, 6, 15),
+      iam="l.fischer", iam_created=ts(2020, 6, 15, 13, 3), groups=["Admins", "SecurityAudit"],
+      password_last_used=ts(2026, 12, 17, 11, 20), manager="m.okafor", github="lfischer-kl"),
+    # AC-03 (Phase 1): admin-equivalent user without MFA.
+    P("Patrick", "Osei", "IT", "Cloud Platform Engineer", date(2021, 9, 7),
+      iam="p.osei", iam_created=ts(2021, 9, 8, 9, 30), groups=["Admins"], mfa=False,
+      password_last_used=ts(2026, 12, 16, 14, 55), manager="m.okafor", github="posei-ops"),
+    # AC-03 (Phase 1): admin-equivalent via inline Action:* Resource:* policy.
+    P("Remy", "Dubois", "IT", "Site Reliability Engineer", date(2022, 1, 10),
+      iam="r.dubois", iam_created=ts(2022, 1, 10, 15, 47), groups=["Engineering"],
+      inline={"ops-break-glass-temp": ALLOW_ALL},
+      key=(ts(2026, 10, 2, 12), ts(2026, 12, 18, 22, 4)),
+      password_last_used=ts(2026, 12, 18, 9, 12), manager="m.okafor", github="rdubois"),
+    # AC-01: new hire whose account is missing from the Q4 review listing.
+    P("Dana", "Whitfield", "Data", "Senior Data Engineer", date(2026, 8, 3),
+      iam="d.whitfield", iam_created=ts(2026, 8, 3, 16, 21), groups=["DataEngineering"],
+      password_last_used=ts(2026, 12, 18, 15, 3), manager="q.zhang", github="dwhitfield-data"),
+    # AC-01 + AC-02: terminated 2026-05-15, never removed; revoke decisions not actioned.
+    P("Thanh", "Nguyen", "Engineering", "Software Engineer", date(2021, 4, 12),
+      iam="t.nguyen", iam_created=ts(2021, 4, 12, 11, 8), groups=["Engineering"],
+      key=(ts(2026, 3, 9, 10), ts(2026, 11, 30, 2, 17)),
+      password_last_used=ts(2026, 5, 14, 16, 40), term=date(2026, 5, 15),
+      manager="w.chen", github="tnguyen-dev"),
+    P("Nikhil", "Patel", "Engineering", "Software Engineer", date(2026, 2, 9),
+      iam="n.patel", iam_created=ts(2026, 2, 9, 14, 2), groups=["Engineering"],
+      password_last_used=ts(2026, 12, 17, 10, 5), manager="w.chen", github="npatel-kl"),
+    P("Emma", "Morrison", "Finance", "Financial Analyst", date(2026, 5, 18),
+      iam="e.morrison", iam_created=ts(2026, 5, 18, 13, 30), groups=["FinanceReporting"],
+      password_last_used=ts(2026, 12, 11, 16, 0), manager="g.lee"),
+    P("Yuki", "Tanaka", "Engineering", "Software Engineer", date(2026, 11, 2),
+      iam="y.tanaka", iam_created=ts(2026, 11, 2, 15, 15), groups=["Engineering"],
+      password_last_used=ts(2026, 12, 18, 13, 44), manager="w.chen", github="ytanaka-kl"),
+    # Terminated in the period, account removed (dates drive AC-01 explanations and AC-02).
+    P("Rosa", "Castillo", "Finance", "Accountant", date(2020, 2, 3),
+      iam="r.castillo", iam_created=ts(2020, 2, 3, 10), groups=["FinanceReporting"],
+      term=date(2026, 2, 27), iam_deleted=date(2026, 3, 4), manager="g.lee"),
+    P("Brian", "Holt", "Engineering", "Software Engineer", date(2022, 7, 11),
+      iam="b.holt", iam_created=ts(2022, 7, 11, 9), groups=["Engineering"],
+      term=date(2026, 8, 14), iam_deleted=date(2026, 8, 17), manager="w.chen", github="bholt"),
+    P("Samuel", "Mensah", "Data", "Data Analyst", date(2021, 1, 18),
+      iam="s.mensah", iam_created=ts(2021, 1, 18, 9), groups=["DataEngineering"],
+      term=date(2025, 11, 7), iam_deleted=date(2025, 11, 7), manager="q.zhang"),
+    P("Anna", "Kowalski", "Engineering", "QA Engineer", date(2022, 3, 7),
+      iam="a.kowalski", iam_created=ts(2022, 3, 7, 9), groups=["Engineering"],
+      term=date(2026, 1, 16), iam_deleted=date(2026, 1, 16), manager="w.chen", github="akowalski"),
+    P("Gabriel", "Ferreira", "IT", "IT Support Specialist", date(2023, 5, 1),
+      iam="g.ferreira", iam_created=ts(2023, 5, 1, 9), groups=["ITSupport"],
+      term=date(2026, 6, 30), iam_deleted=date(2026, 6, 30), manager="m.okafor"),
+    P("Henrik", "Lindqvist", "Engineering", "Senior Software Engineer", date(2020, 10, 5),
+      iam="h.lindqvist", iam_created=ts(2020, 10, 5, 9), groups=["Engineering"],
+      term=date(2026, 9, 11), iam_deleted=date(2026, 9, 14), manager="w.chen", github="hlindqvist"),
+    P("Olu", "Adeyemi", "Sales", "Account Executive", date(2024, 1, 8),
+      term=date(2026, 3, 20), manager="v.marsh"),
+    P("Clara", "Duarte", "Data", "Data Engineer", date(2023, 2, 13),
+      iam="c.duarte", iam_created=ts(2023, 2, 13, 9), groups=["DataEngineering"],
+      term=date(2026, 4, 24), iam_deleted=date(2026, 4, 24), manager="q.zhang", github="cduarte"),
+    # Still employed; AWS access revoked through the access review.
+    P("Kieran", "Brennan", "Support", "Customer Support Lead", date(2021, 6, 1),
+      iam="k.brennan", iam_created=ts(2021, 6, 1, 9), groups=["ITSupport"],
+      iam_deleted=date(2026, 1, 13), manager="v.marsh"),
+    P("Javier", "Alvarez", "Sales", "Sales Operations Analyst", date(2020, 9, 14),
+      iam="j.alvarez", iam_created=ts(2020, 9, 14, 9), groups=["FinanceReporting"],
+      iam_deleted=date(2026, 5, 11), manager="v.marsh"),
+]
+
+# Filler: current IAM users with no planted condition.
+FILLER_IAM = [
+    ("Avery", "Brooks", "Engineering", "Software Engineer", "Engineering", "abrooks-kl"),
+    ("Ben", "Choi", "Engineering", "Software Engineer", "Engineering", "bchoi"),
+    ("Carla", "Ward", "Engineering", "Senior Software Engineer", "Engineering", "cward-kl"),
+    ("Daniel", "Ibrahim", "Engineering", "Software Engineer", "Engineering", "dibrahim"),
+    ("Elena", "Santos", "Data", "Data Engineer", "DataEngineering", "esantos-data"),
+    ("Felix", "Nakamura", "Engineering", "Software Engineer", "Engineering", "fnakamura"),
+    ("Grace", "Lee", "Finance", "Controller", "FinanceReporting", None),
+    ("Hannah", "Kim", "Finance", "Senior Accountant", "FinanceReporting", None),
+    ("Ivan", "Rossi", "Engineering", "Software Engineer", "Engineering", "irossi"),
+    ("Julia", "Murphy", "Data", "Analytics Engineer", "DataEngineering", "jmurphy-kl"),
+    ("Kevin", "Walsh", "Engineering", "Software Engineer", "Engineering", "kwalsh-dev"),
+    ("Lucie", "Moreau", "Security", "Security Analyst", "SecurityAudit", "lmoreau-sec"),
+    ("Maya", "Haddad", "Engineering", "Staff Software Engineer", "Engineering", "mhaddad"),
+    ("Nils", "Berg", "Engineering", "Software Engineer", "Engineering", "nberg-kl"),
+    ("Oscar", "Reyes", "IT", "Systems Administrator", "Admins", None),
+    ("Paula", "Silva", "Finance", "Payroll Specialist", "FinanceReporting", None),
+    ("Qing", "Zhang", "Data", "Data Engineering Manager", "DataEngineering", "qzhang-data"),
+    ("Rahul", "Khan", "Engineering", "Software Engineer", "Engineering", "rkhan-kl"),
+    ("Sofia", "Novak", "Engineering", "Software Engineer", "Engineering", "snovak"),
+    ("Tom", "Baker", "IT", "IT Support Specialist", "ITSupport", None),
+    ("Uche", "Eze", "Engineering", "Software Engineer", "Engineering", "ueze-kl"),
+    ("Vera", "Horvat", "Finance", "Revenue Accountant", "FinanceReporting", None),
+    ("Wei", "Chen", "Engineering", "Director of Engineering", "Engineering", "wchen-kl"),
+    ("Ximena", "Ortiz", "Data", "Data Analyst", "DataEngineering", None),
+]
+
+# Filler: employees with no AWS access.
+FILLER_OTHER = [
+    ("Victor", "Marsh", "Sales", "VP Sales"),
+    ("Amara", "Obi", "Sales", "Account Executive"),
+    ("Liam", "Doyle", "Sales", "Sales Development Rep"),
+    ("Sara", "Lindgren", "Marketing", "Marketing Manager"),
+    ("Mateo", "Cruz", "Marketing", "Content Specialist"),
+    ("Noor", "Hassan", "HR", "HR Director"),
+    ("Ella", "Grant", "HR", "HR Generalist"),
+    ("Tariq", "Aziz", "Legal", "General Counsel"),
+    ("Ruth", "Klein", "Legal", "Paralegal"),
+    ("Owen", "Price", "Support", "Support Specialist"),
+    ("Mei", "Lin", "Support", "Support Specialist"),
+    ("Jonas", "Weber", "Operations", "Operations Manager"),
+    ("Chloe", "Martin", "Operations", "Office Manager"),
+    ("Isaac", "Boateng", "Finance", "AP Specialist"),
+    ("Zoe", "Fraser", "Executive", "Chief Executive Officer"),
+    ("Andre", "Lopes", "Sales", "Account Executive"),
+]
+
+MANAGERS = {"Engineering": "w.chen", "Data": "q.zhang", "Finance": "g.lee", "IT": "m.okafor",
+            "Security": "l.fischer", "Sales": "v.marsh", "Marketing": "z.fraser",
+            "HR": "n.hassan", "Legal": "z.fraser", "Support": "v.marsh",
+            "Operations": "z.fraser", "Executive": None}
+
+
+def build_people() -> list[Person]:
+    people = list(PEOPLE)
+    for i, (first, last, dept, title, group, gh) in enumerate(FILLER_IAM):
+        created = ts(2019 + i % 5, 1 + (i * 5) % 12, 2 + (i * 7) % 25, 9 + i % 8, (i * 13) % 60)
+        key = None
+        if dept == "Engineering" and i % 3 == 0:
+            key = (CAPTURED_AT - timedelta(days=20 + i), CAPTURED_AT - timedelta(days=1, hours=i))
+        mgr = MANAGERS[dept]
+        p = P(first, last, dept, title, created.date(), iam=f"{first[0].lower()}.{last.lower()}",
+              iam_created=created, groups=[group], key=key,
+              password_last_used=CAPTURED_AT - timedelta(days=1 + i % 9, hours=i),
+              github=gh, manager=mgr if mgr != f"{first[0].lower()}.{last.lower()}" else "z.fraser")
+        if p.handle == "q.zhang" or p.handle == "g.lee" or p.handle == "w.chen":
+            p.manager = "z.fraser" if p.handle != "g.lee" else "p.raman"
+        people.append(p)
+    for i, (first, last, dept, title) in enumerate(FILLER_OTHER):
+        p = P(first, last, dept, title, date(2019 + i % 6, 1 + (i * 3) % 12, 1 + (i * 5) % 27),
+              manager=MANAGERS[dept])
+        if p.handle == "z.fraser":
+            p.manager = None
+        people.append(p)
+    people.sort(key=lambda p: (p.hire, p.last))
+    for n, p in enumerate(people, start=1001):
+        p.emp_id = f"E{n}"
+    return people
+
+
+# ---------------------------------------------------------------------------
+# Service users and roles
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class ServiceUser:
+    name: str
+    created: datetime
+    policy: str
+    owner: str  # handle
+    key_rotated: datetime
+    key_used: datetime | None
+
+
+SERVICE_USERS = [
+    # AC-01: created 2026-09-15, missing from the Q4 review listing.
+    ServiceUser("svc-recon-batch", ts(2026, 9, 15, 18, 2), "ReconBatchRuntime", "q.zhang",
+                ts(2026, 9, 15, 18, 3), ts(2026, 12, 19, 6, 0)),
+    ServiceUser("svc-ci-deploy", ts(2021, 2, 1, 12), "CIDeployPipeline", "w.chen",
+                ts(2026, 11, 3, 9), ts(2026, 12, 19, 14, 2)),
+    ServiceUser("svc-backup-agent", ts(2020, 8, 19, 12), "BackupAgent", "o.reyes",
+                ts(2026, 10, 20, 9), ts(2026, 12, 19, 3, 0)),
+    ServiceUser("svc-reporting-etl", ts(2022, 4, 4, 12), "ReportingExtract", "q.zhang",
+                ts(2026, 11, 14, 9), ts(2026, 12, 19, 5, 30)),
+    ServiceUser("svc-monitoring", ts(2021, 11, 9, 12), "MonitoringRead", "l.fischer",
+                ts(2026, 12, 1, 9), ts(2026, 12, 19, 15, 0)),
+    # AC-05 (Phase 2): access key last rotated 2026-07-28, 144 days at capture.
+    ServiceUser("svc-legacy-ftp", ts(2019, 6, 3, 12), "LegacyFtpDrop", "o.reyes",
+                ts(2026, 7, 28, 9), ts(2026, 12, 2, 1, 0)),
+    ServiceUser("svc-terraform", ts(2022, 9, 26, 12), "TerraformPlanApply", "w.chen",
+                ts(2026, 10, 30, 9), ts(2026, 12, 18, 20, 11)),
+    ServiceUser("svc-datadog-int", ts(2023, 3, 14, 12), "DatadogIntegration", "l.fischer",
+                ts(2026, 11, 21, 9), ts(2026, 12, 19, 15, 25)),
+]
+
+
+@dataclass
+class Role:
+    name: str
+    created: datetime
+    policies: list[str]
+    owner: str | None
+    principal: dict[str, Any]
+    description: str = ""
+    path: str = "/"
+    deleted: date | None = None
+
+    @property
+    def service_linked(self) -> bool:
+        return self.path.startswith("/aws-service-role/")
+
+
+def _trust_service(svc: str) -> dict[str, Any]:
+    return {"Service": svc}
+
+
+def _trust_account() -> dict[str, Any]:
+    return {"AWS": f"arn:aws:iam::{ACCOUNT}:root"}
+
+
+ROLES = [
+    Role("OrganizationAccountAccessRole", ts(2019, 3, 4, 16, 5), [AWS + "AdministratorAccess"],
+         "l.fischer", {"AWS": "arn:aws:iam::100000000001:root"},
+         "Cross-account admin from the management account"),
+    Role("break-glass-admin", ts(2020, 1, 20, 12), [AWS + "AdministratorAccess"], "l.fischer",
+         _trust_account(), "Emergency administrative access; use requires a ticket"),
+    Role("ci-deploy-role", ts(2021, 2, 1, 12, 30), [CUST + "CIDeployPipeline"], "w.chen",
+         _trust_service("codebuild.amazonaws.com")),
+    Role("ledger-api-ecs-task", ts(2021, 5, 17, 12), [AWS + "service-role/AmazonECSTaskExecutionRolePolicy"],
+         "w.chen", _trust_service("ecs-tasks.amazonaws.com")),
+    Role("recon-lambda-exec", ts(2022, 2, 8, 12), [AWS + "service-role/AWSLambdaBasicExecutionRole",
+                                                    CUST + "ReconBatchRuntime"],
+         "q.zhang", _trust_service("lambda.amazonaws.com")),
+    Role("backup-service-role", ts(2020, 8, 19, 12, 30),
+         [AWS + "service-role/AWSBackupServiceRolePolicyForBackup"], "o.reyes",
+         _trust_service("backup.amazonaws.com")),
+    Role("reporting-glue-role", ts(2022, 4, 4, 12, 30), [CUST + "GlueReporting"], "q.zhang",
+         _trust_service("glue.amazonaws.com")),
+    Role("data-lake-reader", ts(2022, 6, 13, 12), [CUST + "DataPlatformAccess"], "q.zhang",
+         _trust_account()),
+    Role("terraform-execution", ts(2022, 9, 26, 12, 30), [CUST + "TerraformPlanApply"], "w.chen",
+         _trust_account()),
+    Role("monitoring-readonly", ts(2021, 11, 9, 12, 30), [CUST + "MonitoringRead"], "l.fischer",
+         _trust_account()),
+    Role("finance-quicksight", ts(2023, 1, 9, 12), [CUST + "QuickSightFinance"], "g.lee",
+         _trust_service("quicksight.amazonaws.com")),
+    Role("sso-readonly", ts(2023, 8, 21, 12), [AWS + "ReadOnlyAccess"], "l.fischer",
+         {"Federated": f"arn:aws:iam::{ACCOUNT}:saml-provider/KestrelSSO"}),
+    # Revoked through the Q4 review; deleted 2026-10-14.
+    Role("legacy-etl-role", ts(2020, 3, 2, 12), [CUST + "ReportingExtract"], "q.zhang",
+         _trust_service("ec2.amazonaws.com"), deleted=date(2026, 10, 14)),
+    # Created for this audit after the period; not in any review listing.
+    Role("ITGC-Audit-ReadOnly", ts(2026, 12, 1, 15), [AWS + "SecurityAudit", AWS + "ReadOnlyAccess"],
+         "l.fischer", _trust_account(), "Read-only role for external IT audit evidence collection"),
+] + [
+    Role(f"AWSServiceRoleFor{svc}", ts(2019, 3, 4 + i, 16), [], None,
+         _trust_service(f"{host}.amazonaws.com"), path=f"/aws-service-role/{host}.amazonaws.com/")
+    for i, (svc, host) in enumerate([("Support", "support"), ("TrustedAdvisor", "trustedadvisor"),
+                                     ("Organizations", "organizations"), ("ECS", "ecs"),
+                                     ("RDS", "rds")])
+]
+
+
+# ---------------------------------------------------------------------------
+# Access reviews
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Review:
+    review_id: str
+    label: str
+    quarter_end: date
+    extract: date
+    signoff: date
+    omit: tuple[str, ...] = ()
+
+
+REVIEWS = [
+    Review("UAR-FY26-Q1", "FY2026 Q1", date(2025, 12, 31), date(2026, 1, 5), date(2026, 1, 23)),
+    # AC-01 attribute A: signed off 52 days after quarter end (policy 30).
+    Review("UAR-FY26-Q2", "FY2026 Q2", date(2026, 3, 31), date(2026, 4, 6), date(2026, 5, 22)),
+    Review("UAR-FY26-Q3", "FY2026 Q3", date(2026, 6, 30), date(2026, 7, 6), date(2026, 7, 24)),
+    # AC-01 IPE: listing omits two accounts that existed in IAM at the extract date.
+    Review("UAR-FY26-Q4", "FY2026 Q4", date(2026, 9, 30), date(2026, 10, 5), date(2026, 10, 21),
+           omit=("d.whitfield", "svc-recon-batch")),
+]
+
+REVIEWER = "m.okafor"
+SELF_REVIEW_ALT = "p.raman"
+SELF_REVIEW_PLANTED = "UAR-FY26-Q3"  # AC-01 attribute B: reviewer reviewed own access.
+
+# (review_id, principal) -> (decision_date, removal_ticket, removal_date, comment)
+REVOKES: dict[tuple[str, str], tuple[date, str | None, date | None, str]] = {
+    ("UAR-FY26-Q1", "k.brennan"): (date(2026, 1, 12), "ITSD-1042", date(2026, 1, 13),
+                                   "Moved to Customer Support; AWS access no longer required"),
+    # AC-01 attribute C: removed 19 business days after the decision (SLA 5).
+    ("UAR-FY26-Q2", "j.alvarez"): (date(2026, 4, 14), "ITSD-1187", date(2026, 5, 11),
+                                   "Transferred to Sales Operations; finance reporting access not required"),
+    # AC-01 attribute C: never actioned; user still present in IAM.
+    ("UAR-FY26-Q3", "t.nguyen"): (date(2026, 7, 14), None, None,
+                                  "Employee left the company in May"),
+    ("UAR-FY26-Q4", "t.nguyen"): (date(2026, 10, 12), None, None,
+                                  "Repeat from Q3: terminated 2026-05-15, removal outstanding"),
+    ("UAR-FY26-Q4", "legacy-etl-role"): (date(2026, 10, 9), "ITSD-1460", date(2026, 10, 14),
+                                         "Legacy ETL decommissioned in September"),
+}
+
+
+# ---------------------------------------------------------------------------
+# Writers
+# ---------------------------------------------------------------------------
+
+
+def write(rel: str, data: bytes) -> None:
+    path = OUT / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
+def csv_bytes(header: list[str], rows: list[list[Any]]) -> bytes:
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(header)
+    for r in rows:
+        w.writerow(["" if v is None else v for v in r])
+    return buf.getvalue().encode("utf-8")
+
+
+def yaml_bytes(obj: Any) -> bytes:
+    return yaml.safe_dump(obj, sort_keys=False, allow_unicode=True).encode("utf-8")
+
+
+def iso(d: datetime | None) -> str:
+    return d.isoformat() if d else "N/A"
+
+
+def page(key: str, items: list[Any], request: str) -> dict[str, Any]:
+    return {
+        key: items,
+        "IsTruncated": False,
+        "ResponseMetadata": {
+            "HTTPStatusCode": 200,
+            "RequestId": hashlib.sha256(request.encode()).hexdigest()[:32],
+            "RetryAttempts": 0,
+        },
+    }
+
+
+def generate(out: Path | None = None) -> None:
+    global OUT
+    if out is not None:
+        OUT = out
+    people = build_people()
+    by_handle = {p.handle: p for p in people}
+
+    def mail(handle: str) -> str:
+        return by_handle[handle].email
+
+    def emp_of(handle: str | None) -> str | None:
+        return by_handle[handle].emp_id if handle else None
+
+    # Current-state IAM principals (deleted ones are absent from API output).
+    current_humans = [p for p in people if p.iam and p.iam_deleted is None]
+    current_humans.sort(key=lambda p: p.iam or "")
+    assert len(current_humans) == 34, len(current_humans)
+    assert len(SERVICE_USERS) == 8
+
+    def user_arn(name: str, path: str = "/") -> str:
+        return f"arn:aws:iam::{ACCOUNT}:user{path}{name}"
+
+    def role_arn(r: Role) -> str:
+        return f"arn:aws:iam::{ACCOUNT}:role{r.path}{r.name}"
+
+    users_api: list[dict[str, Any]] = []
+    user_details: list[dict[str, Any]] = []
+    cr_rows: list[list[Any]] = []
+
+    for p in current_humans:
+        assert p.iam and p.iam_created
+        u: dict[str, Any] = {"Path": "/", "UserName": p.iam, "UserId": iam_id("AIDA", p.iam),
+                             "Arn": user_arn(p.iam), "CreateDate": p.iam_created}
+        if p.password_last_used:
+            u["PasswordLastUsed"] = p.password_last_used
+        users_api.append(u)
+        user_details.append({
+            "Path": "/", "UserName": p.iam, "UserId": u["UserId"], "Arn": u["Arn"],
+            "CreateDate": p.iam_created, "GroupList": sorted(p.groups),
+            "AttachedManagedPolicies": [],
+            "UserPolicyList": [{"PolicyName": k, "PolicyDocument": v} for k, v in p.inline.items()],
+            "Tags": [{"Key": "employee_id", "Value": p.emp_id}],
+        })
+        k_rot, k_used = p.key if p.key else (None, None)
+        cr_rows.append([
+            p.iam, u["Arn"], iso(p.iam_created), "true", iso(p.password_last_used),
+            iso(p.iam_created + timedelta(days=1)), "N/A", "true" if p.mfa else "false",
+            "true" if p.key else "false", iso(k_rot), iso(k_used),
+            "us-east-1" if k_used else "N/A", "ecs" if k_used else "N/A",
+            "false", "N/A", "N/A", "N/A", "N/A", "false", "N/A", "false", "N/A",
+        ])
+
+    for s in sorted(SERVICE_USERS, key=lambda s: s.name):
+        arn = user_arn(s.name, "/service/")
+        users_api.append({"Path": "/service/", "UserName": s.name, "UserId": iam_id("AIDA", s.name),
+                          "Arn": arn, "CreateDate": s.created})
+        user_details.append({
+            "Path": "/service/", "UserName": s.name, "UserId": iam_id("AIDA", s.name), "Arn": arn,
+            "CreateDate": s.created, "GroupList": [],
+            "AttachedManagedPolicies": [{"PolicyName": s.policy, "PolicyArn": CUST + s.policy}],
+            "UserPolicyList": [], "Tags": [{"Key": "owner", "Value": mail(s.owner)}],
+        })
+        cr_rows.append([
+            s.name, arn, iso(s.created), "false", "N/A", "N/A", "N/A", "false",
+            "true", iso(s.key_rotated), iso(s.key_used), "us-east-1" if s.key_used else "N/A",
+            "s3" if s.key_used else "N/A",
+            "false", "N/A", "N/A", "N/A", "N/A", "false", "N/A", "false", "N/A",
+        ])
+
+    users_api.sort(key=lambda u: u["UserName"])
+    user_details.sort(key=lambda u: u["UserName"])
+    cr_rows.sort(key=lambda r: r[0])
+    root = [
+        "<root_account>", f"arn:aws:iam::{ACCOUNT}:root", "2019-03-04T16:02:11+00:00",
+        "not_supported", "2026-07-22T03:14:09+00:00", "not_supported", "not_supported", "true",
+        "false", "N/A", "N/A", "N/A", "N/A", "false", "N/A", "N/A", "N/A", "N/A",
+        "false", "N/A", "false", "N/A",
+    ]
+    cr_header = [
+        "user", "arn", "user_creation_time", "password_enabled", "password_last_used",
+        "password_last_changed", "password_next_rotation", "mfa_active", "access_key_1_active",
+        "access_key_1_last_rotated", "access_key_1_last_used_date", "access_key_1_last_used_region",
+        "access_key_1_last_used_service", "access_key_2_active", "access_key_2_last_rotated",
+        "access_key_2_last_used_date", "access_key_2_last_used_region",
+        "access_key_2_last_used_service", "cert_1_active", "cert_1_last_rotated", "cert_2_active",
+        "cert_2_last_rotated",
+    ]
+    write("aws/iam/credential_report.csv", csv_bytes(cr_header, [root, *cr_rows]))
+
+    current_roles = sorted([r for r in ROLES if r.deleted is None], key=lambda r: r.name)
+    roles_api = [
+        {"Path": r.path, "RoleName": r.name, "RoleId": iam_id("AROA", r.name), "Arn": role_arn(r),
+         "CreateDate": r.created, "Description": r.description,
+         "AssumeRolePolicyDocument": {"Version": "2012-10-17", "Statement": [
+             {"Effect": "Allow", "Principal": r.principal, "Action": "sts:AssumeRole"}]},
+         "MaxSessionDuration": 3600}
+        for r in current_roles
+    ]
+    role_details = [
+        {"Path": r.path, "RoleName": r.name, "RoleId": iam_id("AROA", r.name), "Arn": role_arn(r),
+         "CreateDate": r.created,
+         "AssumeRolePolicyDocument": roles_api[i]["AssumeRolePolicyDocument"],
+         "InstanceProfileList": [], "RolePolicyList": [],
+         "AttachedManagedPolicies": [
+             {"PolicyName": MANAGED_POLICIES[a][0], "PolicyArn": a} for a in r.policies],
+         "Tags": [{"Key": "owner", "Value": mail(r.owner)}] if r.owner else []}
+        for i, r in enumerate(current_roles)
+    ]
+    group_details = [
+        {"Path": "/", "GroupName": g, "GroupId": iam_id("AGPA", g),
+         "Arn": f"arn:aws:iam::{ACCOUNT}:group/{g}", "CreateDate": GROUP_CREATED,
+         "GroupPolicyList": [],
+         "AttachedManagedPolicies": [
+             {"PolicyName": MANAGED_POLICIES[a][0], "PolicyArn": a} for a in arns]}
+        for g, arns in sorted(GROUPS.items())
+    ]
+    attached = sorted({a for arns in GROUPS.values() for a in arns}
+                      | {CUST + s.policy for s in SERVICE_USERS}
+                      | {a for r in current_roles for a in r.policies})
+    policies = [
+        {"PolicyName": MANAGED_POLICIES[a][0], "PolicyId": iam_id("ANPA", a), "Arn": a,
+         "Path": "/service-role/" if "/service-role/" in a else "/",
+         "DefaultVersionId": "v1", "AttachmentCount": 1, "IsAttachable": True,
+         "CreateDate": ts(2019, 3, 4, 16) if a.startswith(CUST) else ts(2015, 2, 6, 18, 40),
+         "PolicyVersionList": [{"Document": MANAGED_POLICIES[a][1], "VersionId": "v1",
+                                "IsDefaultVersion": True,
+                                "CreateDate": ts(2019, 3, 4, 16)}]}
+        for a in attached
+    ]
+
+    write("aws/iam/ListUsers.json", json_bytes([page("Users", users_api, "ListUsers")]))
+    write("aws/iam/ListRoles.json", json_bytes([page("Roles", roles_api, "ListRoles")]))
+    authz = page("UserDetailList", user_details, "GetAccountAuthorizationDetails")
+    authz.update({"RoleDetailList": role_details, "GroupDetailList": group_details,
+                  "Policies": policies})
+    write("aws/iam/GetAccountAuthorizationDetails.json", json_bytes([authz]))
+    write("aws/fixture.yaml", yaml_bytes({
+        "description": "Synthetic AWS account for Kestrel Ledger, Inc. (fictional). "
+                       "Responses are shaped exactly like boto3 paginator output.",
+        "account_id": ACCOUNT,
+        "caller_identity": CALLER,
+        "captured_at": CAPTURED_AT.isoformat(),
+        "credential_report_generated_at": CR_GENERATED.isoformat(),
+        "call_times": {
+            "ListUsers": CAPTURED_AT.isoformat(),
+            "ListRoles": (CAPTURED_AT + timedelta(seconds=2)).isoformat(),
+            "GetAccountAuthorizationDetails": (CAPTURED_AT + timedelta(seconds=5)).isoformat(),
+        },
+    }))
+
+    # ---- HR roster and identity map -------------------------------------
+    roster_rows = []
+    for p in sorted(people, key=lambda p: p.emp_id):
+        roster_rows.append([
+            p.emp_id, f"{p.first} {p.last}", p.email, p.dept, p.title, emp_of(p.manager),
+            p.hire.isoformat(), p.term.isoformat() if p.term else None,
+            "Terminated" if p.term else "Active",
+        ])
+    write("client/hr_roster.csv", csv_bytes(
+        ["emp_id", "full_name", "email", "department", "title", "manager_emp_id", "hire_date",
+         "termination_date", "status"], roster_rows))
+    write("client/hr_roster.csv.meta.yaml", yaml_bytes({
+        "report_name": "Worker Roster - All Workers incl. Terminations",
+        "source_system": "Workday HCM (synthetic)",
+        "parameters": {"as_of_date": "2026-12-18", "include_terminated_since": "2025-10-01",
+                       "worker_types": ["Employee"]},
+        "generated_by": f"hr.reporting@{DOMAIN}",
+        "generated_at": "2026-12-18T21:04:00+00:00",
+        "provided_by": f"Noor Hassan, HR Director (noor.hassan@{DOMAIN})",
+    }))
+
+    idmap_rows = [[p.emp_id, p.iam, p.github] for p in sorted(people, key=lambda p: p.emp_id)
+                  if p.iam or p.github]
+    write("client/identity_map.csv", csv_bytes(["emp_id", "iam_user", "github_login"], idmap_rows))
+    write("client/identity_map.csv.meta.yaml", yaml_bytes({
+        "report_name": "Identity correlation - employee to AWS IAM and GitHub accounts",
+        "source_system": "Identity governance register (synthetic)",
+        "parameters": {"as_of_date": "2026-12-18", "include_historical_accounts": True},
+        "generated_by": f"marcus.okafor@{DOMAIN}",
+        "generated_at": "2026-12-18T19:30:00+00:00",
+        "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }))
+
+    # ---- Access reviews --------------------------------------------------
+    @dataclass
+    class Principal:
+        name: str
+        kind: str
+        created: date
+        deleted: date | None
+        owner: str
+
+        def exists_at(self, d: date) -> bool:
+            return self.created <= d and (self.deleted is None or self.deleted > d)
+
+    principals: list[Principal] = []
+    for p in people:
+        if p.iam and p.iam_created:
+            principals.append(Principal(p.iam, "user", p.iam_created.date(), p.iam_deleted,
+                                        p.email))
+    for s in SERVICE_USERS:
+        principals.append(Principal(s.name, "user", s.created.date(), None, mail(s.owner)))
+    for r in ROLES:
+        if not r.service_linked:
+            assert r.owner
+            principals.append(Principal(r.name, "role", r.created.date(), r.deleted,
+                                        mail(r.owner)))
+    principals.sort(key=lambda x: (x.kind != "user", x.name))
+
+    headers, lines = [], []
+    for rv in REVIEWS:
+        listed = [x for x in principals if x.exists_at(rv.extract) and x.name not in rv.omit]
+        for i, x in enumerate(listed):
+            reviewer = REVIEWER
+            if x.name == REVIEWER and rv.review_id != SELF_REVIEW_PLANTED:
+                reviewer = SELF_REVIEW_ALT
+            override = REVOKES.get((rv.review_id, x.name))
+            if override:
+                ddate, ticket, removed, comment = override
+                lines.append([rv.review_id, x.name, x.kind, x.owner, mail(reviewer), "Revoke",
+                              ddate.isoformat(), ticket, removed.isoformat() if removed else None,
+                              comment])
+            else:
+                ddate = rv.extract + timedelta(days=2 + i % 8)
+                lines.append([rv.review_id, x.name, x.kind, x.owner, mail(reviewer), "Retain",
+                              ddate.isoformat(), None, None, None])
+        headers.append([rv.review_id, rv.label, rv.quarter_end.isoformat(), rv.extract.isoformat(),
+                        len(listed), mail(REVIEWER), rv.signoff.isoformat(), mail(REVIEWER)])
+    for key in REVOKES:
+        assert any(ln[0] == key[0] and ln[1] == key[1] for ln in lines), key
+
+    write("client/access_review_header.csv", csv_bytes(
+        ["review_id", "period_label", "quarter_end", "listing_extract_date",
+         "listing_record_count", "reviewer_of_record_email", "signoff_date", "signoff_by_email"],
+        headers))
+    write("client/access_review_lines.csv", csv_bytes(
+        ["review_id", "principal_name", "principal_type", "owner_email", "reviewer_email",
+         "decision", "decision_date", "removal_ticket", "removal_date", "comment"], lines))
+    meta = {
+        "source_system": "ServiceNow GRC - Access Certification (synthetic)",
+        "parameters": {"campaigns": [r.review_id for r in REVIEWS], "scope": "AWS production account "
+                       + ACCOUNT},
+        "generated_by": f"marcus.okafor@{DOMAIN}",
+        "generated_at": "2026-12-18T19:45:00+00:00",
+        "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }
+    write("client/access_review_header.csv.meta.yaml",
+          yaml_bytes({"report_name": "Access certification campaigns - header and sign-off", **meta}))
+    write("client/access_review_lines.csv.meta.yaml",
+          yaml_bytes({"report_name": "Access certification campaigns - line-item decisions", **meta}))
+
+    print(f"wrote demo data to {OUT}")
+    print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
+          f"{len(cr_rows) + 1}, employees {len(people)}, review lines {len(lines)}")
+
+
+if __name__ == "__main__":
+    generate()

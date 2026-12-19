@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Run output (evidence, workpapers). Never commit live evidence.
+runs/
+
+# Local config may name real accounts and orgs
+itgc.yaml
+.env

@@ -1,0 +1,39 @@
+# Copy to itgc.yaml (git-ignored) and edit for your engagement.
+# Credentials are never read from this file: AWS uses your profile or
+# environment; GitHub (Phase 1, CM-01) uses GITHUB_TOKEN.
+
+engagement:
+  entity: "Example Corp"
+  prepared_by: "Jane Auditor"
+
+period:
+  start: 2025-01-01
+  end: 2025-12-31
+  label: FY2025
+
+sampling:
+  seed: 12345          # record this in the engagement file; selection is reproducible from it
+  sizes:               # optional; defaults shown
+    annual: 1
+    quarterly: 2
+    monthly: 2
+    weekly: 5
+    daily: 20
+    recurring: 25
+
+sla:
+  access_review_signoff_days: 30
+  access_review_removal_business_days: 5
+  termination_removal_business_days: 1
+
+holidays: []           # dates excluded from business-day SLA calculations
+
+aws:
+  profile: audit-readonly   # needs IAMReadOnlyAccess (or SecurityAudit) only
+  region: us-east-1
+
+sources:                    # client-provided reports; paths relative to this file
+  hr_roster: client/hr_roster.csv
+  identity_map: client/identity_map.csv
+  access_review_header: client/access_review_header.csv
+  access_review_lines: client/access_review_lines.csv

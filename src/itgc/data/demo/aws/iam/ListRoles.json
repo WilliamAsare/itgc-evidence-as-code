@@ -1,0 +1,390 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "32cf535f982a32d551c2f1dd19f8605c",
+      "RetryAttempts": 0
+    },
+    "Roles": [
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2019-03-07T16:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/aws-service-role/ecs.amazonaws.com/",
+        "RoleId": "AROA37D5B7B78DC5B8426",
+        "RoleName": "AWSServiceRoleForECS"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "organizations.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2019-03-06T16:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/aws-service-role/organizations.amazonaws.com/",
+        "RoleId": "AROAB8A2A440DD27CE2C2",
+        "RoleName": "AWSServiceRoleForOrganizations"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "rds.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2019-03-08T16:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/aws-service-role/rds.amazonaws.com/",
+        "RoleId": "AROAC75192C245BCE70E9",
+        "RoleName": "AWSServiceRoleForRDS"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "support.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/aws-service-role/support.amazonaws.com/",
+        "RoleId": "AROA0131634BD6204E604",
+        "RoleName": "AWSServiceRoleForSupport"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "trustedadvisor.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2019-03-05T16:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/aws-service-role/trustedadvisor.amazonaws.com/",
+        "RoleId": "AROAB88739559A39E2AFF",
+        "RoleName": "AWSServiceRoleForTrustedAdvisor"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/ITGC-Audit-ReadOnly",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2026-12-01T15:00:00+00:00",
+        "Description": "Read-only role for external IT audit evidence collection",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROABD72AB8B295247A7A",
+        "RoleName": "ITGC-Audit-ReadOnly"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/OrganizationAccountAccessRole",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::100000000001:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2019-03-04T16:05:00+00:00",
+        "Description": "Cross-account admin from the management account",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA75DD4E2B0B2191A3B",
+        "RoleName": "OrganizationAccountAccessRole"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/backup-service-role",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "backup.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2020-08-19T12:30:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA633C4C2DF3360863A",
+        "RoleName": "backup-service-role"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/break-glass-admin",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2020-01-20T12:00:00+00:00",
+        "Description": "Emergency administrative access; use requires a ticket",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA86EF2602441AE115F",
+        "RoleName": "break-glass-admin"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/ci-deploy-role",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "codebuild.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2021-02-01T12:30:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA592E54C18CC818624",
+        "RoleName": "ci-deploy-role"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/data-lake-reader",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2022-06-13T12:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA8F48C3EF53DC501D9",
+        "RoleName": "data-lake-reader"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/finance-quicksight",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "quicksight.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2023-01-09T12:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA8269DA14A159855CF",
+        "RoleName": "finance-quicksight"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/ledger-api-ecs-task",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2021-05-17T12:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA5CE2582F5A533B25D",
+        "RoleName": "ledger-api-ecs-task"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/monitoring-readonly",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2021-11-09T12:30:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA35618867E4EC58532",
+        "RoleName": "monitoring-readonly"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/recon-lambda-exec",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2022-02-08T12:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROAD92F24D61A6120A51",
+        "RoleName": "recon-lambda-exec"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/reporting-glue-role",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "glue.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2022-04-04T12:30:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA6CDE98CF9AC72EF30",
+        "RoleName": "reporting-glue-role"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/sso-readonly",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "arn:aws:iam::210987654321:saml-provider/KestrelSSO"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2023-08-21T12:00:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA29B636595EFA0C9F8",
+        "RoleName": "sso-readonly"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/terraform-execution",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "CreateDate": "2022-09-26T12:30:00+00:00",
+        "Description": "",
+        "MaxSessionDuration": 3600,
+        "Path": "/",
+        "RoleId": "AROA55AAEE9415FED8B31",
+        "RoleName": "terraform-execution"
+      }
+    ]
+  }
+]

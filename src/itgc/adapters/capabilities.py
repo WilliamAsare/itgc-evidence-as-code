@@ -1,0 +1,196 @@
+"""Capability protocols and the normalized records they return.
+
+Controls depend on capabilities (an identity directory, an HR system, an
+access-review source), never on a vendor. AWS IAM implements IdentityDirectory
+today; Entra ID or Okta can implement the same protocol later without any
+control changing.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from typing import Any, Literal, Protocol
+
+from itgc.ipe.models import Sourced
+
+# --------------------------------------------------------------------------
+# Identity directory
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class DirectoryUser:
+    name: str
+    user_id: str
+    arn: str
+    path: str
+    created: datetime
+    password_last_used: datetime | None = None
+
+
+@dataclass(frozen=True)
+class DirectoryRole:
+    name: str
+    role_id: str
+    arn: str
+    path: str
+    created: datetime
+    description: str = ""
+
+    @property
+    def service_linked(self) -> bool:
+        return self.path.startswith("/aws-service-role/")
+
+
+@dataclass(frozen=True)
+class Entitlements:
+    principal_type: Literal["user", "role", "group"]
+    name: str
+    arn: str
+    created: datetime | None
+    groups: tuple[str, ...] = ()
+    managed_policy_arns: tuple[str, ...] = ()
+    inline_policies: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class AuthorizationSnapshot:
+    users: dict[str, Entitlements]
+    roles: dict[str, Entitlements]
+    groups: dict[str, Entitlements]
+    managed_policies: dict[str, dict[str, Any]]  # arn -> {"name", "document"}
+
+    def effective_policy_names(self, user: str) -> list[str]:
+        """Direct, group-inherited and inline policy names for a user."""
+        ent = self.users.get(user)
+        if ent is None:
+            return []
+        names = [self._policy_name(a) for a in ent.managed_policy_arns]
+        names += [f"{p} (inline)" for p in ent.inline_policies]
+        for g in ent.groups:
+            gent = self.groups.get(g)
+            if gent:
+                names += [f"{self._policy_name(a)} (via {g})" for a in gent.managed_policy_arns]
+                names += [f"{p} (inline, via {g})" for p in gent.inline_policies]
+        return names
+
+    def role_policy_names(self, role: str) -> list[str]:
+        ent = self.roles.get(role)
+        if ent is None:
+            return []
+        return [self._policy_name(a) for a in ent.managed_policy_arns] + [
+            f"{p} (inline)" for p in ent.inline_policies
+        ]
+
+    def _policy_name(self, arn: str) -> str:
+        meta = self.managed_policies.get(arn)
+        return str(meta["name"]) if meta else arn.rsplit("/", 1)[-1]
+
+
+@dataclass(frozen=True)
+class CredentialStatus:
+    user: str
+    arn: str
+    created: datetime | None
+    password_enabled: bool | None  # None where the source reports not_supported (root)
+    password_last_used: datetime | None
+    mfa_active: bool
+    access_key_1_active: bool
+    access_key_1_last_rotated: datetime | None
+    access_key_1_last_used: datetime | None
+    access_key_2_active: bool
+    access_key_2_last_rotated: datetime | None
+    access_key_2_last_used: datetime | None
+
+    @property
+    def is_root(self) -> bool:
+        return self.user == "<root_account>"
+
+
+@dataclass(frozen=True)
+class CredentialReport:
+    generated_at: datetime
+    rows: list[CredentialStatus]
+
+    def users(self) -> dict[str, CredentialStatus]:
+        return {r.user: r for r in self.rows if not r.is_root}
+
+
+class IdentityDirectory(Protocol):
+    @property
+    def system_name(self) -> str: ...
+
+    def users(self) -> Sourced[list[DirectoryUser]]: ...
+    def roles(self) -> Sourced[list[DirectoryRole]]: ...
+    def authorization_details(self) -> Sourced[AuthorizationSnapshot]: ...
+    def credential_report(self) -> Sourced[CredentialReport]: ...
+
+
+# --------------------------------------------------------------------------
+# HR and identity mapping
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Employee:
+    emp_id: str
+    full_name: str
+    email: str
+    department: str
+    title: str
+    manager_emp_id: str | None
+    hire_date: date
+    termination_date: date | None
+    status: str
+
+
+@dataclass(frozen=True)
+class IdentityLink:
+    emp_id: str
+    iam_user: str | None
+    github_login: str | None
+
+
+class HRSystem(Protocol):
+    def roster(self) -> Sourced[list[Employee]]: ...
+
+
+class IdentityMapSource(Protocol):
+    def links(self) -> Sourced[list[IdentityLink]]: ...
+
+
+# --------------------------------------------------------------------------
+# Access reviews
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ReviewHeader:
+    review_id: str
+    period_label: str
+    quarter_end: date
+    listing_extract_date: date
+    listing_record_count: int
+    reviewer_of_record_email: str
+    signoff_date: date | None
+    signoff_by_email: str | None
+
+
+@dataclass(frozen=True)
+class ReviewLine:
+    review_id: str
+    principal_name: str
+    principal_type: Literal["user", "role"]
+    owner_email: str | None
+    reviewer_email: str
+    decision: Literal["Retain", "Revoke"]
+    decision_date: date
+    removal_ticket: str | None
+    removal_date: date | None
+    comment: str | None
+
+
+class AccessReviewSource(Protocol):
+    def headers(self) -> Sourced[list[ReviewHeader]]: ...
+    def lines(self) -> Sourced[list[ReviewLine]]: ...

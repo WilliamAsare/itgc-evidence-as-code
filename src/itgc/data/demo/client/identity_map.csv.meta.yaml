@@ -1,0 +1,8 @@
+report_name: Identity correlation - employee to AWS IAM and GitHub accounts
+source_system: Identity governance register (synthetic)
+parameters:
+  as_of_date: '2026-12-18'
+  include_historical_accounts: true
+generated_by: marcus.okafor@kestrelledger.example
+generated_at: '2026-12-18T19:30:00+00:00'
+provided_by: Marcus Okafor, IT Manager (marcus.okafor@kestrelledger.example)

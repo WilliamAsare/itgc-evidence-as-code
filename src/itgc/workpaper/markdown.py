@@ -1,0 +1,64 @@
+"""One-page Markdown summary per run."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from itgc.engine.runner import RunResult
+
+
+def _cell(s: object) -> str:
+    return str(s).replace("|", "\\|").replace("\n", " ")
+
+
+def write_markdown(run: RunResult, path: Path) -> Path:
+    cfg = run.ctx.config
+    lines = [
+        f"# ITGC testing summary: {cfg.engagement.entity}",
+        "",
+    ]
+    if run.ctx.mode == "demo":
+        lines += ["> **Demo run.** Synthetic data for a fictional entity. Not audit evidence.", ""]
+    lines += [
+        f"- **Audit period:** {cfg.period.label} ({cfg.period.start} to {cfg.period.end})",
+        f"- **Run:** `{run.ctx.run_id}` ({run.ctx.mode}), started "
+        f"{run.ctx.started_at.strftime('%Y-%m-%d %H:%M:%S')} UTC",
+        f"- **Manifest SHA-256:** `{run.manifest_sha256}`",
+        f"- **Sampling seed:** {cfg.sampling.seed}"
+        + ("; full-population testing on" if run.ctx.options.full_population else "")
+        + ("; strict IPE gating on" if run.ctx.options.strict_ipe else ""),
+        f"- **Evidence files:** {len(run.ctx.store.records)} (hashes in `evidence/SHA256SUMS`)",
+        "",
+        "## Results",
+        "",
+        "| Control | Title | IPE exceptions | Sample | Deviations (sample) | "
+        "Deviations (outside sample) | Conclusion |",
+        "|---|---|---:|---:|---:|---:|---|",
+    ]
+    for cr in run.controls:
+        outside = (str(len(cr.outside_deviations)) if cr.full_population_performed
+                   else "not evaluated")
+        lines.append(
+            f"| {cr.control_id} | {_cell(cr.definition.title)} | {len(cr.ipe_exceptions)} | "
+            f"{len(cr.sample.items) if cr.sample else 0} | {len(cr.sample_deviations)} | "
+            f"{outside} | **{_cell(cr.conclusion.value)}** |"
+        )
+
+    for cr in run.controls:
+        if not (cr.ipe_exceptions or cr.deviations):
+            continue
+        lines += ["", f"## {cr.control_id} {cr.definition.title}", ""]
+        for r in cr.ipe_exceptions:
+            keys = ", ".join(f"`{d.key}`" for d in r.unexplained)
+            lines.append(f"- **IPE exception {r.check_id}** ({r.population}): {keys}")
+        for d in cr.deviations:
+            where = "sample" if d.in_sample else "outside sample"
+            sub = f" / `{d.sub_item}`" if d.sub_item else ""
+            lines.append(f"- **{d.deviation_id}** ({where}) attribute {d.attribute_id} "
+                         f"{d.attribute_name}, `{d.occurrence_key}`{sub}: {d.condition}")
+        for n in cr.conclusion_notes:
+            lines.append(f"- _{n}_")
+
+    lines += ["", "Workpapers: " + ", ".join(f"`{p.name}`" for p in run.outputs.values()), ""]
+    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    return path

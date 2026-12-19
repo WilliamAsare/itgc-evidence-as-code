@@ -1,0 +1,143 @@
+control_id: AC-01
+title: User access review
+domain: Access to programs and data
+objective: >-
+  User access to the in-scope AWS production account is reviewed periodically by an
+  appropriate, independent reviewer, and access identified as inappropriate is removed
+  timely.
+risk: >-
+  Inappropriate or excessive access persists undetected, allowing unauthorized changes to
+  financial data or the infrastructure that processes it.
+frequency: quarterly
+nature: IT-dependent manual
+control_type: Detective
+key_control: true
+control_owner: IT Manager
+tested_in_full: false
+
+population:
+  description: >-
+    Quarterly user access review instances whose review period ends within the audit
+    period. Each instance covers all IAM users and roles with attached policies in the
+    production AWS account as at the listing extract date.
+  sources:
+    - "AWS IAM: ListUsers, ListRoles, GetAccountAuthorizationDetails, credential report"
+    - "Access certification header and line-item export (client-provided)"
+    - "HR worker roster and identity correlation register (client-provided)"
+  sampling_unit: Quarterly review instance (all revoke decisions within a selected instance are tested)
+  scope_exclusions:
+    - >-
+      AWS service-linked roles (path /aws-service-role/): created and managed by AWS
+      services, cannot be modified or assigned to people; excluded from the review
+      population.
+    - >-
+      The root user is not an IAM user and is not in the review population; root is
+      tested under AC-03.
+
+test_procedures:
+  - >-
+    Obtained the population of quarterly access review instances and validated the
+    completeness and accuracy of each review listing against system-generated IAM data
+    (see IPE Validation).
+  - >-
+    For each selected review, inspected the sign-off and compared the sign-off date to
+    the quarter end to determine whether the review was performed timely.
+  - >-
+    For each selected review, compared each line's reviewer to the principal's identity
+    (users, via the HR roster and identity correlation register) and documented owner
+    (roles and service accounts) to determine whether any reviewer reviewed their own
+    access, and verified the reviewer was an active employee at the decision date.
+  - >-
+    For each access flagged for removal in the selected reviews, inspected the removal
+    ticket and date, recalculated business days from decision to removal, and reperformed
+    the removal by confirming the principal no longer exists in IAM.
+
+attributes:
+  - id: A
+    name: Review performed timely
+    description: The review was signed off within the required window after quarter end.
+    criteria: >-
+      Access review sign-off is completed within 30 calendar days after the end of the
+      quarter under review (configurable: sla.access_review_signoff_days).
+    procedure: Inspect the sign-off date and recalculate days after quarter end.
+    automated: true
+  - id: B
+    name: Reviewer independent of access reviewed
+    description: No reviewer certified their own access or access they own.
+    criteria: >-
+      The reviewer of each line is not the person to whom the access belongs (users) or
+      its documented owner (roles and service accounts), and is an active employee at the
+      decision date.
+    procedure: >-
+      Compare the reviewer to the principal's identity per the HR roster and identity
+      correlation register; inspect reviewer employment status.
+    automated: true
+  - id: C
+    name: Flagged access removed within SLA
+    description: Access the reviewer flagged for removal was removed timely and completely.
+    criteria: >-
+      Each Revoke decision has a removal ticket, removal occurs within 5 business days of
+      the decision (configurable: sla.access_review_removal_business_days), and the
+      principal no longer exists in IAM.
+    procedure: >-
+      Inspect removal ticket and date, recalculate business days, and reperform by
+      confirming the principal is absent from the current IAM listing.
+    automated: true
+
+ipe_checks:
+  - id: IPE-AC01-01
+    type: Completeness
+    description: IAM users per ListUsers reconcile to the IAM credential report.
+    alternative_procedures:
+      - Re-extract ListUsers and the credential report in the same session and reperform.
+      - Obtain CloudTrail CreateUser/DeleteUser events between the two extracts to explain timing differences.
+  - id: IPE-AC01-02
+    type: Accuracy
+    description: >-
+      Creation time, ARN and console last-used time agree between ListUsers and the
+      credential report for every matched user.
+    alternative_procedures:
+      - Inspect the differing users directly in the IAM console with the control owner and document the cause.
+  - id: IPE-AC01-03
+    type: Completeness
+    description: >-
+      Users and roles per ListUsers/ListRoles reconcile to the entitlement snapshot
+      (GetAccountAuthorizationDetails) used to describe each principal's access.
+    alternative_procedures:
+      - Re-extract GetAccountAuthorizationDetails and reperform.
+  - id: IPE-AC01-04
+    type: Integrity
+    description: Each review header's stated listing count agrees to its line-item detail.
+    alternative_procedures:
+      - Obtain the review listing directly from the certification tool and reperform the count.
+  - id: IPE-AC01-05
+    type: Completeness
+    description: >-
+      Each review listing reconciles to the system population that existed at the listing
+      extract date (current IAM principals created on or before that date, plus principals
+      since removed, as evidenced by HR termination or a later review revoke). Limitation:
+      principals created and deleted entirely between extract and today, or deleted for
+      other reasons, cannot be reconstructed from current-state IAM data.
+    alternative_procedures:
+      - >-
+        Obtain the omitted principals' access as at the listing date and have the control
+        owner perform and evidence a supplementary review of them; test that review.
+      - >-
+        Obtain CloudTrail CreateUser/DeleteUser/CreateRole/DeleteRole events for the quarter
+        to reconstruct the population as at the listing date and reperform the reconciliation.
+      - >-
+        Inquire of the control owner how the listing was generated, obtain the report logic,
+        and evaluate whether the omission affects other quarters.
+  - id: IPE-AC01-06
+    type: Completeness
+    description: >-
+      Every human IAM user (path not /service/) maps to an employee in the HR roster via
+      the identity correlation register, so reviewer independence can be evaluated.
+    alternative_procedures:
+      - Obtain management's mapping of each unmapped user to a person and corroborate it to HR records.
+
+deviation_effect: >-
+  Inappropriate access may not be identified or removed timely, increasing the risk of
+  unauthorized access to financial data and production infrastructure.
+
+framework_mappings: {}

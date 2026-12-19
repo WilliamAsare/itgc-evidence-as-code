@@ -1,0 +1,340 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "965a6ab9245b97b0b24fd09c9c8e361d",
+      "RetryAttempts": 0
+    },
+    "Users": [
+      {
+        "Arn": "arn:aws:iam::210987654321:user/a.brooks",
+        "CreateDate": "2019-01-02T09:00:00+00:00",
+        "PasswordLastUsed": "2026-12-18T15:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA2304A67525A0644BB",
+        "UserName": "a.brooks"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/b.choi",
+        "CreateDate": "2020-06-09T10:13:00+00:00",
+        "PasswordLastUsed": "2026-12-17T14:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA3A24684DAA9E221B4",
+        "UserName": "b.choi"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/c.ward",
+        "CreateDate": "2021-11-16T11:26:00+00:00",
+        "PasswordLastUsed": "2026-12-16T13:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDAC19711F342CF93A89",
+        "UserName": "c.ward"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/d.ibrahim",
+        "CreateDate": "2022-04-23T12:39:00+00:00",
+        "PasswordLastUsed": "2026-12-15T12:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDAAF2339E68A726E789",
+        "UserName": "d.ibrahim"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/d.whitfield",
+        "CreateDate": "2026-08-03T16:21:00+00:00",
+        "PasswordLastUsed": "2026-12-18T15:03:00+00:00",
+        "Path": "/",
+        "UserId": "AIDAD2B5FDA65BD262C9C",
+        "UserName": "d.whitfield"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/e.morrison",
+        "CreateDate": "2026-05-18T13:30:00+00:00",
+        "PasswordLastUsed": "2026-12-11T16:00:00+00:00",
+        "Path": "/",
+        "UserId": "AIDABA998B3978B9067E0",
+        "UserName": "e.morrison"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/e.santos",
+        "CreateDate": "2023-09-05T13:52:00+00:00",
+        "PasswordLastUsed": "2026-12-14T11:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA228C6D5DEF17543A0",
+        "UserName": "e.santos"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/f.nakamura",
+        "CreateDate": "2019-02-12T14:05:00+00:00",
+        "PasswordLastUsed": "2026-12-13T10:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA5F5E9FF7753BAC273",
+        "UserName": "f.nakamura"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/g.lee",
+        "CreateDate": "2020-07-19T15:18:00+00:00",
+        "PasswordLastUsed": "2026-12-12T09:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDACBC46DD2E41172E7C",
+        "UserName": "g.lee"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/h.kim",
+        "CreateDate": "2021-12-26T16:31:00+00:00",
+        "PasswordLastUsed": "2026-12-11T08:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDAB40AB72B944443592",
+        "UserName": "h.kim"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/i.rossi",
+        "CreateDate": "2022-05-08T09:44:00+00:00",
+        "PasswordLastUsed": "2026-12-10T07:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDAB0302E4A70FE9FC5F",
+        "UserName": "i.rossi"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/j.murphy",
+        "CreateDate": "2023-10-15T10:57:00+00:00",
+        "PasswordLastUsed": "2026-12-18T06:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA96D19819F0D0FA037",
+        "UserName": "j.murphy"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/k.walsh",
+        "CreateDate": "2019-03-22T11:10:00+00:00",
+        "PasswordLastUsed": "2026-12-17T05:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA86EF6DA744E0853D6",
+        "UserName": "k.walsh"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/l.fischer",
+        "CreateDate": "2020-06-15T13:03:00+00:00",
+        "PasswordLastUsed": "2026-12-17T11:20:00+00:00",
+        "Path": "/",
+        "UserId": "AIDA8C2B09E7B8BF0BA8A",
+        "UserName": "l.fischer"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/l.moreau",
+        "CreateDate": "2020-08-04T12:23:00+00:00",
+        "PasswordLastUsed": "2026-12-16T04:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA215C26FDB83F3E8E5",
+        "UserName": "l.moreau"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/m.haddad",
+        "CreateDate": "2021-01-11T13:36:00+00:00",
+        "PasswordLastUsed": "2026-12-15T03:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA706FBF07C79BA76CB",
+        "UserName": "m.haddad"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/m.okafor",
+        "CreateDate": "2019-03-05T10:12:00+00:00",
+        "PasswordLastUsed": "2026-12-18T08:41:00+00:00",
+        "Path": "/",
+        "UserId": "AIDAA06A74A4F63E2FD47",
+        "UserName": "m.okafor"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/n.berg",
+        "CreateDate": "2022-06-18T14:49:00+00:00",
+        "PasswordLastUsed": "2026-12-14T02:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA06672919B8D8D5777",
+        "UserName": "n.berg"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/n.patel",
+        "CreateDate": "2026-02-09T14:02:00+00:00",
+        "PasswordLastUsed": "2026-12-17T10:05:00+00:00",
+        "Path": "/",
+        "UserId": "AIDA4858FDFE49F2625E7",
+        "UserName": "n.patel"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/o.reyes",
+        "CreateDate": "2023-11-25T15:02:00+00:00",
+        "PasswordLastUsed": "2026-12-13T01:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDAF9461192ED284E4B5",
+        "UserName": "o.reyes"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/p.osei",
+        "CreateDate": "2021-09-08T09:30:00+00:00",
+        "PasswordLastUsed": "2026-12-16T14:55:00+00:00",
+        "Path": "/",
+        "UserId": "AIDA4008A756FF9FFFA21",
+        "UserName": "p.osei"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/p.raman",
+        "CreateDate": "2019-03-11T14:00:00+00:00",
+        "PasswordLastUsed": "2026-12-15T17:02:00+00:00",
+        "Path": "/",
+        "UserId": "AIDA0024A39A1650DFEC8",
+        "UserName": "p.raman"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/p.silva",
+        "CreateDate": "2019-04-07T16:15:00+00:00",
+        "PasswordLastUsed": "2026-12-12T00:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA8B8DE237293BB3606",
+        "UserName": "p.silva"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/q.zhang",
+        "CreateDate": "2020-09-14T09:28:00+00:00",
+        "PasswordLastUsed": "2026-12-10T23:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDAEA3082EBCB3E9D19D",
+        "UserName": "q.zhang"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/r.dubois",
+        "CreateDate": "2022-01-10T15:47:00+00:00",
+        "PasswordLastUsed": "2026-12-18T09:12:00+00:00",
+        "Path": "/",
+        "UserId": "AIDA0E9435DD25FBF6422",
+        "UserName": "r.dubois"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/r.khan",
+        "CreateDate": "2021-02-21T10:41:00+00:00",
+        "PasswordLastUsed": "2026-12-09T22:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA02B4D6A06AA96496D",
+        "UserName": "r.khan"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/s.novak",
+        "CreateDate": "2022-07-03T11:54:00+00:00",
+        "PasswordLastUsed": "2026-12-17T21:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA07DEC3ACC5131F5A4",
+        "UserName": "s.novak"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-backup-agent",
+        "CreateDate": "2020-08-19T12:00:00+00:00",
+        "Path": "/service/",
+        "UserId": "AIDAC12FECC8217AB8A21",
+        "UserName": "svc-backup-agent"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-ci-deploy",
+        "CreateDate": "2021-02-01T12:00:00+00:00",
+        "Path": "/service/",
+        "UserId": "AIDAB58185DE373C5F34F",
+        "UserName": "svc-ci-deploy"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-datadog-int",
+        "CreateDate": "2023-03-14T12:00:00+00:00",
+        "Path": "/service/",
+        "UserId": "AIDA82B81A4176643EDC1",
+        "UserName": "svc-datadog-int"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-legacy-ftp",
+        "CreateDate": "2019-06-03T12:00:00+00:00",
+        "Path": "/service/",
+        "UserId": "AIDA7E082103E2358FEE6",
+        "UserName": "svc-legacy-ftp"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-monitoring",
+        "CreateDate": "2021-11-09T12:00:00+00:00",
+        "Path": "/service/",
+        "UserId": "AIDA85AF80B8EDD6DF941",
+        "UserName": "svc-monitoring"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-recon-batch",
+        "CreateDate": "2026-09-15T18:02:00+00:00",
+        "Path": "/service/",
+        "UserId": "AIDAC3AA1111A88F5FBD8",
+        "UserName": "svc-recon-batch"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-reporting-etl",
+        "CreateDate": "2022-04-04T12:00:00+00:00",
+        "Path": "/service/",
+        "UserId": "AIDA08D503F88C66A48EE",
+        "UserName": "svc-reporting-etl"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-terraform",
+        "CreateDate": "2022-09-26T12:00:00+00:00",
+        "Path": "/service/",
+        "UserId": "AIDA96450F69E6B50291B",
+        "UserName": "svc-terraform"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/t.baker",
+        "CreateDate": "2023-12-10T12:07:00+00:00",
+        "PasswordLastUsed": "2026-12-16T20:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA662630657F9395AA5",
+        "UserName": "t.baker"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/t.nguyen",
+        "CreateDate": "2021-04-12T11:08:00+00:00",
+        "PasswordLastUsed": "2026-05-14T16:40:00+00:00",
+        "Path": "/",
+        "UserId": "AIDA4DFE0167E30939568",
+        "UserName": "t.nguyen"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/u.eze",
+        "CreateDate": "2019-05-17T13:20:00+00:00",
+        "PasswordLastUsed": "2026-12-15T19:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDAEB1F1652338AFBE13",
+        "UserName": "u.eze"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/v.horvat",
+        "CreateDate": "2020-10-24T14:33:00+00:00",
+        "PasswordLastUsed": "2026-12-14T18:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA07029F0CC7BD0DC76",
+        "UserName": "v.horvat"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/w.chen",
+        "CreateDate": "2021-03-06T15:46:00+00:00",
+        "PasswordLastUsed": "2026-12-13T17:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDAF7E8E7EC7A257323A",
+        "UserName": "w.chen"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/x.ortiz",
+        "CreateDate": "2022-08-13T16:59:00+00:00",
+        "PasswordLastUsed": "2026-12-12T16:30:14+00:00",
+        "Path": "/",
+        "UserId": "AIDA5AC44F1F244A13BA9",
+        "UserName": "x.ortiz"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/y.tanaka",
+        "CreateDate": "2026-11-02T15:15:00+00:00",
+        "PasswordLastUsed": "2026-12-18T13:44:00+00:00",
+        "Path": "/",
+        "UserId": "AIDAA43AE5542C5B13BBE",
+        "UserName": "y.tanaka"
+      }
+    ]
+  }
+]

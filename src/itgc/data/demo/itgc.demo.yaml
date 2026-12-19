@@ -1,0 +1,43 @@
+# Demo run configuration. All data is synthetic; the entity is fictional.
+# Copy itgc.example.yaml for a real engagement.
+
+engagement:
+  entity: "Kestrel Ledger, Inc. (fictional demo entity)"
+
+period:
+  start: 2025-10-01
+  end: 2026-09-30
+  label: FY2026
+
+sampling:
+  # Documented demo seed. Chosen and recorded in docs/demo-data.md; selection
+  # for every control is reproducible from "<seed>:<control id>".
+  seed: 20261219
+
+sla:
+  access_review_signoff_days: 30
+  access_review_removal_business_days: 5
+  termination_removal_business_days: 1
+
+holidays:
+  - 2025-11-27
+  - 2025-11-28
+  - 2025-12-25
+  - 2026-01-01
+  - 2026-01-19
+  - 2026-02-16
+  - 2026-05-25
+  - 2026-07-03
+  - 2026-09-07
+  - 2026-11-26
+  - 2026-11-27
+  - 2026-12-25
+
+aws:
+  region: us-east-1
+
+sources:
+  hr_roster: client/hr_roster.csv
+  identity_map: client/identity_map.csv
+  access_review_header: client/access_review_header.csv
+  access_review_lines: client/access_review_lines.csv

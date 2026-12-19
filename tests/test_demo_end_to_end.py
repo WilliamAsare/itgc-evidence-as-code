@@ -1,0 +1,142 @@
+"""Golden tests: the --demo run must produce exactly the planted findings.
+
+If a change to the generator, the seed or a control alters these, update
+docs/demo-data.md in the same change.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import sys
+from pathlib import Path
+
+import openpyxl
+import pytest
+from typer.testing import CliRunner
+
+from itgc.cli import app
+from itgc.config import demo_data_dir
+from itgc.engine import registry
+from itgc.engine.models import Conclusion
+from itgc.engine.runner import RunResult
+from itgc.ipe.models import IPEResult
+from itgc.ipe.verify import verify_run
+from itgc.workpaper.excel import TABS
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
+    return next(c for c in run.controls if c.control_id == "AC-01")
+
+
+def test_registry_discovers_ac01_with_valid_definition() -> None:
+    controls = registry.discover()
+    assert "AC-01" in controls
+    d = controls["AC-01"].definition
+    assert [a.id for a in d.attributes] == ["A", "B", "C"]
+    assert len({c.id for c in d.ipe_checks}) == len(d.ipe_checks)
+
+
+def test_demo_ipe_results(demo_run: RunResult) -> None:
+    cr = _ac01(demo_run)
+    exc = {r.check_id: sorted(d.key for d in r.unexplained) for r in cr.ipe_exceptions}
+    assert exc == {"IPE-AC01-05/UAR-FY26-Q4": ["user:d.whitfield", "user:svc-recon-batch"]}
+    by_id = {r.check_id: r for r in cr.ipe_results}
+    assert by_id["IPE-AC01-01"].count_a == by_id["IPE-AC01-01"].count_b == 42
+    assert all(r.result is IPEResult.PASS for k, r in by_id.items() if k not in exc)
+
+
+def test_demo_sample_is_documented_seed_selection(demo_run: RunResult) -> None:
+    cr = _ac01(demo_run)
+    assert cr.sample is not None
+    assert cr.sample.seed_material == "20261219:AC-01"
+    assert [i.occurrence.key for i in cr.sample.items] == ["UAR-FY26-Q3", "UAR-FY26-Q4"]
+
+
+def _findings(run: RunResult) -> set[tuple[str, str, str, bool]]:
+    return {(d.attribute_id, d.occurrence_key, d.sub_item, d.in_sample)
+            for d in _ac01(run).deviations}
+
+
+SAMPLE_FINDINGS = {
+    ("B", "UAR-FY26-Q3", "m.okafor", True),
+    ("C", "UAR-FY26-Q3", "t.nguyen", True),
+    ("C", "UAR-FY26-Q4", "t.nguyen", True),
+}
+OUTSIDE_FINDINGS = {
+    ("A", "UAR-FY26-Q2", "", False),
+    ("C", "UAR-FY26-Q2", "j.alvarez", False),
+}
+
+
+def test_demo_findings_default(demo_run: RunResult) -> None:
+    cr = _ac01(demo_run)
+    assert _findings(demo_run) == SAMPLE_FINDINGS
+    assert cr.conclusion is Conclusion.NOT_CONCLUDED_IPE
+    assert not cr.full_population_performed
+
+
+def test_demo_findings_full_population(demo_run_full: RunResult) -> None:
+    assert _findings(demo_run_full) == SAMPLE_FINDINGS | OUTSIDE_FINDINGS
+    assert _ac01(demo_run_full).conclusion is Conclusion.NOT_CONCLUDED_IPE
+
+
+def test_demo_outputs_and_integrity(demo_run_full: RunResult) -> None:
+    run = demo_run_full
+    assert verify_run(run.run_dir).ok
+    wp = openpyxl.load_workbook(run.outputs["AC-01"])
+    assert wp.sheetnames == TABS
+    summary = [c for row in wp["Summary"].iter_rows(values_only=True) for c in row if c]
+    assert "Not concluded: IPE exception unresolved" in summary
+    assert run.manifest_sha256 in summary
+    assert any(isinstance(c, str) and c.startswith("- [IPE-AC01-05/UAR-FY26-Q4]")
+               for c in summary)
+    exc = [c for row in wp["Exceptions"].iter_rows(values_only=True) for c in row if c]
+    assert "3. Deviations identified outside the sample" in exc
+    assert "AC-01.OOS-01" in exc and "AC-01.DEV-01" in exc
+    rollup = openpyxl.load_workbook(run.outputs["ROLLUP"])
+    assert rollup.sheetnames == ["Control Summary", "Deficiency Listing"]
+    md = run.outputs["SUMMARY"].read_text(encoding="utf-8")
+    assert "IPE-AC01-05/UAR-FY26-Q4" in md and "Demo run" in md
+
+
+def test_cli_demo_and_verify(tmp_path: Path) -> None:
+    runner = CliRunner()
+    res = runner.invoke(app, ["run", "--demo", "--out", str(tmp_path), "--strict-ipe"])
+    assert res.exit_code == 0, res.output
+    run_dir = next(tmp_path.iterdir())
+    assert (run_dir / "workpapers" / "AC-01_User_access_review.xlsx").exists()
+    res = runner.invoke(app, ["verify", str(run_dir)])
+    assert res.exit_code == 0 and "OK" in res.output
+
+
+def test_cli_requires_demo_or_config() -> None:
+    res = CliRunner().invoke(app, ["run"])
+    assert res.exit_code != 0
+
+
+def _hashes(root: Path) -> dict[str, str]:
+    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(root.rglob("*")) if p.is_file() and p.name != "itgc.demo.yaml"}
+
+
+def test_committed_demo_data_matches_generator(tmp_path: Path) -> None:
+    """Fixtures are byte-stable: regenerating gives identical files and hashes."""
+    spec = importlib.util.spec_from_file_location("gen", ROOT / "scripts" /
+                                                  "generate_demo_data.py")
+    assert spec and spec.loader
+    gen = importlib.util.module_from_spec(spec)
+    sys.modules["gen"] = gen
+    try:
+        spec.loader.exec_module(gen)
+        gen.generate(tmp_path)
+    finally:
+        sys.modules.pop("gen", None)
+    assert _hashes(tmp_path) == _hashes(demo_data_dir())
+
+
+@pytest.mark.parametrize("path", sorted(p.name for p in (demo_data_dir() / "client").glob("*.csv")))
+def test_demo_csvs_have_lf_line_endings(path: str) -> None:
+    assert b"\r\n" not in (demo_data_dir() / "client" / path).read_bytes()

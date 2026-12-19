@@ -1,0 +1,10 @@
+report_name: Worker Roster - All Workers incl. Terminations
+source_system: Workday HCM (synthetic)
+parameters:
+  as_of_date: '2026-12-18'
+  include_terminated_since: '2025-10-01'
+  worker_types:
+  - Employee
+generated_by: hr.reporting@kestrelledger.example
+generated_at: '2026-12-18T21:04:00+00:00'
+provided_by: Noor Hassan, HR Director (noor.hassan@kestrelledger.example)
