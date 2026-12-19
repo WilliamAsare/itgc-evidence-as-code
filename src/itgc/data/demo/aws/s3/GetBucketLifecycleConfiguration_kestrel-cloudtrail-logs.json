@@ -1,0 +1,23 @@
+{
+  "Rules": [
+    {
+      "Expiration": {
+        "Days": 2555
+      },
+      "Filter": {
+        "Prefix": "security/"
+      },
+      "ID": "archive-then-expire",
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 30
+      },
+      "Status": "Enabled",
+      "Transitions": [
+        {
+          "Days": 90,
+          "StorageClass": "GLACIER"
+        }
+      ]
+    }
+  ]
+}

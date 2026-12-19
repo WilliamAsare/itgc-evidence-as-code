@@ -1,0 +1,114 @@
+control_id: AC-09
+title: Security and audit logging
+domain: Access to programs and data
+objective: >-
+  Security-relevant activity in the in-scope AWS account is logged in every region
+  throughout the period, and the logs are protected from tampering and deletion and kept
+  for the required time.
+risk: >-
+  Unauthorized or inappropriate activity goes undetected, or the evidence of it is altered,
+  deleted or expired before it can be investigated.
+frequency: continuous
+nature: Automated
+control_type: Detective
+key_control: true
+control_owner: Security Lead
+tested_in_full: true
+
+population:
+  description: >-
+    The account's CloudTrail logging configuration. The trail of record is a multi-region
+    trail that is logging and records all management events (read and write). Where several
+    trails qualify, the one meeting the most of the validation, protection and retention
+    criteria is relied on. Configuration is tested in full, not sampled.
+  sources:
+    - "AWS CloudTrail: DescribeTrails (with shadow trails), ListTrails, GetTrailStatus, GetEventSelectors"
+    - "AWS CloudTrail: LookupEvents EventSource=cloudtrail.amazonaws.com from the period start to extraction"
+    - "AWS S3 (log bucket): GetBucketPolicy, GetBucketVersioning, GetObjectLockConfiguration, GetBucketLifecycleConfiguration"
+  sampling_unit: AWS account logging configuration (tested in full)
+  scope_exclusions:
+    - >-
+      CloudWatch Logs copies, KMS key policies and SCPs that may also protect logs are not
+      evaluated. Protection is judged on the S3 bucket that receives the log files.
+    - >-
+      Data-event trails, and single-region trails homed in other regions, are listed but are
+      not relied on for this control.
+
+test_procedures:
+  - >-
+    Listed every trail in the account and validated trail status and the CloudTrail event
+    history used to test continuity (see IPE Validation).
+  - >-
+    Identified the trail of record and inspected CloudTrail events for logging being
+    stopped, or the trail deleted or created, during the period.
+  - Inspected log file validation on the trail of record.
+  - >-
+    Inspected the log bucket's Object Lock, versioning, MFA delete and bucket policy for
+    protection from deletion.
+  - Inspected the log bucket's lifecycle rules against the retention policy.
+
+attributes:
+  - id: A
+    name: Enabled in all regions throughout the period
+    description: A trail records management events in every region without interruption.
+    criteria: >-
+      A multi-region trail is logging and records all management events. CloudTrail shows
+      no StopLogging or DeleteTrail of it during the period, and it was not created part way
+      through the period.
+    procedure: Inspect trail configuration, status and CloudTrail configuration events.
+    automated: true
+  - id: B
+    name: Log file validation on
+    description: Tampering with delivered log files can be detected.
+    criteria: The trail of record has LogFileValidationEnabled true.
+    procedure: Inspect the trail configuration.
+    automated: true
+  - id: C
+    name: Logs protected from deletion
+    description: Delivered log files cannot be deleted or overwritten by account users.
+    criteria: >-
+      The log bucket has Object Lock with a default retention, or versioning with MFA
+      delete, or a bucket policy that denies object deletion.
+    procedure: Inspect Object Lock, versioning and the bucket policy.
+    automated: true
+  - id: D
+    name: Retention meets policy
+    description: Log files are kept at least as long as the policy requires.
+    criteria: >-
+      No enabled lifecycle rule that applies to the trail's log prefix expires log files
+      sooner than the configured retention (default 365 days).
+    procedure: Inspect the bucket lifecycle configuration.
+    automated: true
+
+ipe_checks:
+  - id: IPE-AC09-01
+    type: Completeness
+    description: >-
+      Every trail in the account (ListTrails, all regions) is either described here
+      (DescribeTrails with shadow trails) or is a single-region trail homed in another
+      region, which cannot provide all-region logging.
+    alternative_procedures:
+      - Run DescribeTrails in each region and reperform the trail of record selection.
+  - id: IPE-AC09-02
+    type: Accuracy
+    description: >-
+      The trail of record is delivering to the bucket tested: its latest delivery is recent,
+      there is no delivery error, and the bucket policy lets CloudTrail write to it.
+    alternative_procedures:
+      - Inspect the most recent log files in the bucket and their digest files with the control owner.
+  - id: IPE-AC09-03
+    type: Completeness
+    description: >-
+      The CloudTrail event history covers the period, and the trail status's last
+      StopLogging and StartLogging times agree to the events. This shows the events used
+      to test continuity are complete.
+    alternative_procedures:
+      - >-
+        Obtain the trail's configuration history from AWS Config, or query the organization
+        trail in S3 or CloudTrail Lake for the period.
+
+deviation_effect: >-
+  Security-relevant activity may not have been recorded, or its record may not be reliable
+  or available when needed, so other access controls cannot be monitored or investigated.
+
+framework_mappings: {}

@@ -50,6 +50,11 @@ authentication:
   require_mfa: true
   require_github_2fa: true
 
+audit_logging:
+  # Company logging standard. AC-09 compares CloudTrail and its log bucket to it.
+  log_retention_days: 365        # keep CloudTrail log files at least this long
+  max_delivery_lag_hours: 24     # latest delivery must be this recent at extraction
+
 holidays: []           # dates excluded from business-day SLA calculations
 
 aws:

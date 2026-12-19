@@ -237,6 +237,7 @@ class AuditLog:
 
 class AuditLogSource(Protocol):
     def identity_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
+    def trail_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
     def activity_by(self, principal: str, start: datetime, end: datetime
                     ) -> Sourced[AuditLog]: ...
 
@@ -441,6 +442,55 @@ class DbAccount:
     @property
     def key(self) -> str:
         return f"{self.database}/{self.db_user}"
+
+
+@dataclass(frozen=True)
+class Trail:
+    name: str
+    arn: str
+    home_region: str
+    multi_region: bool
+    organization: bool
+    log_file_validation: bool
+    bucket: str
+    prefix: str | None
+    kms_key: str | None
+    cloudwatch_log_group: str | None
+
+
+@dataclass(frozen=True)
+class TrailStatus:
+    is_logging: bool
+    latest_delivery: datetime | None
+    latest_delivery_error: str | None
+    start_logging: datetime | None
+    stop_logging: datetime | None
+
+
+@dataclass(frozen=True)
+class EventSelection:
+    management_events: bool
+    read_write: str  # All, ReadOnly, WriteOnly, or "" when management events are excluded
+    data_selectors: int
+
+
+@dataclass(frozen=True)
+class BucketConfig:
+    bucket: str
+    policy: dict[str, Any] | None
+    versioning: str | None  # Enabled, Suspended, or None (never enabled)
+    mfa_delete: bool
+    object_lock: dict[str, Any] | None  # {"mode": ..., "days": ...} when a default rule exists
+    object_lock_enabled: bool
+    lifecycle_rules: list[dict[str, Any]] = field(default_factory=list)
+
+
+class TrailConfigSource(Protocol):
+    def trails(self) -> Sourced[list[Trail]]: ...
+    def trail_names(self) -> Sourced[dict[str, str]]: ...
+    def statuses(self, arns: list[str]) -> Sourced[dict[str, TrailStatus]]: ...
+    def selectors(self, arns: list[str]) -> Sourced[dict[str, EventSelection]]: ...
+    def bucket(self, name: str) -> Sourced[BucketConfig]: ...
 
 
 class DatabaseInventory(Protocol):

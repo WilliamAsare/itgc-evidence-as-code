@@ -7,6 +7,7 @@ from pathlib import Path
 
 from itgc.adapters.aws_cloudtrail import CloudTrailAuditLog
 from itgc.adapters.aws_iam import AwsIamDirectory, FixtureAwsTransport, LiveAwsTransport
+from itgc.adapters.aws_logging import CloudTrailConfig
 from itgc.adapters.aws_rds import RdsInventory
 from itgc.adapters.capabilities import (
     AccessRequestSource,
@@ -22,6 +23,7 @@ from itgc.adapters.capabilities import (
     IdentityMapSource,
     PrivilegedRegisterSource,
     RootUsageLogSource,
+    TrailConfigSource,
 )
 from itgc.adapters.csv_reports import (
     AccessRequestCsv,
@@ -59,6 +61,7 @@ class SourceBundle:
     access_requests: AccessRequestSource | None = None
     databases: DatabaseInventory | None = None
     db_accounts: DbAccountSource | None = None
+    trails: TrailConfigSource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -111,4 +114,5 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         access_requests=AccessRequestCsv(ar) if ar else None,
         databases=RdsInventory(aws, store, directory.caller, cfg.aws.region),
         db_accounts=DbAccountCsv(db) if db else None,
+        trails=CloudTrailConfig(aws, store, directory.caller, cfg.aws.region),
     )

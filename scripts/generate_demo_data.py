@@ -16,6 +16,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import json
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -686,6 +687,10 @@ def generate(out: Path | None = None) -> None:
             "GetAccountSummary": (CAPTURED_AT + timedelta(seconds=8)).isoformat(),
             "DescribeDBInstances": (CAPTURED_AT + timedelta(seconds=10)).isoformat(),
             "DescribeDBParameters": (CAPTURED_AT + timedelta(seconds=11)).isoformat(),
+            "DescribeTrails": (CAPTURED_AT + timedelta(seconds=13)).isoformat(),
+            "ListTrails": (CAPTURED_AT + timedelta(seconds=13)).isoformat(),
+            "GetTrailStatus": (CAPTURED_AT + timedelta(seconds=14)).isoformat(),
+            "GetEventSelectors": (CAPTURED_AT + timedelta(seconds=14)).isoformat(),
         },
         "event_history_start": EVENT_HISTORY_START.isoformat(),
         "event_history_note": (
@@ -804,6 +809,7 @@ def generate(out: Path | None = None) -> None:
     generate_cm01(people)
     generate_ac04(people)
     generate_ac07(people)
+    generate_ac09()
 
     print(f"wrote demo data to {OUT}")
     print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
@@ -1570,6 +1576,125 @@ def generate_ac07(people: list[Person]) -> None:
         "generated_at": "2026-12-18T21:00:00+00:00",
         "provided_by": f"Patrick Osei, Cloud Platform Engineer ({by_handle['p.osei'].email})",
     }))
+
+
+# ---------------------------------------------------------------------------
+# AC-09 security and audit logging
+# ---------------------------------------------------------------------------
+
+LOG_BUCKET = "kestrel-cloudtrail-logs"
+APP_BUCKET = "kestrel-app-logs"
+ORG_TRAIL = "org-security-trail"
+# AC-09 A: the security trail was stopped for 7h35m during the period.
+TRAIL_STOPPED = (ts(2026, 3, 14, 2, 10), ts(2026, 3, 14, 9, 45))
+
+
+def _trail_arn(name: str, region: str = "us-east-1") -> str:
+    return f"arn:aws:cloudtrail:{region}:{ACCOUNT}:trail/{name}"
+
+
+def generate_ac09() -> None:
+    org, app = _trail_arn(ORG_TRAIL), _trail_arn("ledger-api-data-events")
+    eu = _trail_arn("eu-sandbox-trail", "eu-west-1")
+    trails = [
+        {"Name": ORG_TRAIL, "TrailARN": org, "HomeRegion": "us-east-1",
+         "S3BucketName": LOG_BUCKET, "S3KeyPrefix": "security",
+         "IncludeGlobalServiceEvents": True, "IsMultiRegionTrail": True,
+         "IsOrganizationTrail": False, "LogFileValidationEnabled": True,
+         "KmsKeyId": f"arn:aws:kms:us-east-1:{ACCOUNT}:key/0f3c9a52-7d1e-4b8a-9c11-5e2d6f7a8b90",
+         "CloudWatchLogsLogGroupArn":
+             f"arn:aws:logs:us-east-1:{ACCOUNT}:log-group:cloudtrail-security:*",
+         "HasCustomEventSelectors": False, "HasInsightSelectors": False},
+        {"Name": "ledger-api-data-events", "TrailARN": app, "HomeRegion": "us-east-1",
+         "S3BucketName": APP_BUCKET, "IncludeGlobalServiceEvents": False,
+         "IsMultiRegionTrail": False, "IsOrganizationTrail": False,
+         "LogFileValidationEnabled": False, "HasCustomEventSelectors": True,
+         "HasInsightSelectors": False},
+    ]
+    write("aws/cloudtrail/DescribeTrails.json", json_bytes({"trailList": trails}))
+    write("aws/cloudtrail/ListTrails.json", json_bytes([{"Trails": [
+        {"TrailARN": org, "Name": ORG_TRAIL, "HomeRegion": "us-east-1"},
+        {"TrailARN": app, "Name": "ledger-api-data-events", "HomeRegion": "us-east-1"},
+        # Single-region trail homed elsewhere: not returned by DescribeTrails here.
+        {"TrailARN": eu, "Name": "eu-sandbox-trail", "HomeRegion": "eu-west-1"}]}]))
+    stop, start = TRAIL_STOPPED
+    write(f"aws/cloudtrail/GetTrailStatus_{ORG_TRAIL}.json", json_bytes({
+        "IsLogging": True, "LatestDeliveryTime": ts(2026, 12, 19, 15, 12),
+        "LatestDigestDeliveryTime": ts(2026, 12, 19, 14, 58),
+        "StartLoggingTime": start, "StopLoggingTime": stop,
+        "LatestDeliveryAttemptTime": "2026-12-19T15:12:00Z",
+        "LatestDeliveryAttemptSucceeded": "2026-12-19T15:12:00Z"}))
+    write("aws/cloudtrail/GetTrailStatus_ledger-api-data-events.json", json_bytes({
+        "IsLogging": True, "LatestDeliveryTime": ts(2026, 12, 19, 15, 20),
+        "StartLoggingTime": ts(2023, 3, 1, 12)}))
+    write(f"aws/cloudtrail/GetEventSelectors_{ORG_TRAIL}.json", json_bytes({
+        "TrailARN": org, "EventSelectors": [
+            {"ReadWriteType": "All", "IncludeManagementEvents": True, "DataResources": [],
+             "ExcludeManagementEventSources": []}]}))
+    write("aws/cloudtrail/GetEventSelectors_ledger-api-data-events.json", json_bytes({
+        "TrailARN": app, "AdvancedEventSelectors": [{"Name": "ledger-api S3 objects",
+            "FieldSelectors": [{"Field": "eventCategory", "Equals": ["Data"]},
+                               {"Field": "resources.type", "Equals": ["AWS::S3::Object"]}]}]}))
+
+    def delivery_policy(bucket: str, extra: list[dict[str, Any]]) -> dict[str, Any]:
+        return {"Policy": json.dumps({"Version": "2012-10-17", "Statement": [
+            {"Sid": "AWSCloudTrailAclCheck", "Effect": "Allow",
+             "Principal": {"Service": "cloudtrail.amazonaws.com"}, "Action": "s3:GetBucketAcl",
+             "Resource": f"arn:aws:s3:::{bucket}"},
+            {"Sid": "AWSCloudTrailWrite", "Effect": "Allow",
+             "Principal": {"Service": "cloudtrail.amazonaws.com"}, "Action": "s3:PutObject",
+             "Resource": f"arn:aws:s3:::{bucket}/*",
+             "Condition": {"StringEquals": {"s3:x-amz-acl": "bucket-owner-full-control"}}},
+            *extra]}, sort_keys=True)}
+
+    def err(code: str) -> dict[str, Any]:
+        return {"Error": {"Code": code, "Message": "synthetic"}}
+
+    # AC-09 C: versioned, but no Object Lock, no MFA delete and no deny on deletion.
+    # D passes: logs move to Glacier after 90 days and expire after 7 years.
+    s3 = {
+        LOG_BUCKET: {
+            "GetBucketPolicy": delivery_policy(LOG_BUCKET, [
+                {"Sid": "DenyInsecureTransport", "Effect": "Deny", "Principal": "*",
+                 "Action": "s3:*", "Resource": [f"arn:aws:s3:::{LOG_BUCKET}",
+                                                f"arn:aws:s3:::{LOG_BUCKET}/*"],
+                 "Condition": {"Bool": {"aws:SecureTransport": "false"}}}]),
+            "GetBucketVersioning": {"Status": "Enabled", "MFADelete": "Disabled"},
+            "GetObjectLockConfiguration": err("ObjectLockConfigurationNotFoundError"),
+            "GetBucketLifecycleConfiguration": {"Rules": [
+                {"ID": "archive-then-expire", "Status": "Enabled",
+                 "Filter": {"Prefix": "security/"},
+                 "Transitions": [{"Days": 90, "StorageClass": "GLACIER"}],
+                 "Expiration": {"Days": 2555},
+                 "NoncurrentVersionExpiration": {"NoncurrentDays": 30}}]},
+        },
+        APP_BUCKET: {
+            "GetBucketPolicy": delivery_policy(APP_BUCKET, []),
+            "GetBucketVersioning": {},
+            "GetObjectLockConfiguration": err("ObjectLockConfigurationNotFoundError"),
+            "GetBucketLifecycleConfiguration": {"Rules": [
+                {"ID": "expire-30", "Status": "Enabled", "Filter": {"Prefix": ""},
+                 "Expiration": {"Days": 30}}]},
+        },
+    }
+    for bucket, ops in s3.items():
+        for op, body in ops.items():
+            write(f"aws/s3/{op}_{bucket}.json", json_bytes(body))
+
+    res = [("AWS::CloudTrail::Trail", org)]
+    events = [
+        _event("StopLogging", "cloudtrail.amazonaws.com", stop, "p.osei", False, res,
+               {"name": org}),
+        _event("StartLogging", "cloudtrail.amazonaws.com", start, "p.osei", False, res,
+               {"name": org}),
+        _event("PutEventSelectors", "cloudtrail.amazonaws.com", ts(2026, 6, 1, 14), "w.chen",
+               False, [("AWS::CloudTrail::Trail", app)], {"trailName": app}),
+        _event("DescribeTrails", "cloudtrail.amazonaws.com", ts(2026, 12, 19, 15, 30),
+               "ITGC-Audit-ReadOnly", True, [], {"includeShadowTrails": True}),
+    ]
+    events.sort(key=lambda e: e["EventTime"], reverse=True)
+    write("aws/cloudtrail/LookupEvents_EventSource_cloudtrail.amazonaws.com.json",
+          json_bytes([page("Events", events, "LookupEvents-cloudtrail")]))
 
 
 if __name__ == "__main__":

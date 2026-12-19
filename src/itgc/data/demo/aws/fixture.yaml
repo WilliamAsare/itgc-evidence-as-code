@@ -12,6 +12,10 @@ call_times:
   GetAccountSummary: '2026-12-19T15:30:22+00:00'
   DescribeDBInstances: '2026-12-19T15:30:24+00:00'
   DescribeDBParameters: '2026-12-19T15:30:25+00:00'
+  DescribeTrails: '2026-12-19T15:30:27+00:00'
+  ListTrails: '2026-12-19T15:30:27+00:00'
+  GetTrailStatus: '2026-12-19T15:30:28+00:00'
+  GetEventSelectors: '2026-12-19T15:30:28+00:00'
 event_history_start: '2025-09-01T00:00:00+00:00'
 event_history_note: 'Synthetic assumption: CloudTrail management-event history is
   available from 2025-09-01 (e.g. an organization trail queried through CloudTrail

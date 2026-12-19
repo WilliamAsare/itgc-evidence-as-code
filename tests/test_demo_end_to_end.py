@@ -34,7 +34,7 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
-            "CM-01", "CM-02"} <= set(controls)
+            "AC-09", "CM-01", "CM-02"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -308,6 +308,20 @@ def test_demo_ac08(demo_run: RunResult, demo_run_full: RunResult) -> None:
     trail = [e for e in demo_run.ctx.store.records
              if e.raw_path.endswith("LookupEvents_EventSource_iam.amazonaws.com.json")]
     assert len(trail) == 1 and {"AC-02", "AC-04", "AC-06", "AC-08"} <= set(trail[0].controls)
+
+
+AC09_FINDINGS = {
+    ("A", "AWS account:210987654321"),  # org-security-trail stopped 7h35m on 2026-03-14
+    ("C", "AWS account:210987654321"),  # log bucket deletable: no Object Lock, MFA delete, deny
+}
+
+
+def test_demo_ac09(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "AC-09")
+    assert not cr.ipe_exceptions
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == AC09_FINDINGS
+    trail_list = next(r for r in cr.ipe_results if r.check_id == "IPE-AC09-01")
+    assert [d.key.rsplit("/", 1)[-1] for d in trail_list.explained] == ["eu-sandbox-trail"]
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

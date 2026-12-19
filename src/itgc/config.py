@@ -102,6 +102,14 @@ class AuthenticationPolicy(_Strict):
     require_github_2fa: bool = Field(True, description="GitHub organization requires 2FA")
 
 
+class LoggingPolicy(_Strict):
+    """The entity's audit logging standard (AC-09)."""
+
+    log_retention_days: int = Field(365, description="Keep CloudTrail log files at least this long")
+    max_delivery_lag_hours: int = Field(
+        24, description="Latest CloudTrail delivery must be this recent at extraction")
+
+
 class AwsConfig(_Strict):
     profile: str | None = None
     region: str = "us-east-1"
@@ -151,6 +159,8 @@ class RunConfig(_Strict):
         default_factory=lambda: CredentialPolicy.model_validate({}))
     authentication: AuthenticationPolicy = Field(
         default_factory=lambda: AuthenticationPolicy.model_validate({}))
+    audit_logging: LoggingPolicy = Field(
+        default_factory=lambda: LoggingPolicy.model_validate({}))
     holidays: list[date] = Field(default_factory=list)
     aws: AwsConfig = Field(default_factory=AwsConfig)
     github: GitHubConfig = Field(default_factory=GitHubConfig)

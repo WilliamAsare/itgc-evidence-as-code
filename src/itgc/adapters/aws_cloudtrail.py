@@ -94,5 +94,8 @@ class CloudTrailAuditLog:
     def identity_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]:
         return self._query("EventSource", "iam.amazonaws.com", start, end)
 
+    def trail_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]:
+        return self._query("EventSource", "cloudtrail.amazonaws.com", start, end)
+
     def activity_by(self, principal: str, start: datetime, end: datetime) -> Sourced[AuditLog]:
         return self._query("Username", principal, start, end)

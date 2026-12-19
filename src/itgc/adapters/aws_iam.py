@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -81,6 +82,8 @@ class AwsTransport(Protocol):
     def credential_report(self) -> RawResponse: ...
     def list_access_keys(self, user: str) -> RawResponse: ...
     def rds_paginate(self, operation: str, params: dict[str, Any]) -> RawResponse: ...
+    def read(self, service: str, operation: str, params: dict[str, Any],
+             allowed_errors: tuple[str, ...] = ()) -> RawResponse: ...
     def get_single(self, operation: str) -> RawResponse: ...
     def lookup_events(self, key: str, value: str, start: datetime, end: datetime
                       ) -> RawResponse: ...
@@ -115,6 +118,7 @@ class LiveAwsTransport:
         self._sts = guard_client(self._session.client("sts"))
         self._cloudtrail = guard_client(self._session.client("cloudtrail"))
         self._rds = guard_client(self._session.client("rds"))
+        self._clients: dict[str, Any] = {}
         self._opened_at = datetime.now(UTC)
 
     def lookup_events(self, key: str, value: str, start: datetime, end: datetime
@@ -155,6 +159,36 @@ class LiveAwsTransport:
         completed = datetime.now(UTC)
         return RawResponse(raw=json_bytes(resp), call=f"iam:{operation}", parameters={},
                            started_at=started, completed_at=completed, source_as_of=completed)
+
+    def read(self, service: str, operation: str, params: dict[str, Any],
+             allowed_errors: tuple[str, ...] = ()) -> RawResponse:
+        """One read-only call (paginated when boto3 can paginate it). Errors listed in
+        allowed_errors (e.g. NoSuchBucketPolicy) are evidence: they are kept as the response."""
+        from botocore.exceptions import ClientError
+
+        client = self._clients.get(service)
+        if client is None:
+            client = self._clients[service] = guard_client(self._session.client(service))
+        method = re.sub(r"(?<!^)(?=[A-Z])", "_", operation).lower()
+        started = datetime.now(UTC)
+        try:
+            if client.can_paginate(method):
+                body: Any = list(client.get_paginator(method).paginate(**params))
+                for page in body:
+                    page.pop("ResponseMetadata", None)
+            else:
+                body = getattr(client, method)(**params)
+                body.pop("ResponseMetadata", None)
+        except ClientError as exc:
+            code = exc.response.get("Error", {}).get("Code", "")
+            if code not in allowed_errors:
+                raise
+            body = {"Error": {"Code": code,
+                              "Message": str(exc.response["Error"].get("Message", ""))}}
+        completed = datetime.now(UTC)
+        return RawResponse(raw=json_bytes(body), call=f"{service}:{operation}",
+                           parameters=params, started_at=started, completed_at=completed,
+                           source_as_of=completed)
 
     def rds_paginate(self, operation: str, params: dict[str, Any]) -> RawResponse:
         method = {"DescribeDBInstances": "describe_db_instances",
@@ -278,6 +312,17 @@ class FixtureAwsTransport:
         now = datetime.now(UTC)
         return RawResponse(raw=raw, call=f"iam:{operation}", parameters={}, started_at=now,
                            completed_at=now,
+                           source_as_of=self._call_times.get(operation, self._captured_at),
+                           notes="DEMO: synthetic response bundled with the tool.")
+
+    def read(self, service: str, operation: str, params: dict[str, Any],
+             allowed_errors: tuple[str, ...] = ()) -> RawResponse:
+        suffix = "".join(f"_{str(v).rsplit('/', 1)[-1]}" for v in params.values()
+                         if not isinstance(v, bool))
+        raw = (self._dir / service / f"{operation}{suffix}.json").read_bytes()
+        now = datetime.now(UTC)
+        return RawResponse(raw=raw, call=f"{service}:{operation}", parameters=params,
+                           started_at=now, completed_at=now,
                            source_as_of=self._call_times.get(operation, self._captured_at),
                            notes="DEMO: synthetic response bundled with the tool.")
 

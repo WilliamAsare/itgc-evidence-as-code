@@ -29,6 +29,7 @@ control never changes another control's sample.
 | AC-06 | n/a | 2 system configurations | Both (tested in full) | All |
 | AC-07 | n/a | 10 principals with production database write access | All 10 (tested in full) | All |
 | AC-08 | `20261219:AC-08` | 4 reviews | UAR-FY26-Q4, UAR-FY26-Q3 | Q4 omissions (A), Q3 stale entry (B) |
+| AC-09 | n/a | 1 account logging configuration | Tested in full | All |
 | CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
 | CM-02 | `20261219:CM-02` | 53 changes (same as CM-01) | 25 | 3 of 4 planted CM-02 conditions: `ledger-api#421` (A), `recon-service#128` (B), `ledger-api#442` (C) |
 
@@ -70,6 +71,7 @@ pin both outcomes.
 | Pull request records, reviews, commit listings | 52 each (one per merged pull request) |
 | GitHub org audit log | 8 events in the period (2 member additions, 4 removals, 2 other) |
 | Access requests | 8 |
+| CloudTrail trails | 3 listed (2 described in us-east-1, 1 single-region in eu-west-1), 2 log buckets, 3 trail configuration events |
 | `ListAccessKeys` | 8 service users, 9 active keys |
 
 The CloudTrail fixture assumes event history from 2025-09-01. That stands in
@@ -351,3 +353,33 @@ These cases should not be flagged:
 - `IPE-AC08-02` matches every principal created since 2025-10-01 to its
   CloudTrail creation event. `ext.vendor-dba`'s event is explained by its later
   deletion.
+
+### AC-09 Security and audit logging
+
+The account has three trails:
+
+- `org-security-trail` is multi-region, records all management events and has
+  log file validation on. It is the trail of record.
+- `ledger-api-data-events` is a single-region trail that records only data
+  events. It is listed but not relied on.
+- `eu-sandbox-trail` is homed in eu-west-1. It appears in `ListTrails` but not
+  in us-east-1's `DescribeTrails`, which `IPE-AC09-01` explains: a
+  multi-region trail would appear there as a shadow trail.
+
+| Attribute | Condition | Result |
+|---|---|---|
+| A | `p.osei` stopped `org-security-trail` on 2026-03-14 02:10 UTC and restarted it at 09:45 (7h35m with no delivery) | Exception |
+| B | Log file validation enabled | Pass |
+| C | `kestrel-cloudtrail-logs` is versioned, but MFA delete is off, there is no Object Lock, and the only Deny in the bucket policy is for insecure transport | Exception |
+| D | Lifecycle moves logs to Glacier after 90 days and expires them after 2,555 days (policy 365) | Pass |
+
+These cases should not be flagged:
+
+- The bucket policy's `DenyInsecureTransport` statement denies `s3:*`, but only
+  under an `aws:SecureTransport` condition, so it does not count as protection
+  from deletion.
+- `IPE-AC09-03` agrees the trail status's last StopLogging and StartLogging
+  times to the CloudTrail events, which shows the event history used for
+  attribute A is complete.
+- The `PutEventSelectors` change on the data-events trail is listed but does
+  not affect the trail of record.

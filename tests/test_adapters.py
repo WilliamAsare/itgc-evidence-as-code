@@ -37,10 +37,13 @@ def aws_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 def test_read_only_allow_list() -> None:
     for op in ("ListUsers", "GetCredentialReport", "GenerateCredentialReport",
-               "GetAccountAuthorizationDetails", "LookupEvents", "DescribeTrails"):
+               "GetAccountAuthorizationDetails", "LookupEvents", "DescribeTrails",
+               "GetTrailStatus", "GetEventSelectors", "ListTrails", "GetBucketPolicy",
+               "GetObjectLockConfiguration", "DescribeDBInstances", "DescribeDBParameters"):
         assert is_read_only(op), op
     for op in ("DeleteUser", "CreateUser", "UpdateLoginProfile", "PutUserPolicy",
-               "AttachRolePolicy", "TagUser"):
+               "AttachRolePolicy", "TagUser", "StopLogging", "DeleteTrail",
+               "PutBucketPolicy", "DeleteObject", "ModifyDBInstance"):
         assert not is_read_only(op), op
 
 
