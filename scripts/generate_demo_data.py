@@ -649,6 +649,20 @@ def generate(out: Path | None = None) -> None:
     authz.update({"RoleDetailList": role_details, "GroupDetailList": group_details,
                   "Policies": policies})
     write("aws/iam/GetAccountAuthorizationDetails.json", json_bytes([authz]))
+    # AC-06: password policy below the company standard (length 8, no symbols); rotation
+    # and reuse meet it. Account summary must agree to ListUsers and the credential report.
+    write("aws/iam/GetAccountPasswordPolicy.json", json_bytes({"PasswordPolicy": {
+        "MinimumPasswordLength": 8, "RequireSymbols": False, "RequireNumbers": True,
+        "RequireUppercaseCharacters": True, "RequireLowercaseCharacters": True,
+        "AllowUsersToChangePassword": True, "ExpirePasswords": True, "MaxPasswordAge": 90,
+        "PasswordReusePrevention": 24, "HardExpiry": False}}))
+    mfa_users = sum(1 for r in cr_rows if r[7] == "true")
+    write("aws/iam/GetAccountSummary.json", json_bytes({"SummaryMap": {
+        "Users": len(users_api), "Groups": len(group_details), "Roles": len(roles_api),
+        "Policies": len(policies), "MFADevices": mfa_users + 1,
+        "MFADevicesInUse": mfa_users + 1, "AccountMFAEnabled": 1 if root[7] == "true" else 0,
+        "AccountAccessKeysPresent": 1 if "true" in (root[8], root[13]) else 0,
+        "AccountSigningCertificatesPresent": 0, "UsersQuota": 5000, "GroupsQuota": 300}}))
     write("aws/fixture.yaml", yaml_bytes({
         "description": "Synthetic AWS account for Kestrel Ledger, Inc. (fictional). "
                        "Responses are shaped exactly like boto3 paginator output.",
@@ -660,6 +674,8 @@ def generate(out: Path | None = None) -> None:
             "ListUsers": CAPTURED_AT.isoformat(),
             "ListRoles": (CAPTURED_AT + timedelta(seconds=2)).isoformat(),
             "GetAccountAuthorizationDetails": (CAPTURED_AT + timedelta(seconds=5)).isoformat(),
+            "GetAccountPasswordPolicy": (CAPTURED_AT + timedelta(seconds=7)).isoformat(),
+            "GetAccountSummary": (CAPTURED_AT + timedelta(seconds=8)).isoformat(),
         },
         "event_history_start": EVENT_HISTORY_START.isoformat(),
         "event_history_note": (
@@ -905,6 +921,11 @@ def generate_github(people: list[Person]) -> None:
     write("github/orgs_members_role_admin.json",
           json_bytes([[m for m in members if m["login"] in GITHUB_OWNERS]]))
     write("github/orgs_members_filter_2fa_disabled.json", json_bytes([[]]))
+    # AC-06: every member has 2FA today, but the organization does not require it.
+    write("github/orgs.json", json_bytes([{
+        "login": GITHUB_ORG, "id": 91827364, "type": "Organization",
+        "two_factor_requirement_enabled": False, "default_repository_permission": "read",
+        "members_can_create_repositories": False, "plan": {"name": "enterprise"}}]))
     write("github/fixture.yaml", yaml_bytes({
         "description": "Synthetic GitHub organization for Kestrel Ledger, Inc. (fictional). "
                        "Responses are shaped like the GitHub REST API, one list per page.",

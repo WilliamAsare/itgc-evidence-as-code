@@ -1,0 +1,15 @@
+{
+  "SummaryMap": {
+    "AccountAccessKeysPresent": 0,
+    "AccountMFAEnabled": 1,
+    "AccountSigningCertificatesPresent": 0,
+    "Groups": 6,
+    "GroupsQuota": 300,
+    "MFADevices": 34,
+    "MFADevicesInUse": 34,
+    "Policies": 20,
+    "Roles": 18,
+    "Users": 42,
+    "UsersQuota": 5000
+  }
+}

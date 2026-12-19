@@ -1,0 +1,124 @@
+control_id: AC-06
+title: Authentication configuration
+domain: Access to programs and data
+objective: >-
+  Authentication settings for the in-scope AWS account and GitHub organization meet the
+  company authentication standard: password length, complexity, rotation and reuse, and
+  multi-factor authentication.
+risk: >-
+  Weak or unenforced authentication allows unauthorized access to financially significant
+  systems through guessed, reused or stolen credentials.
+frequency: continuous
+nature: Automated
+control_type: Preventive
+key_control: true
+control_owner: Information Security Manager
+tested_in_full: true
+
+population:
+  description: >-
+    Account-level authentication settings of each in-scope system: the AWS account password
+    policy and MFA status, and the GitHub organization's two-factor requirement. These are
+    configurations, not transactions, so every setting is tested (not sampled).
+  sources:
+    - "AWS IAM: GetAccountPasswordPolicy, GetAccountSummary, ListUsers, credential report"
+    - "AWS CloudTrail: IAM management events from the start of the period to extraction"
+    - "GitHub: GET /orgs/{org} and /orgs/{org}/members?filter=2fa_disabled"
+  sampling_unit: System authentication configuration (tested in full)
+  scope_exclusions:
+    - >-
+      Settings are extracted after the period. They are relied on for the whole period only
+      if CloudTrail shows no change to the password policy between the period start and
+      extraction (IPE-AC06-04).
+    - >-
+      AWS has no account-level switch that enforces MFA, so MFA enforcement is tested by
+      outcome: the root user and every IAM user with a console password have MFA active.
+    - >-
+      GitHub passwords are governed by GitHub (or the identity provider under SAML SSO), not
+      by the organization, so attributes A and B do not apply to GitHub.
+
+test_procedures:
+  - Extracted the settings and validated the data they were compared to (see IPE Validation).
+  - Compared the AWS password policy to the company authentication standard.
+  - >-
+    Inspected the account summary and credential report for root MFA and for console users
+    without MFA.
+  - Inspected the GitHub organization's two-factor authentication requirement.
+
+attributes:
+  - id: A
+    name: Password length and complexity
+    description: The password policy meets the standard's length and complexity rules.
+    criteria: >-
+      A password policy exists; its minimum length is at least the standard (default 14) and
+      it requires every character class the standard requires.
+    procedure: Compare GetAccountPasswordPolicy to the authentication standard.
+    automated: true
+  - id: B
+    name: Rotation and reuse
+    description: Password rotation and reuse rules meet the standard where it requires them.
+    criteria: >-
+      Where the standard sets a maximum password age, passwords expire at or before it;
+      where it sets a reuse history, at least that many previous passwords are remembered.
+      N/A when the standard requires neither.
+    procedure: Compare MaxPasswordAge and PasswordReusePrevention to the standard.
+    automated: true
+  - id: C
+    name: MFA enforced
+    description: Multi-factor authentication protects every interactive sign-in.
+    criteria: >-
+      The root user has MFA, and every IAM user with a console password has an active MFA
+      device. Each user without MFA is a separate exception.
+    procedure: Inspect AccountMFAEnabled and the credential report's mfa_active column.
+    automated: true
+  - id: D
+    name: GitHub organization requires 2FA
+    description: The organization blocks members who do not use two-factor authentication.
+    criteria: The organization's two_factor_requirement_enabled setting is true.
+    procedure: Inspect the organization's settings.
+    automated: true
+
+ipe_checks:
+  - id: IPE-AC06-01
+    type: Completeness
+    description: >-
+      The account summary's user count agrees to the users returned by ListUsers, the
+      population for the MFA test.
+    alternative_procedures:
+      - Re-extract ListUsers and the account summary together and reperform.
+  - id: IPE-AC06-02
+    type: Completeness
+    description: Every IAM user from ListUsers appears in the credential report, and vice versa.
+    alternative_procedures:
+      - Regenerate the credential report and reperform the MFA test.
+  - id: IPE-AC06-03
+    type: Accuracy
+    description: >-
+      Root MFA status agrees between the account summary (AccountMFAEnabled) and the
+      credential report (root mfa_active).
+    alternative_procedures:
+      - Inspect root MFA in the AWS console with the control owner.
+  - id: IPE-AC06-04
+    type: Completeness
+    description: >-
+      The password policy extracted after the period represents the period: CloudTrail
+      covers the period start to extraction and shows no password policy changes in it.
+    alternative_procedures:
+      - >-
+        Reconstruct the policy in effect during the period from the requestParameters of
+        each UpdateAccountPasswordPolicy event and test that policy instead.
+      - Obtain AWS Config history for the password policy over the period.
+  - id: IPE-AC06-05
+    type: Accuracy
+    description: >-
+      The GitHub organization settings were returned to the token (security fields are
+      visible to organization owners only) and agree to the members-without-2FA listing:
+      if 2FA is required, no member lacks it.
+    alternative_procedures:
+      - Inspect the organization's authentication security settings in GitHub with an owner.
+
+deviation_effect: >-
+  Credentials that do not meet the standard could be guessed, reused or stolen and used to
+  access the system without a second factor.
+
+framework_mappings: {}

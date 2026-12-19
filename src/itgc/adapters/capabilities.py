@@ -127,6 +127,21 @@ class CredentialReport:
         return {r.user: r for r in self.rows if not r.is_root}
 
 
+@dataclass(frozen=True)
+class PasswordPolicy:
+    """Account password policy; exists=False when none is set (AWS defaults apply)."""
+
+    exists: bool
+    minimum_length: int | None = None
+    require_uppercase: bool = False
+    require_lowercase: bool = False
+    require_numbers: bool = False
+    require_symbols: bool = False
+    max_age_days: int | None = None
+    reuse_prevention: int | None = None
+    hard_expiry: bool = False
+
+
 class IdentityDirectory(Protocol):
     @property
     def system_name(self) -> str: ...
@@ -136,6 +151,8 @@ class IdentityDirectory(Protocol):
     def authorization_details(self) -> Sourced[AuthorizationSnapshot]: ...
     def credential_report(self) -> Sourced[CredentialReport]: ...
     def access_keys(self, users: list[str]) -> Sourced[dict[str, list[AccessKey]]]: ...
+    def password_policy(self) -> Sourced[PasswordPolicy]: ...
+    def account_summary(self) -> Sourced[dict[str, int]]: ...
 
 
 # --------------------------------------------------------------------------
@@ -237,6 +254,14 @@ class OrgMember:
 
 
 @dataclass(frozen=True)
+class OrgSettings:
+    login: str
+    two_factor_required: bool | None  # None: not visible to the token (owners only)
+    default_repository_permission: str | None
+    members_can_create_repositories: bool | None
+
+
+@dataclass(frozen=True)
 class Repository:
     name: str
     archived: bool
@@ -304,6 +329,7 @@ class CodeHost(Protocol):
     def org_members(self) -> Sourced[list[OrgMember]]: ...
     def org_owners(self) -> Sourced[list[OrgMember]]: ...
     def members_without_2fa(self) -> Sourced[list[OrgMember]]: ...
+    def org_settings(self) -> Sourced[OrgSettings]: ...
     def repositories(self) -> Sourced[list[Repository]]: ...
     def closed_pulls(self, repo: str, base: str) -> Sourced[list[PullRequest]]: ...
     def branch_commits(self, repo: str, branch: str, since: datetime,

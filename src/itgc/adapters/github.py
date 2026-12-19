@@ -25,6 +25,7 @@ from itgc.adapters.capabilities import (
     CheckRun,
     Commit,
     OrgMember,
+    OrgSettings,
     PullDetail,
     PullRequest,
     Repository,
@@ -192,6 +193,27 @@ class GitHubOrg:
     def members_without_2fa(self) -> Sourced[list[OrgMember]]:
         """Requires an organization owner token; GitHub returns 2FA status only to owners."""
         return self._members({"filter": "2fa_disabled"})
+
+    def org_settings(self) -> Sourced[OrgSettings]:
+        """GET /orgs/{org}. Security fields are returned only to organization owners."""
+        path = f"/orgs/{self.org_name}"
+        key = fixture_name(path, {})
+        if key in self._cache:
+            hit = self._cache[key]
+            self.store.tag_active(hit.evidence)
+            return hit
+        resp = self.transport.get_paginated(path, {})
+        o = json.loads(resp.raw)[0]
+        value = OrgSettings(
+            login=o.get("login", self.org_name),
+            two_factor_required=o.get("two_factor_requirement_enabled"),
+            default_repository_permission=o.get("default_repository_permission"),
+            members_can_create_repositories=o.get("members_can_create_repositories"))
+        ev = self._capture(f"github/{key}", resp.raw, resp.call, resp.parameters,
+                           resp.started_at, resp.completed_at, resp.source_as_of, 1, resp.notes)
+        sourced: Sourced[OrgSettings] = Sourced(value, ev)
+        self._cache[key] = sourced
+        return sourced
 
     def _members(self, params: dict[str, Any]) -> Sourced[list[OrgMember]]:
         path = f"/orgs/{self.org_name}/members"

@@ -26,6 +26,7 @@ control never changes another control's sample.
 | AC-03 | n/a | 11 privileged principals | All 11 (tested in full) | All |
 | AC-04 | n/a | 7 new accounts | All 7 (population does not exceed 25) | All |
 | AC-05 | n/a | 8 non-human IAM users | All 8 (tested in full) | All |
+| AC-06 | n/a | 2 system configurations | Both (tested in full) | All |
 | CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
 | CM-02 | `20261219:CM-02` | 53 changes (same as CM-01) | 25 | 3 of 4 planted CM-02 conditions: `ledger-api#421` (A), `recon-service#128` (B), `ledger-api#442` (C) |
 
@@ -251,3 +252,28 @@ These cases should not be flagged:
 - The other accounts have current, used keys and no console password.
 - `IPE-AC05-03` agrees the credential report's active keys to `ListAccessKeys`
   for all 8 accounts.
+
+### AC-06 Authentication configuration
+
+AC-06 compares each system's settings to the company authentication standard
+in the `authentication` section of the run config. The demo standard requires
+14 characters, all four character classes, a 90-day maximum age, a 24-password
+reuse history, MFA, and GitHub 2FA. The population is the AWS account and the
+GitHub organization, and both are tested.
+
+| Item | Condition | Attribute |
+|---|---|---|
+| AWS account | Password policy minimum length is 8 and symbols are not required | A |
+| AWS account, `p.osei` | Console password without MFA. This is the AC-03 admin without MFA. | C |
+| AWS account, `svc-reporting-etl` | Console password without MFA. This is the AC-05 service account with console access. | C |
+| GitHub organization | `two_factor_requirement_enabled` is false. Every member has 2FA today, but nothing requires it. | D |
+
+These cases should not be flagged:
+
+- Rotation (90 days) and reuse prevention (24) meet the standard, so B passes.
+- The root user has MFA, and the account summary agrees with the credential
+  report (`IPE-AC06-03`).
+- CloudTrail shows no password policy change between the period start and
+  extraction (`IPE-AC06-04`), so the settings extracted on 2026-12-19 are relied
+  on for FY2026. The unit tests cover a change inside the window, which makes
+  the control Not concluded.

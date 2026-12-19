@@ -86,6 +86,22 @@ class CredentialPolicy(_Strict):
     )
 
 
+class AuthenticationPolicy(_Strict):
+    """The entity's authentication standard (AC-06 compares system settings to it)."""
+
+    password_min_length: int = Field(14, description="Minimum password length")
+    require_uppercase: bool = True
+    require_lowercase: bool = True
+    require_numbers: bool = True
+    require_symbols: bool = True
+    password_max_age_days: int | None = Field(
+        None, description="Maximum password age; null when the policy does not require rotation")
+    password_reuse_prevention: int | None = Field(
+        None, description="Previous passwords that cannot be reused; null when not required")
+    require_mfa: bool = Field(True, description="MFA for root and every console user")
+    require_github_2fa: bool = Field(True, description="GitHub organization requires 2FA")
+
+
 class AwsConfig(_Strict):
     profile: str | None = None
     region: str = "us-east-1"
@@ -129,6 +145,8 @@ class RunConfig(_Strict):
         default_factory=lambda: ProvisioningConfig.model_validate({}))
     credential_policy: CredentialPolicy = Field(
         default_factory=lambda: CredentialPolicy.model_validate({}))
+    authentication: AuthenticationPolicy = Field(
+        default_factory=lambda: AuthenticationPolicy.model_validate({}))
     holidays: list[date] = Field(default_factory=list)
     aws: AwsConfig = Field(default_factory=AwsConfig)
     github: GitHubConfig = Field(default_factory=GitHubConfig)

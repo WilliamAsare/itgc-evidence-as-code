@@ -33,7 +33,7 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
-    assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "CM-01", "CM-02"} <= set(controls)
+    assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "CM-01", "CM-02"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -253,11 +253,29 @@ def test_demo_cm02(demo_run: RunResult, demo_run_full: RunResult) -> None:
     assert len(commits) == 1 and commits[0].controls == ["CM-01", "CM-02"]
 
 
+AC06_FINDINGS = {
+    ("A", "AWS account:210987654321", ""),  # minimum length 8, symbols not required
+    ("C", "AWS account:210987654321", "p.osei"),  # admin console user without MFA (AC-03)
+    ("C", "AWS account:210987654321", "svc-reporting-etl"),  # service console login (AC-05)
+    ("D", "GitHub organization:kestrel-ledger", ""),  # 2FA not required
+}
+
+
+def test_demo_ac06(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "AC-06")
+    assert not cr.ipe_exceptions and cr.sample is not None and cr.sample.population_size == 2
+    assert cr.sample.method.startswith("Not sampled")
+    assert {(d.attribute_id, d.occurrence_key, d.sub_item) for d in cr.deviations} == AC06_FINDINGS
+    trail = [e for e in demo_run.ctx.store.records
+             if e.raw_path.endswith("LookupEvents_EventSource_iam.amazonaws.com.json")]
+    assert len(trail) == 1 and {"AC-02", "AC-04", "AC-06"} <= set(trail[0].controls)
+
+
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:
     paths = [e.raw_path for e in demo_run.ctx.store.records]
     assert len(paths) == len(set(paths))
     users = next(e for e in demo_run.ctx.store.records if e.raw_path.endswith("ListUsers.json"))
-    assert users.controls == ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05"]
+    assert users.controls == ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06"]
 
 
 def test_cli_demo_and_verify(tmp_path: Path) -> None:

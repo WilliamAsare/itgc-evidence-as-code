@@ -32,6 +32,7 @@ from itgc.adapters.capabilities import (
     DirectoryRole,
     DirectoryUser,
     Entitlements,
+    PasswordPolicy,
 )
 from itgc.ipe.evidence_store import EvidenceStore, json_bytes
 from itgc.ipe.models import EvidenceRecord, Sourced
@@ -79,6 +80,7 @@ class AwsTransport(Protocol):
     def paginate(self, operation: str, result_keys: list[str]) -> RawResponse: ...
     def credential_report(self) -> RawResponse: ...
     def list_access_keys(self, user: str) -> RawResponse: ...
+    def get_single(self, operation: str) -> RawResponse: ...
     def lookup_events(self, key: str, value: str, start: datetime, end: datetime
                       ) -> RawResponse: ...
     def event_history_start(self) -> datetime: ...
@@ -86,6 +88,12 @@ class AwsTransport(Protocol):
 
 LOOKUP_EVENTS_RETENTION_DAYS = 90
 
+
+# Single-response IAM operations: name -> boto3 method name.
+_SINGLE = {
+    "GetAccountPasswordPolicy": "get_account_password_policy",
+    "GetAccountSummary": "get_account_summary",
+}
 
 # Paginated IAM operations used by this adapter: name -> boto3 method name.
 _PAGINATED = {
@@ -127,6 +135,24 @@ class LiveAwsTransport:
 
     def event_history_start(self) -> datetime:
         return self._opened_at - timedelta(days=LOOKUP_EVENTS_RETENTION_DAYS)
+
+    def get_single(self, operation: str) -> RawResponse:
+        """One non-paginated read. A missing password policy (NoSuchEntity) is evidence,
+        not a failure: it is recorded as such in the raw output."""
+        from botocore.exceptions import ClientError
+
+        started = datetime.now(UTC)
+        try:
+            resp = getattr(self._iam, _SINGLE[operation])()
+            resp.pop("ResponseMetadata", None)
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") != "NoSuchEntity":
+                raise
+            resp = {"Error": {"Code": "NoSuchEntity",
+                              "Message": str(exc.response["Error"].get("Message", ""))}}
+        completed = datetime.now(UTC)
+        return RawResponse(raw=json_bytes(resp), call=f"iam:{operation}", parameters={},
+                           started_at=started, completed_at=completed, source_as_of=completed)
 
     def list_access_keys(self, user: str) -> RawResponse:
         started = datetime.now(UTC)
@@ -230,6 +256,14 @@ class FixtureAwsTransport:
             source_as_of=self._call_times.get(operation, self._captured_at),
             notes="DEMO: synthetic response bundled with the tool.",
         )
+
+    def get_single(self, operation: str) -> RawResponse:
+        raw = (self._dir / "iam" / f"{operation}.json").read_bytes()
+        now = datetime.now(UTC)
+        return RawResponse(raw=raw, call=f"iam:{operation}", parameters={}, started_at=now,
+                           completed_at=now,
+                           source_as_of=self._call_times.get(operation, self._captured_at),
+                           notes="DEMO: synthetic response bundled with the tool.")
 
     def list_access_keys(self, user: str) -> RawResponse:
         path = self._dir / "iam" / f"ListAccessKeys_{user}.json"
@@ -559,3 +593,34 @@ class AwsIamDirectory:
         sourced: Sourced[dict[str, list[AccessKey]]] = Sourced(keys, ev)
         self._cache[key] = sourced
         return sourced
+
+    def password_policy(self) -> Sourced[PasswordPolicy]:
+        def parse(resp: RawResponse) -> tuple[PasswordPolicy, int, str]:
+            body = json.loads(resp.raw)
+            pp = body.get("PasswordPolicy")
+            if not pp:
+                return PasswordPolicy(exists=False), 0, "No password policy set (NoSuchEntity)."
+            return PasswordPolicy(
+                exists=True,
+                minimum_length=pp.get("MinimumPasswordLength"),
+                require_uppercase=bool(pp.get("RequireUppercaseCharacters")),
+                require_lowercase=bool(pp.get("RequireLowercaseCharacters")),
+                require_numbers=bool(pp.get("RequireNumbers")),
+                require_symbols=bool(pp.get("RequireSymbols")),
+                max_age_days=pp.get("MaxPasswordAge") if pp.get("ExpirePasswords") else None,
+                reuse_prevention=pp.get("PasswordReusePrevention"),
+                hard_expiry=bool(pp.get("HardExpiry")),
+            ), 1, ""
+
+        return self._sourced("password_policy",
+                             lambda: self.transport.get_single("GetAccountPasswordPolicy"),
+                             "aws/iam/GetAccountPasswordPolicy.json", parse)
+
+    def account_summary(self) -> Sourced[dict[str, int]]:
+        def parse(resp: RawResponse) -> tuple[dict[str, int], int, str]:
+            m = {k: int(v) for k, v in json.loads(resp.raw).get("SummaryMap", {}).items()}
+            return m, len(m), ""
+
+        return self._sourced("account_summary",
+                             lambda: self.transport.get_single("GetAccountSummary"),
+                             "aws/iam/GetAccountSummary.json", parse)

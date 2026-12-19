@@ -38,6 +38,18 @@ credential_policy:
   owner_tag: owner
   credential_report_max_age_hours: 4
 
+authentication:
+  # Company authentication standard. AC-06 compares system settings to it.
+  password_min_length: 14
+  require_uppercase: true
+  require_lowercase: true
+  require_numbers: true
+  require_symbols: true
+  password_max_age_days: 90       # null if the policy does not require rotation
+  password_reuse_prevention: 24   # null if not required
+  require_mfa: true
+  require_github_2fa: true
+
 holidays: []           # dates excluded from business-day SLA calculations
 
 aws:
