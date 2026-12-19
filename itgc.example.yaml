@@ -25,6 +25,7 @@ sla:
   access_review_signoff_days: 30
   access_review_removal_business_days: 5
   termination_removal_business_days: 1
+  emergency_change_approval_business_days: 2
 
 provisioning:
   authorized_approvers:   # line manager or one of these may approve (AC-04)

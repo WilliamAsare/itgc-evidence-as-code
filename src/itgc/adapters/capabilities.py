@@ -380,6 +380,7 @@ class ChangeTicket:
     approved_by_email: str | None
     approved_at: datetime | None
     status: str
+    emergency_reason: str | None = None  # why the change could not wait for prior approval
 
 
 class ChangeTicketSource(Protocol):

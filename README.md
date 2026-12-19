@@ -81,8 +81,9 @@ runs/<run id>/
 | 3 | AC-08 access recertification completeness | Done |
 | 3 | AC-09 security and audit logging | Done |
 | 3 | CM-03 branch protection and deployment configuration | Done |
-| 3 | CM-04 | Next |
-| 4-5 | See the project spec | Planned |
+| 3 | CM-04 emergency changes | Done |
+| 4 | OP-01 to OP-05 | Next |
+| 5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
 `definition.yaml` (objective, risk, attributes, IPE checks, in audit language)

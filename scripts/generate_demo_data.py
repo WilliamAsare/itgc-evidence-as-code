@@ -1091,6 +1091,15 @@ CM_LATE_APPROVAL = {("ledger-api", 19)}     # C: ticket approved the day after m
 CM_SELF_APPROVED = {("ledger-api", 26)}     # C: ticket approved by the change author
 CM_FAILED_CHECK = {("recon-service", 4)}    # B: merged with a failing unit-tests run
 CM_EMERGENCY = {("recon-service", 13)}      # not a CM-01 exception: Emergency -> CM-04
+# Planted CM-04 conditions (emergency tickets; CM-01 C is N/A for these).
+CM4_LATE_RETRO = {("ledger-api", 12)}       # A: retrospective approval 8 days later
+CM4_NO_REASON = {("recon-service", 16)}     # B: emergency ticket with no reason recorded
+CM4_REASONS = {
+    ("recon-service", 13): "Trial balance export timing out at month end; close reporting "
+                           "blocked (INC-3107).",
+    ("ledger-api", 12): "Bank statement files with a byte-order mark rejected; cash postings "
+                        "halted (INC-3088).",
+}
 CM_BRANCH_REF_ONLY = {("ledger-api", 3), ("recon-service", 9)}  # ticket in branch name only
 # Planted CM-02 conditions (same index scheme). With seed 20261219 the CM-02 sample
 # includes ledger-api#421, #442 and recon-service#128; ledger-api#435 falls outside.
@@ -1178,12 +1187,14 @@ def generate_cm01(people: list[Person]) -> None:
     tno = 2001
 
     def ticket(summary: str, ctype: str, repo: str | None, requester: str, created: datetime,
-               approver: str | None, approved: datetime | None, status: str) -> str:
+               approver: str | None, approved: datetime | None, status: str,
+               reason: str = "") -> str:
         nonlocal tno
         tid = f"CHG-{tno}"
         tno += 1
         tickets.append([tid, summary, ctype, repo or "", requester, iso(created),
-                        approver or "", iso(approved) if approved else "", status])
+                        approver or "", iso(approved) if approved else "", status,
+                        reason])
         return tid
 
     def check_run(name: str, conclusion: str, at: datetime, sha: str) -> dict[str, Any]:
@@ -1234,11 +1245,14 @@ def generate_cm01(people: list[Person]) -> None:
             author = authors[i % len(authors)]
             title = CM_TITLES[(i + len(repo)) % len(CM_TITLES)]
             requester = by_login[author].email
-            ctype = "Emergency" if key in CM_EMERGENCY else "Normal" if i % 3 else "Standard"
+            emergency = key in CM_EMERGENCY | CM4_LATE_RETRO | CM4_NO_REASON
+            ctype = "Emergency" if emergency else "Normal" if i % 3 else "Standard"
             approved = merged - timedelta(days=1, hours=3 + i % 5)
             appr = by_handle[approver].email
-            if key in CM_LATE_APPROVAL or key in CM_EMERGENCY:
+            if key in CM_LATE_APPROVAL or emergency:
                 approved = merged + timedelta(hours=26)
+            if key in CM4_LATE_RETRO:
+                approved = merged + timedelta(days=8, hours=2)
             if key in CM_SELF_APPROVED:
                 appr = requester
             if key in CM_NO_TICKET:
@@ -1246,8 +1260,9 @@ def generate_cm01(people: list[Person]) -> None:
                        f"fix/{title.lower().replace(' ', '-')[:24]}", author,
                        merged - timedelta(hours=5), merged)
             else:
-                t = ticket(f"{title} ({repo})", ctype, repo, requester,
-                           merged - timedelta(days=4), appr, approved, "Closed")
+                created = merged - (timedelta(hours=2) if emergency else timedelta(days=4))
+                t = ticket(f"{title} ({repo})", ctype, repo, requester, created, appr, approved,
+                           "Closed", CM4_REASONS.get(key, ""))
                 if key in CM_BRANCH_REF_ONLY:
                     p = pr(title, "Testing: CI unit and integration suites.",
                            f"feature/{t.lower()}-{title.lower().split()[0]}", author,
@@ -1318,10 +1333,15 @@ def generate_cm01(people: list[Person]) -> None:
            ts(2026, 4, 2), by_handle["m.okafor"].email, ts(2026, 4, 3), "Closed")
     ticket("Disable legacy SFTP endpoint", "Normal", None, by_handle["r.dubois"].email,
            ts(2026, 8, 5), None, None, "Rejected")
+    # CM-04: an emergency raised and then withdrawn; no change reached main (IPE-CM04-02).
+    ticket("Roll back bank feed parser (recon-service)", "Emergency", "recon-service",
+           by_handle["q.zhang"].email, ts(2026, 4, 9, 7, 30), None, None, "Cancelled",
+           "Suspected duplicate statement lines; withdrawn after the bank resent the file.")
     tickets.sort(key=lambda r: r[0])
     write("client/change_tickets.csv", csv_bytes(
         ["ticket_id", "summary", "change_type", "repository", "requested_by_email",
-         "created_at", "approved_by_email", "approved_at", "status"], tickets))
+         "created_at", "approved_by_email", "approved_at", "status", "emergency_reason"],
+        tickets))
     write("client/change_tickets.csv.meta.yaml", yaml_bytes({
         "report_name": "Change requests, all statuses",
         "source_system": "IT service management tool, CHG project (synthetic)",

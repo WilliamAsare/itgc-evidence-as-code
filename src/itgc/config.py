@@ -62,6 +62,9 @@ class SLAConfig(_Strict):
         5, description="Business days from reviewer decision to removal of flagged access"
     )
     termination_removal_business_days: int = 1
+    emergency_change_approval_business_days: int = Field(
+        2, description="Business days after deployment by which an emergency change, or a "
+                       "change deployed without approval, must be approved (CM-04)")
 
 
 class ProvisioningConfig(_Strict):

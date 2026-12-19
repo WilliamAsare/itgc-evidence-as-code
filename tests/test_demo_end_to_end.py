@@ -34,7 +34,8 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
-            "AC-09", "CM-01", "CM-02", "CM-03"} <= set(controls)
+            "AC-09", "CM-01", "CM-02", "CM-03",
+            "CM-04"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -185,7 +186,8 @@ def test_demo_cm01_full_population_finds_outside_sample(demo_run_full: RunResult
     assert outside == CM01_OUTSIDE_FINDINGS
     emergency = [t for t in [*cr.sample_tests, *cr.outside_tests]
                  if t.summary("C").value == "N/A"]
-    assert [t.occurrence.key for t in emergency] == ["recon-service#136"]
+    assert sorted(t.occurrence.key for t in emergency) == [
+        "ledger-api#424", "recon-service#136", "recon-service#139"]
 
 
 AC04_FINDINGS = {
@@ -251,7 +253,7 @@ def test_demo_cm02(demo_run: RunResult, demo_run_full: RunResult) -> None:
     # CM-01 and CM-02 share the branch history evidence instead of capturing it twice.
     commits = [e for e in demo_run.ctx.store.records
                if e.raw_path.endswith("repos_ledger-api_commits.json")]
-    assert len(commits) == 1 and commits[0].controls == ["CM-01", "CM-02"]
+    assert len(commits) == 1 and commits[0].controls == ["CM-01", "CM-02", "CM-04"]
 
 
 AC06_FINDINGS = {
@@ -334,6 +336,23 @@ def test_demo_cm03(demo_run: RunResult) -> None:
     cr = next(c for c in demo_run.controls if c.control_id == "CM-03")
     assert not cr.ipe_exceptions
     assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == CM03_FINDINGS
+
+
+CM04_FINDINGS = {
+    ("A", "ledger-api#419"), ("B", "ledger-api#419"),  # hotfix: no review, no ticket
+    ("A", "recon-service@37081c0"), ("B", "recon-service@37081c0"),  # direct push
+    ("A", "ledger-api#424"),  # CHG-2014 approved 4 business days after deployment
+    ("B", "recon-service#139"),  # CHG-2053 records no emergency reason
+}
+
+
+def test_demo_cm04(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "CM-04")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None and cr.sample.population_size == 5
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == CM04_FINDINGS
+    tickets = next(r for r in cr.ipe_results if r.check_id == "IPE-CM04-02")
+    assert [d.key for d in tickets.explained] == ["CHG-2061"]  # cancelled, never deployed
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

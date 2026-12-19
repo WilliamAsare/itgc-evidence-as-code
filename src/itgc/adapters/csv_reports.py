@@ -139,6 +139,7 @@ class ChangeTicketRow(_Row):
     approved_by_email: OptStr = None
     approved_at: OptUtcDatetime = None
     status: Literal["Open", "Approved", "Implemented", "Closed", "Rejected", "Cancelled"]
+    emergency_reason: OptStr = None  # optional column
 
 
 class AccessRequestRow(_Row):
@@ -160,14 +161,20 @@ class ReportFormatError(ValueError):
 
 R = TypeVar("R", bound=_Row)
 
+OPTIONAL_COLUMNS = {"emergency_reason"}
+"""Columns a client export may omit; every other column must be present."""
+
 
 def parse_rows(raw: bytes, model: type[R], source: str) -> list[R]:
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
     expected = set(model.model_fields)
+    optional = {n for n, f in model.model_fields.items() if not f.is_required()
+                and n in OPTIONAL_COLUMNS}
     got = set(reader.fieldnames or [])
-    if got != expected:
+    if not (expected - optional <= got <= expected):
         raise ReportFormatError(
             f"{source}: columns {sorted(got)} do not match expected {sorted(expected)}"
+            + (f" (optional: {sorted(optional)})" if optional else "")
         )
     rows: list[R] = []
     for lineno, r in enumerate(reader, start=2):

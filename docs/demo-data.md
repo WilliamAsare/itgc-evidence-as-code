@@ -33,6 +33,7 @@ control never changes another control's sample.
 | CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
 | CM-02 | `20261219:CM-02` | 53 changes (same as CM-01) | 25 | 3 of 4 planted CM-02 conditions: `ledger-api#421` (A), `recon-service#128` (B), `ledger-api#442` (C) |
 | CM-03 | n/a | 2 production branches | Tested in full | All |
+| CM-04 | `20261219:CM-04` | 5 changes | All 5 (population below the sample size of 25) | All |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -69,7 +70,7 @@ pin both outcomes.
 | Branch protection | `ledger-api` main by a repository ruleset, `recon-service` main by classic branch protection |
 | Closed pull requests into `main` | 60 (52 merged in the period, 6 merged outside it, 2 closed without merging) |
 | Commits on `main` in the period | 53 (52 squash merges + 1 direct push) |
-| Change tickets | 60 |
+| Change tickets | 61 (4 Emergency, one of them cancelled) |
 | Pull request records, reviews, commit listings | 52 each (one per merged pull request) |
 | GitHub org audit log | 9 events in the period (2 member additions, 4 removals, 1 branch protection override, 2 other) |
 | Access requests | 8 |
@@ -197,14 +198,15 @@ found. The result is 53 changes, sampled 25 (transactional).
 
 These cases should not be flagged:
 
-- `recon-service#136` is an Emergency ticket approved after the merge. C is N/A
-  here because CM-04 tests it.
+- `recon-service#136`, `recon-service#139` and `ledger-api#424` have Emergency
+  tickets approved after the merge. C is N/A here because CM-04 tests them.
 - `ledger-api#415` and `recon-service#131` reference their ticket only in the
   branch name.
 - Some changes have a skipped `codeql` run alongside successful runs.
 - PRs merged before or after the period, and PRs closed without merging, are
   excluded. They are listed on the Population tab with the reason.
-- Three tickets are not code changes (infrastructure work and one rejected request).
+- Four tickets are not code changes: infrastructure work, one rejected request,
+  and one cancelled emergency.
 
 ### CM-02 Segregation of duties in change management
 
@@ -411,3 +413,27 @@ These cases should not be flagged:
 - `IPE-CM03-04` finds no protection or ruleset change in the period. The
   override is a use of a bypass, not a change to the settings, so the settings
   extracted in December stand for the whole period.
+
+### CM-04 Emergency changes
+
+The population comes from the CM-01 change population. It contains every change
+that references an Emergency ticket, or that reached `main` without an
+approving review, before the merge, from someone other than its author. Direct
+pushes are always included. Five changes qualify:
+
+| Change | Basis | Condition | Attribute |
+|---|---|---|---|
+| `ledger-api#419` | No approval before merge | Hotfix with no review and no ticket: never approved, no reason recorded | A, B |
+| `recon-service@37081c0` | Direct push | No ticket: never approved, no reason recorded | A, B |
+| `ledger-api#424` | Emergency ticket | CHG-2014 approved 4 business days after deployment (SLA 2) | A |
+| `recon-service#139` | Emergency ticket | CHG-2053 has no emergency reason | B |
+| `recon-service#136` | Emergency ticket | CHG-2050 approved the next business day, with a reason | None |
+
+These cases should not be flagged:
+
+- `ledger-api#424` and `recon-service#136` were reviewed on GitHub but are
+  still included, because of their Emergency tickets.
+- `ledger-api#442` (stale approval) and the pull requests whose authors merged
+  them had an approval before the merge. They are tested under CM-02, not here.
+- `IPE-CM04-02` matches every Emergency ticket to a change. CHG-2061 was
+  cancelled before anything was deployed, so it is explained.

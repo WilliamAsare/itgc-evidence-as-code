@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, time
 from typing import TYPE_CHECKING
 
-from itgc.adapters.capabilities import Commit, PullRequest, Repository
+from itgc.adapters.capabilities import Commit, PullRequest, Repository, Review
 from itgc.ipe.checks import reconcile_keys
 from itgc.ipe.models import IPECheckResult, Sourced
 
@@ -177,3 +177,12 @@ def repo_scope_check(check_id: str, description: str, repositories: Sourced[list
         only_in_b_label="Tagged production, not in scope",
         evidence_refs=[ev.evidence_id],
     )
+
+
+def latest_states(reviews: list[Review]) -> dict[str, Review]:
+    """Each reviewer's latest decisive review (comments do not change the state)."""
+    out: dict[str, Review] = {}
+    for r in sorted(reviews, key=lambda r: (r.submitted_at is None, r.submitted_at)):
+        if r.state in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            out[r.reviewer.lower()] = r
+    return out

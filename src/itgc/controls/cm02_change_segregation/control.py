@@ -15,6 +15,7 @@ from itgc.controls._shared.changes import (
     build_changes,
     collect_history,
     fmt_utc,
+    latest_states,
     merged_in_period,
 )
 from itgc.controls.base import Control
@@ -34,15 +35,6 @@ class ReviewData(RepoHistory):
     details: Sourced[dict[int, PullDetail]]
     reviews: Sourced[dict[int, list[Review]]]
     pr_commits: Sourced[dict[int, list[Commit]]]
-
-
-def latest_states(reviews: list[Review]) -> dict[str, Review]:
-    """Each reviewer's latest decisive review (comments do not change the state)."""
-    out: dict[str, Review] = {}
-    for r in sorted(reviews, key=lambda r: (r.submitted_at is None, r.submitted_at)):
-        if r.state in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
-            out[r.reviewer.lower()] = r
-    return out
 
 
 @dataclass
