@@ -22,6 +22,7 @@ from itgc.controls._shared.ipe_common import (
     SERVICE_PATH,
     human_users_mapped,
     iam_users_vs_credential_report,
+    principals_vs_authorization_details,
 )
 from itgc.controls.base import Control
 from itgc.engine.models import AttributeResult, Occurrence, Result, Table
@@ -176,25 +177,8 @@ class AC01UserAccessReview(Control[AC01Populations]):
             )
         )
 
-        snap = authz.value
-        results.append(
-            reconcile_keys(
-                check_id="IPE-AC01-03",
-                population="IAM users and roles",
-                description=self.definition.ipe_checks[2].description,
-                source_a=(f"iam:ListUsers + iam:ListRoles ({users.evidence.evidence_id}, "
-                          f"{pops.roles.evidence.evidence_id})"),
-                keys_a=[pkey("user", u.name) for u in users.value]
-                + [pkey("role", r.name) for r in pops.roles.value],
-                source_b=f"iam:GetAccountAuthorizationDetails ({authz.evidence.evidence_id})",
-                keys_b=[pkey("user", n) for n in snap.users]
-                + [pkey("role", n) for n in snap.roles],
-                only_in_a_label="Listed, no entitlement detail",
-                only_in_b_label="Entitlement detail, not listed",
-                evidence_refs=[users.evidence.evidence_id, pops.roles.evidence.evidence_id,
-                               authz.evidence.evidence_id],
-            )
-        )
+        results.append(principals_vs_authorization_details(
+            "IPE-AC01-03", self.definition.ipe_checks[2].description, users, pops.roles, authz))
 
         for h in sorted(pops.headers.value, key=lambda h: h.review_id):
             results.append(

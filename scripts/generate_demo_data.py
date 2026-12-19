@@ -341,6 +341,7 @@ class Role:
     description: str = ""
     path: str = "/"
     deleted: date | None = None
+    require_mfa: bool = False
 
     @property
     def service_linked(self) -> bool:
@@ -358,9 +359,10 @@ def _trust_account() -> dict[str, Any]:
 ROLES = [
     Role("OrganizationAccountAccessRole", ts(2019, 3, 4, 16, 5), [AWS + "AdministratorAccess"],
          "l.fischer", {"AWS": "arn:aws:iam::100000000001:root"},
-         "Cross-account admin from the management account"),
+         "Cross-account admin from the management account", require_mfa=True),
     Role("break-glass-admin", ts(2020, 1, 20, 12), [AWS + "AdministratorAccess"], "l.fischer",
-         _trust_account(), "Emergency administrative access; use requires a ticket"),
+         _trust_account(), "Emergency administrative access; use requires a ticket",
+         require_mfa=True),
     Role("ci-deploy-role", ts(2021, 2, 1, 12, 30), [CUST + "CIDeployPipeline"], "w.chen",
          _trust_service("codebuild.amazonaws.com")),
     Role("ledger-api-ecs-task", ts(2021, 5, 17, 12), [AWS + "service-role/AmazonECSTaskExecutionRolePolicy"],
@@ -578,7 +580,9 @@ def generate(out: Path | None = None) -> None:
         {"Path": r.path, "RoleName": r.name, "RoleId": iam_id("AROA", r.name), "Arn": role_arn(r),
          "CreateDate": r.created, "Description": r.description,
          "AssumeRolePolicyDocument": {"Version": "2012-10-17", "Statement": [
-             {"Effect": "Allow", "Principal": r.principal, "Action": "sts:AssumeRole"}]},
+             {"Effect": "Allow", "Principal": r.principal, "Action": "sts:AssumeRole",
+              **({"Condition": {"Bool": {"aws:MultiFactorAuthPresent": "true"}}}
+                 if r.require_mfa else {})}]},
          "MaxSessionDuration": 3600}
         for r in current_roles
     ]
@@ -744,6 +748,7 @@ def generate(out: Path | None = None) -> None:
     generate_cloudtrail(people, by_handle)
     generate_github(people)
     generate_headcount(people)
+    generate_ac03(people)
 
     print(f"wrote demo data to {OUT}")
     print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
@@ -869,6 +874,9 @@ def generate_github(people: list[Person]) -> None:
             "html_url": f"https://github.com/{p.github}",
         })
     write("github/orgs_members.json", json_bytes([members]))
+    write("github/orgs_members_role_admin.json",
+          json_bytes([[m for m in members if m["login"] in GITHUB_OWNERS]]))
+    write("github/orgs_members_filter_2fa_disabled.json", json_bytes([[]]))
     write("github/fixture.yaml", yaml_bytes({
         "description": "Synthetic GitHub organization for Kestrel Ledger, Inc. (fictional). "
                        "Responses are shaped like the GitHub REST API, one list per page.",
@@ -901,6 +909,86 @@ def generate_headcount(people: list[Person]) -> None:
         "generated_at": "2026-12-17T14:10:00+00:00",
         "provided_by": f"Isaac Boateng, AP Specialist (isaac.boateng@{DOMAIN})",
     }))
+
+
+# ---------------------------------------------------------------------------
+# AC-03 sources: privileged access register, root usage log, root CloudTrail
+# ---------------------------------------------------------------------------
+
+# AC-03 attribute A: rkhan-kl is an org owner with no register entry.
+GITHUB_OWNERS = {"lfischer-kl", "wchen-kl", "rkhan-kl"}
+
+# (system, principal_type, principal, justification, approver handle, approved_on)
+# AC-03 attribute A: r.dubois (admin through inline policy) is deliberately absent.
+PRIV_REGISTER = [
+    ("AWS", "user", "m.okafor", "IT Manager: account administration and incident response",
+     "p.raman", date(2024, 1, 15)),
+    ("AWS", "user", "l.fischer", "Security Lead: security tooling and incident response",
+     "m.okafor", date(2024, 1, 15)),
+    ("AWS", "user", "p.osei", "Cloud Platform Engineer: infrastructure administration",
+     "m.okafor", date(2024, 3, 4)),
+    ("AWS", "user", "o.reyes", "Systems Administrator: backup and patch administration",
+     "m.okafor", date(2024, 1, 15)),
+    ("AWS", "role", "OrganizationAccountAccessRole",
+     "Cross-account administration from the management account; MFA required",
+     "p.raman", date(2024, 1, 15)),
+    ("AWS", "role", "break-glass-admin", "Emergency access; use requires an incident ticket",
+     "p.raman", date(2024, 1, 15)),
+    ("GitHub", "owner", "lfischer-kl", "Security Lead: organization security settings",
+     "m.okafor", date(2024, 2, 1)),
+    ("GitHub", "owner", "wchen-kl", "Director of Engineering: repository administration",
+     "m.okafor", date(2024, 2, 1)),
+]
+
+# Root use. 2026-02-10 is logged and approved; 2026-07-22 is not (AC-03 attribute C).
+ROOT_USE = [
+    (ts(2026, 2, 10, 16, 2), "signin.amazonaws.com", "ConsoleLogin"),
+    (ts(2026, 2, 10, 16, 5), "account.amazonaws.com", "PutContactInformation"),
+    (ts(2026, 7, 22, 3, 14, 9), "signin.amazonaws.com", "ConsoleLogin"),
+    (ts(2026, 7, 22, 3, 16), "ec2.amazonaws.com", "DescribeInstances"),
+    (ts(2026, 7, 22, 3, 18), "s3.amazonaws.com", "ListBuckets"),
+]
+ROOT_USAGE_LOG = [
+    (date(2026, 2, 10), "Update account primary contact (requires root)", "ITSD-1121",
+     "p.raman", date(2026, 2, 9)),
+]
+
+
+def generate_ac03(people: list[Person]) -> None:
+    by_handle = {p.handle: p for p in people}
+    write("client/privileged_access_register.csv", csv_bytes(
+        ["system", "principal_type", "principal_name", "justification", "approved_by_email",
+         "approved_on"],
+        [[s, t, n, j, by_handle[a].email, d.isoformat()] for s, t, n, j, a, d in PRIV_REGISTER]))
+    write("client/privileged_access_register.csv.meta.yaml", yaml_bytes({
+        "report_name": "Privileged access register",
+        "source_system": "IT security register, SharePoint list (synthetic)",
+        "parameters": {"as_of_date": "2026-12-18", "systems": ["AWS production", "GitHub"]},
+        "generated_by": f"lena.fischer@{DOMAIN}",
+        "generated_at": "2026-12-18T18:00:00+00:00",
+        "provided_by": f"Lena Fischer, Security Lead (lena.fischer@{DOMAIN})",
+    }))
+    write("client/root_usage_log.csv", csv_bytes(
+        ["use_date", "activity", "ticket", "approved_by_email", "approved_on"],
+        [[u.isoformat(), act, t, by_handle[a].email, ad.isoformat()]
+         for u, act, t, a, ad in ROOT_USAGE_LOG]))
+    write("client/root_usage_log.csv.meta.yaml", yaml_bytes({
+        "report_name": "Root account break-glass usage log",
+        "source_system": "IT security register, SharePoint list (synthetic)",
+        "parameters": {"from": "2025-10-01", "to": "2026-12-18"},
+        "generated_by": f"lena.fischer@{DOMAIN}",
+        "generated_at": "2026-12-18T18:05:00+00:00",
+        "provided_by": f"Lena Fischer, Security Lead (lena.fischer@{DOMAIN})",
+    }))
+    evs = [_event(name, src, when, "root", name != "PutContactInformation", [])
+           for when, src, name in ROOT_USE]
+    for e in evs:  # root identity, not an IAM user
+        e["CloudTrailEvent"] = e["CloudTrailEvent"].replace(
+            '"type":"IAMUser"', '"type":"Root"').replace(
+            f"arn:aws:iam::{ACCOUNT}:user/root", f"arn:aws:iam::{ACCOUNT}:root")
+    evs.sort(key=lambda e: e["EventTime"], reverse=True)
+    write("aws/cloudtrail/LookupEvents_Username_root.json",
+          json_bytes([page("Events", evs, "LookupEvents-root")]))
 
 
 if __name__ == "__main__":

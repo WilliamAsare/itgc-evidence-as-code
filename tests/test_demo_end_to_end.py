@@ -33,7 +33,7 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
-    assert {"AC-01", "AC-02"} <= set(controls)
+    assert {"AC-01", "AC-02", "AC-03"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -130,11 +130,34 @@ def test_demo_ac02(demo_run: RunResult) -> None:
     assert holt.summary("B").value == "Pass"
 
 
+AC03_FINDINGS = {
+    ("A", "AWS user:r.dubois", ""),       # admin via inline policy, not on register
+    ("A", "GitHub owner:rkhan-kl", ""),   # org owner, not on register
+    ("B", "AWS user:p.osei", ""),         # admin without MFA
+    ("C", "AWS root", "2026-07-22"),      # root used, not in break-glass log
+}
+
+
+def test_demo_ac03(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "AC-03")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None and cr.sample.method.startswith("Not sampled")
+    assert {o.key for o in cr.occurrences} == {
+        "AWS user:l.fischer", "AWS user:m.okafor", "AWS user:o.reyes", "AWS user:p.osei",
+        "AWS user:r.dubois", "AWS role:OrganizationAccountAccessRole",
+        "AWS role:break-glass-admin", "AWS root", "GitHub owner:lfischer-kl",
+        "GitHub owner:rkhan-kl", "GitHub owner:wchen-kl"}
+    assert {(d.attribute_id, d.occurrence_key, d.sub_item) for d in cr.deviations} == AC03_FINDINGS
+    root = next(t for t in cr.sample_tests if t.occurrence.key == "AWS root")
+    assert root.summary("B").value == "Pass" and root.summary("D").value == "Pass"
+    assert any(r.sub_item == "2026-02-10" and r.result.value == "Pass" for r in root.results)
+
+
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:
     paths = [e.raw_path for e in demo_run.ctx.store.records]
     assert len(paths) == len(set(paths))
     users = next(e for e in demo_run.ctx.store.records if e.raw_path.endswith("ListUsers.json"))
-    assert users.controls == ["AC-01", "AC-02"]
+    assert users.controls == ["AC-01", "AC-02", "AC-03"]
 
 
 def test_cli_demo_and_verify(tmp_path: Path) -> None:

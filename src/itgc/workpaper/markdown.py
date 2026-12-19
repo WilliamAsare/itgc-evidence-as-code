@@ -31,7 +31,7 @@ def write_markdown(run: RunResult, path: Path) -> Path:
         "",
         "## Results",
         "",
-        "| Control | Title | IPE exceptions | Sample | Deviations (sample) | "
+        "| Control | Title | IPE exceptions | Items tested | Deviations (sample) | "
         "Deviations (outside sample) | Conclusion |",
         "|---|---|---:|---:|---:|---:|---|",
     ]

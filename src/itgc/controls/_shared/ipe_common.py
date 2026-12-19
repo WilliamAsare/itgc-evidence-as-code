@@ -5,7 +5,9 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from itgc.adapters.capabilities import (
+    AuthorizationSnapshot,
     CredentialReport,
+    DirectoryRole,
     DirectoryUser,
     Employee,
     IdentityLink,
@@ -43,6 +45,29 @@ def iam_users_vs_credential_report(
         only_in_b_label="In credential report, not in ListUsers",
         explain=timing,
         evidence_refs=[users.evidence.evidence_id, creds.evidence.evidence_id],
+    )
+
+
+def principals_vs_authorization_details(
+    check_id: str, description: str,
+    users: Sourced[list[DirectoryUser]], roles: Sourced[list[DirectoryRole]],
+    authz: Sourced[AuthorizationSnapshot],
+) -> IPECheckResult:
+    """Every listed user and role has entitlement detail, and vice versa."""
+    snap = authz.value
+    return reconcile_keys(
+        check_id=check_id,
+        population="IAM users and roles",
+        description=description,
+        source_a=(f"iam:ListUsers + iam:ListRoles ({users.evidence.evidence_id}, "
+                  f"{roles.evidence.evidence_id})"),
+        keys_a=[f"user:{u.name}" for u in users.value] + [f"role:{r.name}" for r in roles.value],
+        source_b=f"iam:GetAccountAuthorizationDetails ({authz.evidence.evidence_id})",
+        keys_b=[f"user:{n}" for n in snap.users] + [f"role:{n}" for n in snap.roles],
+        only_in_a_label="Listed, no entitlement detail",
+        only_in_b_label="Entitlement detail, not listed",
+        evidence_refs=[users.evidence.evidence_id, roles.evidence.evidence_id,
+                       authz.evidence.evidence_id],
     )
 
 

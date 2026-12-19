@@ -37,6 +37,7 @@ class DirectoryRole:
     path: str
     created: datetime
     description: str = ""
+    trust_policy: dict[str, Any] = field(default_factory=dict)
 
     @property
     def service_linked(self) -> bool:
@@ -230,6 +231,40 @@ class CodeHost(Protocol):
     def org(self) -> str: ...
 
     def org_members(self) -> Sourced[list[OrgMember]]: ...
+    def org_owners(self) -> Sourced[list[OrgMember]]: ...
+    def members_without_2fa(self) -> Sourced[list[OrgMember]]: ...
+
+
+# --------------------------------------------------------------------------
+# Privileged access governance (client-provided registers)
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class PrivilegedGrant:
+    system: str  # "AWS" or "GitHub"
+    principal_type: str  # user, role, owner
+    principal_name: str
+    justification: str
+    approved_by_email: str | None
+    approved_on: date | None
+
+
+@dataclass(frozen=True)
+class RootUseRecord:
+    use_date: date
+    activity: str
+    ticket: str | None
+    approved_by_email: str | None
+    approved_on: date | None
+
+
+class PrivilegedRegisterSource(Protocol):
+    def grants(self) -> Sourced[list[PrivilegedGrant]]: ...
+
+
+class RootUsageLogSource(Protocol):
+    def uses(self) -> Sourced[list[RootUseRecord]]: ...
 
 
 class IdentityMapSource(Protocol):

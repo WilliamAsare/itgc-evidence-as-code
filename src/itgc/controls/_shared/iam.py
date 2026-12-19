@@ -14,18 +14,36 @@ def _as_list(v: Any) -> list[Any]:
     return v if isinstance(v, list) else [v]
 
 
-def grants_full_admin(document: dict[str, Any] | None) -> bool:
-    """True if any Allow statement grants Action "*" on Resource "*" (no NotAction tricks)."""
+ADMIN_EQUIVALENT_ACTIONS = {"*", "iam:*"}
+
+
+def admin_reason(document: dict[str, Any] | None) -> str | None:
+    """Why a policy is admin-equivalent, or None.
+
+    Admin-equivalent: an unconditional Allow on Resource "*" of
+      * Action "*" (full administrator),
+      * Action "iam:*" (can grant itself any permission), or
+      * NotAction (allows everything except the listed actions).
+    """
     if not document:
-        return False
+        return None
     for st in _as_list(document.get("Statement")):
         if st.get("Effect") != "Allow" or "Condition" in st:
             continue
-        actions = _as_list(st.get("Action"))
-        resources = _as_list(st.get("Resource"))
-        if "*" in actions and "*" in resources:
-            return True
-    return False
+        if "*" not in _as_list(st.get("Resource")):
+            continue
+        actions = {str(a).lower() for a in _as_list(st.get("Action"))}
+        if "*" in actions:
+            return "Action * on Resource *"
+        if "iam:*" in actions:
+            return "iam:* on Resource * (can self-escalate)"
+        if "NotAction" in st:
+            return "Allow NotAction on Resource *"
+    return None
+
+
+def grants_full_admin(document: dict[str, Any] | None) -> bool:
+    return admin_reason(document) is not None
 
 
 def _documents(snap: AuthorizationSnapshot, ent: Entitlements) -> Iterable[dict[str, Any] | None]:

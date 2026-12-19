@@ -1,0 +1,9 @@
+system,principal_type,principal_name,justification,approved_by_email,approved_on
+AWS,user,m.okafor,IT Manager: account administration and incident response,priya.raman@kestrelledger.example,2024-01-15
+AWS,user,l.fischer,Security Lead: security tooling and incident response,marcus.okafor@kestrelledger.example,2024-01-15
+AWS,user,p.osei,Cloud Platform Engineer: infrastructure administration,marcus.okafor@kestrelledger.example,2024-03-04
+AWS,user,o.reyes,Systems Administrator: backup and patch administration,marcus.okafor@kestrelledger.example,2024-01-15
+AWS,role,OrganizationAccountAccessRole,Cross-account administration from the management account; MFA required,priya.raman@kestrelledger.example,2024-01-15
+AWS,role,break-glass-admin,Emergency access; use requires an incident ticket,priya.raman@kestrelledger.example,2024-01-15
+GitHub,owner,lfischer-kl,Security Lead: organization security settings,marcus.okafor@kestrelledger.example,2024-02-01
+GitHub,owner,wchen-kl,Director of Engineering: repository administration,marcus.okafor@kestrelledger.example,2024-02-01

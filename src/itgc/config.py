@@ -83,6 +83,8 @@ class SourceFiles(_Strict):
     identity_map: Path | None = None
     access_review_header: Path | None = None
     access_review_lines: Path | None = None
+    privileged_access_register: Path | None = None
+    root_usage_log: Path | None = None
 
 
 class EngagementInfo(_Strict):

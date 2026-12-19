@@ -49,7 +49,7 @@ def run(
     write_outputs(result)
 
     t = Table(title=f"{cfg.engagement.entity}  {cfg.period.label}", show_lines=False)
-    for col in ("Control", "IPE exceptions", "Sample", "Deviations (sample)",
+    for col in ("Control", "IPE exceptions", "Items tested", "Deviations (sample)",
                 "Deviations (outside)", "Conclusion"):
         t.add_column(col)
     for cr in result.controls:

@@ -282,6 +282,18 @@ def parse_credential_report(raw: bytes, generated_at: datetime) -> CredentialRep
     return CredentialReport(generated_at=generated_at, rows=rows)
 
 
+def _policy_doc(value: Any) -> dict[str, Any]:
+    """boto3 decodes policy documents to dicts; raw API output is URL-encoded JSON."""
+    if not value:
+        return {}
+    if isinstance(value, dict):
+        return value
+    from urllib.parse import unquote
+
+    parsed = json.loads(unquote(str(value)))
+    return parsed if isinstance(parsed, dict) else {}
+
+
 def _items(pages: list[dict[str, Any]], key: str) -> list[dict[str, Any]]:
     return [item for page in pages for item in page.get(key, [])]
 
@@ -377,6 +389,7 @@ class AwsIamDirectory:
                     path=r.get("Path", "/"),
                     created=_dt(r["CreateDate"]),  # type: ignore[arg-type]
                     description=r.get("Description", ""),
+                    trust_policy=_policy_doc(r.get("AssumeRolePolicyDocument")),
                 )
                 for r in _items(json.loads(resp.raw), "Roles")
             ]

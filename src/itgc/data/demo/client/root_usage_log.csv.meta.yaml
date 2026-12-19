@@ -1,0 +1,8 @@
+report_name: Root account break-glass usage log
+source_system: IT security register, SharePoint list (synthetic)
+parameters:
+  from: '2025-10-01'
+  to: '2026-12-18'
+generated_by: lena.fischer@kestrelledger.example
+generated_at: '2026-12-18T18:05:00+00:00'
+provided_by: Lena Fischer, Security Lead (lena.fischer@kestrelledger.example)

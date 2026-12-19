@@ -15,6 +15,8 @@ from itgc.adapters.capabilities import (
     HRSystem,
     IdentityDirectory,
     IdentityMapSource,
+    PrivilegedRegisterSource,
+    RootUsageLogSource,
 )
 from itgc.adapters.csv_reports import (
     AccessReviewCsv,
@@ -22,6 +24,8 @@ from itgc.adapters.csv_reports import (
     HeadcountCsv,
     HrCsv,
     IdentityMapCsv,
+    PrivilegedRegisterCsv,
+    RootUsageLogCsv,
 )
 from itgc.adapters.github import FixtureGitHubTransport, GitHubOrg, LiveGitHubTransport
 from itgc.config import RunConfig
@@ -41,6 +45,8 @@ class SourceBundle:
     headcount: HeadcountSource | None = None
     identity_map: IdentityMapSource | None = None
     access_reviews: AccessReviewSource | None = None
+    privileged_register: PrivilegedRegisterSource | None = None
+    root_usage_log: RootUsageLogSource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -73,6 +79,8 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
     idmap = _csv(cfg, s.identity_map, store, "client/identity_map.csv")
     rh = _csv(cfg, s.access_review_header, store, "client/access_review_header.csv")
     rl = _csv(cfg, s.access_review_lines, store, "client/access_review_lines.csv")
+    pr = _csv(cfg, s.privileged_access_register, store, "client/privileged_access_register.csv")
+    ru = _csv(cfg, s.root_usage_log, store, "client/root_usage_log.csv")
     directory = AwsIamDirectory(aws, store)
     return SourceBundle(
         identity=directory,
@@ -82,4 +90,6 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         headcount=HeadcountCsv(hc) if hc else None,
         identity_map=IdentityMapCsv(idmap) if idmap else None,
         access_reviews=AccessReviewCsv(rh, rl) if rh and rl else None,
+        privileged_register=PrivilegedRegisterCsv(pr) if pr else None,
+        root_usage_log=RootUsageLogCsv(ru) if ru else None,
     )

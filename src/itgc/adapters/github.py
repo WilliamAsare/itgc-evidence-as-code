@@ -97,6 +97,16 @@ class LiveGitHubTransport:
         )
 
 
+def fixture_name(path: str, params: dict[str, Any]) -> str:
+    """/orgs/<org>/members {role: admin} -> orgs_members_role_admin.json"""
+    parts = path.strip("/").split("/")
+    stem = "_".join([parts[0], *parts[2:]])
+    for k, v in sorted(params.items()):
+        if (k, v) != ("role", "all"):
+            stem += f"_{k}_{v}"
+    return f"{stem}.json"
+
+
 class FixtureGitHubTransport:
     mode = "demo"
 
@@ -110,9 +120,7 @@ class FixtureGitHubTransport:
         return self._owner
 
     def get_paginated(self, path: str, params: dict[str, Any]) -> RawResponse:
-        name = path.strip("/").split("/", 2)
-        # /orgs/<org>/members -> orgs_members.json
-        fname = f"{name[0]}_{name[2].replace('/', '_')}.json"
+        fname = fixture_name(path, params)
         raw = (self._dir / fname).read_bytes()
         now = datetime.now(UTC)
         return RawResponse(
@@ -138,17 +146,29 @@ class GitHubOrg:
         return self.org_name
 
     def org_members(self) -> Sourced[list[OrgMember]]:
-        if "members" in self._cache:
-            hit = self._cache["members"]
+        return self._members({"role": "all"})
+
+    def org_owners(self) -> Sourced[list[OrgMember]]:
+        return self._members({"role": "admin"})
+
+    def members_without_2fa(self) -> Sourced[list[OrgMember]]:
+        """Requires an organization owner token; GitHub returns 2FA status only to owners."""
+        return self._members({"filter": "2fa_disabled"})
+
+    def _members(self, params: dict[str, Any]) -> Sourced[list[OrgMember]]:
+        path = f"/orgs/{self.org_name}/members"
+        key = fixture_name(path, params)
+        if key in self._cache:
+            hit = self._cache[key]
             self.store.tag_active(hit.evidence)
             return hit
-        resp = self.transport.get_paginated(f"/orgs/{self.org_name}/members", {"role": "all"})
+        resp = self.transport.get_paginated(path, params)
         members = [
             OrgMember(login=m["login"], user_id=int(m["id"]), account_type=m.get("type", "User"))
             for page in json.loads(resp.raw) for m in page
         ]
         ev = self.store.capture(
-            relpath="github/orgs_members.json",
+            relpath=f"github/{key}",
             raw=resp.raw,
             source_system=f"GitHub organization {self.org_name}",
             adapter="github",
@@ -163,5 +183,5 @@ class GitHubOrg:
         )
         self.store.tag_active(ev)
         sourced: Sourced[list[OrgMember]] = Sourced(members, ev)
-        self._cache["members"] = sourced
+        self._cache[key] = sourced
         return sourced

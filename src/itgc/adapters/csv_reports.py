@@ -23,8 +23,10 @@ from itgc.adapters.capabilities import (
     Employee,
     HeadcountRollforward,
     IdentityLink,
+    PrivilegedGrant,
     ReviewHeader,
     ReviewLine,
+    RootUseRecord,
 )
 from itgc.ipe.evidence_store import EvidenceStore
 from itgc.ipe.models import Sourced
@@ -92,6 +94,23 @@ class HeadcountRow(_Row):
     hires: int
     terminations: int
     closing_headcount: int
+
+
+class PrivilegedGrantRow(_Row):
+    system: Literal["AWS", "GitHub"]
+    principal_type: Literal["user", "role", "owner"]
+    principal_name: str
+    justification: str
+    approved_by_email: OptStr = None
+    approved_on: OptDate = None
+
+
+class RootUseRow(_Row):
+    use_date: date
+    activity: str
+    ticket: OptStr = None
+    approved_by_email: OptStr = None
+    approved_on: OptDate = None
 
 
 class ReportFormatError(ValueError):
@@ -210,6 +229,24 @@ class HeadcountCsv:
         return _convert(
             self.report.load(HeadcountRow), lambda r: HeadcountRollforward(**r.model_dump())
         )
+
+
+@dataclass
+class PrivilegedRegisterCsv:
+    report: CsvReport
+
+    def grants(self) -> Sourced[list[PrivilegedGrant]]:
+        return _convert(
+            self.report.load(PrivilegedGrantRow), lambda r: PrivilegedGrant(**r.model_dump())
+        )
+
+
+@dataclass
+class RootUsageLogCsv:
+    report: CsvReport
+
+    def uses(self) -> Sourced[list[RootUseRecord]]:
+        return _convert(self.report.load(RootUseRow), lambda r: RootUseRecord(**r.model_dump()))
 
 
 @dataclass

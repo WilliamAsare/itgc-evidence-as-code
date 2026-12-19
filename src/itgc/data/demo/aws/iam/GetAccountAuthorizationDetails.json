@@ -869,6 +869,11 @@
           "Statement": [
             {
               "Action": "sts:AssumeRole",
+              "Condition": {
+                "Bool": {
+                  "aws:MultiFactorAuthPresent": "true"
+                }
+              },
               "Effect": "Allow",
               "Principal": {
                 "AWS": "arn:aws:iam::100000000001:root"
@@ -935,6 +940,11 @@
           "Statement": [
             {
               "Action": "sts:AssumeRole",
+              "Condition": {
+                "Bool": {
+                  "aws:MultiFactorAuthPresent": "true"
+                }
+              },
               "Effect": "Allow",
               "Principal": {
                 "AWS": "arn:aws:iam::210987654321:root"

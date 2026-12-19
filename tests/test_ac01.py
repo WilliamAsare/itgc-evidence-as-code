@@ -287,3 +287,14 @@ def test_conditional_wildcard_not_treated_as_admin() -> None:
     assert not grants_full_admin(doc)
     assert grants_full_admin({"Statement": {"Effect": "Allow", "Action": ["*"],
                                             "Resource": ["*"]}})
+
+
+@pytest.mark.parametrize(("statement", "admin"), [
+    ({"Effect": "Allow", "Action": "IAM:*", "Resource": "*"}, True),
+    ({"Effect": "Allow", "NotAction": ["iam:*"], "Resource": "*"}, True),
+    ({"Effect": "Allow", "Action": "s3:*", "Resource": "*"}, False),
+    ({"Effect": "Allow", "Action": "*", "Resource": "arn:aws:s3:::bucket/*"}, False),
+    ({"Effect": "Deny", "Action": "*", "Resource": "*"}, False),
+])
+def test_admin_equivalent_variants(statement: dict[str, object], admin: bool) -> None:
+    assert grants_full_admin({"Statement": [statement]}) is admin

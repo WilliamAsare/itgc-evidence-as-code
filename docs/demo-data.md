@@ -42,7 +42,10 @@ will be updated in the same commit.
 | Access reviews | 4 quarterly campaigns, 220 line items |
 | Payroll headcount roll-forward | 1 row (FY2026) |
 | CloudTrail IAM change events | 25 (`LookupEvents` EventSource=iam), plus one activity query per terminated IAM user |
-| GitHub org members | 24 |
+| GitHub org members | 24 (3 owners, none with 2FA disabled) |
+| Privileged access register | 8 entries |
+| Root usage log | 1 entry |
+| CloudTrail root activity | 5 events on 2 days |
 
 The CloudTrail fixture assumes event history from 2025-09-01. That stands in
 for an organization trail queried through CloudTrail Lake. Live
@@ -90,9 +93,32 @@ These cases test that clean conditions aren't flagged:
 - `h.lindqvist` was removed Fri to Mon, which counts as 1 business day and passes.
 - `o.adeyemi` never had an account, so every attribute is N/A, not a pass.
 
+### AC-03 Privileged access
+
+The population is derived from the system: policy analysis, root, and GitHub org
+owners. It has 11 principals, all tested (not sampled):
+
+- 5 admin-equivalent IAM users
+- 2 admin roles
+- root
+- 3 GitHub owners
+
+| Principal | Condition | Attribute |
+|---|---|---|
+| `r.dubois` | Admin-equivalent only through inline policy `ops-break-glass-temp` (`Action:*`, `Resource:*`) and not on the privileged access register. Found because the population comes from policy analysis, not policy names. | A |
+| `rkhan-kl` | GitHub organization owner, not on the register | A |
+| `p.osei` | In the `Admins` group without MFA | B |
+| root | Console sign-in and API calls 2026-07-22 with no break-glass log entry | C |
+
+These cases should pass:
+
+- Root's 2026-02-10 use is logged with ticket ITSD-1121.
+- Root has MFA and no access keys.
+- `OrganizationAccountAccessRole` and `break-glass-admin` require MFA in their trust policies.
+- No GitHub owner has 2FA disabled.
+
 ### Planted now for later controls
 
 | Control | Condition |
 |---|---|
-| AC-03 | `p.osei` in Admins without MFA; `r.dubois` admin-equivalent through inline `ops-break-glass-temp` (`Action:*`, `Resource:*`); root console used 2026-07-22 |
 | AC-05 | `svc-legacy-ftp` access key last rotated 2026-07-28 (144 days at capture) |
