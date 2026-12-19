@@ -1,0 +1,12 @@
+report_name: Database accounts and privileges, production databases
+source_system: PostgreSQL system catalogs pg_roles and pg_auth_members (synthetic)
+parameters:
+  databases:
+  - ledger-prod
+  - recon-prod
+  query: SELECT r.rolname, r.rolsuper, array_agg(m.rolname) ... FROM pg_roles r LEFT
+    JOIN pg_auth_members ...
+  run_by: DBA on call, observed by the auditor over screen share
+generated_by: patrick.osei@kestrelledger.example
+generated_at: '2026-12-18T21:00:00+00:00'
+provided_by: Patrick Osei, Cloud Platform Engineer (patrick.osei@kestrelledger.example)

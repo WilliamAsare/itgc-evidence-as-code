@@ -7,12 +7,15 @@ from pathlib import Path
 
 from itgc.adapters.aws_cloudtrail import CloudTrailAuditLog
 from itgc.adapters.aws_iam import AwsIamDirectory, FixtureAwsTransport, LiveAwsTransport
+from itgc.adapters.aws_rds import RdsInventory
 from itgc.adapters.capabilities import (
     AccessRequestSource,
     AccessReviewSource,
     AuditLogSource,
     ChangeTicketSource,
     CodeHost,
+    DatabaseInventory,
+    DbAccountSource,
     HeadcountSource,
     HRSystem,
     IdentityDirectory,
@@ -25,6 +28,7 @@ from itgc.adapters.csv_reports import (
     AccessReviewCsv,
     ChangeTicketCsv,
     CsvReport,
+    DbAccountCsv,
     HeadcountCsv,
     HrCsv,
     IdentityMapCsv,
@@ -53,6 +57,8 @@ class SourceBundle:
     root_usage_log: RootUsageLogSource | None = None
     change_tickets: ChangeTicketSource | None = None
     access_requests: AccessRequestSource | None = None
+    databases: DatabaseInventory | None = None
+    db_accounts: DbAccountSource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -89,6 +95,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
     ru = _csv(cfg, s.root_usage_log, store, "client/root_usage_log.csv")
     ct = _csv(cfg, s.change_tickets, store, "client/change_tickets.csv")
     ar = _csv(cfg, s.access_requests, store, "client/access_requests.csv")
+    db = _csv(cfg, s.db_accounts, store, "client/db_accounts.csv")
     directory = AwsIamDirectory(aws, store)
     return SourceBundle(
         identity=directory,
@@ -102,4 +109,6 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         root_usage_log=RootUsageLogCsv(ru) if ru else None,
         change_tickets=ChangeTicketCsv(ct) if ct else None,
         access_requests=AccessRequestCsv(ar) if ar else None,
+        databases=RdsInventory(aws, store, directory.caller, cfg.aws.region),
+        db_accounts=DbAccountCsv(db) if db else None,
     )

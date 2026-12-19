@@ -7,3 +7,12 @@ AWS,role,OrganizationAccountAccessRole,Cross-account administration from the man
 AWS,role,break-glass-admin,Emergency access; use requires an incident ticket,priya.raman@kestrelledger.example,2024-01-15
 GitHub,owner,lfischer-kl,Security Lead: organization security settings,marcus.okafor@kestrelledger.example,2024-02-01
 GitHub,owner,wchen-kl,Director of Engineering: repository administration,marcus.okafor@kestrelledger.example,2024-02-01
+AWS RDS,user,svc-reporting-etl,Nightly finance extract through the Data API,marcus.okafor@kestrelledger.example,2024-01-15
+AWS RDS,user,svc-terraform,Infrastructure as code for RDS,marcus.okafor@kestrelledger.example,2024-01-15
+AWS RDS,role,terraform-execution,Infrastructure as code for RDS,marcus.okafor@kestrelledger.example,2024-01-15
+Database,db_user,ledger-prod/postgres,"Master user; credential in Secrets Manager, break-glass only",lena.fischer@kestrelledger.example,2024-01-15
+Database,db_user,ledger-prod/app_ledger,Ledger API application account,marcus.okafor@kestrelledger.example,2024-01-15
+Database,db_user,ledger-prod/p_osei,Platform engineer: database administration,marcus.okafor@kestrelledger.example,2024-03-04
+Database,db_user,ledger-prod/dba_shared,Platform team DBA access,marcus.okafor@kestrelledger.example,2024-01-15
+Database,db_user,recon-prod/postgres,"Master user; credential in Secrets Manager, break-glass only",lena.fischer@kestrelledger.example,2024-01-15
+Database,db_user,recon-prod/app_recon,Reconciliation service account,marcus.okafor@kestrelledger.example,2024-01-15

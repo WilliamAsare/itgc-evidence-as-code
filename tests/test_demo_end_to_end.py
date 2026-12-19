@@ -33,7 +33,8 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
-    assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "CM-01", "CM-02"} <= set(controls)
+    assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "CM-01",
+            "CM-02"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -271,11 +272,28 @@ def test_demo_ac06(demo_run: RunResult) -> None:
     assert len(trail) == 1 and {"AC-02", "AC-04", "AC-06"} <= set(trail[0].controls)
 
 
+AC07_FINDINGS = {
+    ("A", "Database user:ledger-prod/m_haddad"),   # developer write access, not on register
+    ("B", "Database user:ledger-prod/dba_shared"),  # shared DBA login
+    ("B", "IAM user:svc-reporting-etl"),            # service credential with console password
+    ("C", "Database user:recon-prod/app_recon"),    # recon-prod: pgaudit not loaded
+    ("C", "Database user:recon-prod/postgres"),
+}
+
+
+def test_demo_ac07(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "AC-07")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None and cr.sample.population_size == 10
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == AC07_FINDINGS
+
+
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:
     paths = [e.raw_path for e in demo_run.ctx.store.records]
     assert len(paths) == len(set(paths))
     users = next(e for e in demo_run.ctx.store.records if e.raw_path.endswith("ListUsers.json"))
-    assert users.controls == ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06"]
+    assert users.controls == ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06",
+                              "AC-07"]
 
 
 def test_cli_demo_and_verify(tmp_path: Path) -> None:

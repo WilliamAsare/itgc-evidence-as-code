@@ -22,6 +22,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
 from itgc.adapters.capabilities import (
     AccessRequest,
     ChangeTicket,
+    DbAccount,
     Employee,
     HeadcountRollforward,
     IdentityLink,
@@ -99,8 +100,8 @@ class HeadcountRow(_Row):
 
 
 class PrivilegedGrantRow(_Row):
-    system: Literal["AWS", "GitHub"]
-    principal_type: Literal["user", "role", "owner"]
+    system: Literal["AWS", "GitHub", "AWS RDS", "Database"]
+    principal_type: Literal["user", "role", "owner", "db_user"]
     principal_name: str
     justification: str
     approved_by_email: OptStr = None
@@ -175,6 +176,17 @@ def parse_rows(raw: bytes, model: type[R], source: str) -> list[R]:
         except ValidationError as exc:
             raise ReportFormatError(f"{source} line {lineno}: {exc}") from exc
     return rows
+
+
+class DbAccountRow(_Row):
+    database: str
+    db_user: str
+    account_type: Literal["master", "service", "named", "shared"]
+    privileges: str  # semicolon-separated grants and roles
+    owner_email: OptStr = None
+    auth_method: Literal["password", "iam"]
+    created: OptDate = None
+    last_login: OptUtcDatetime = None
 
 
 @dataclass
@@ -335,3 +347,15 @@ class AccessReviewCsv:
         return _convert(
             self.line_report.load(ReviewLineRow), lambda r: ReviewLine(**r.model_dump())
         )
+
+
+@dataclass
+class DbAccountCsv:
+    report: CsvReport
+
+    def accounts(self) -> Sourced[list[DbAccount]]:
+        def conv(r: DbAccountRow) -> DbAccount:
+            d = r.model_dump()
+            d["privileges"] = tuple(x.strip() for x in r.privileges.split(";") if x.strip())
+            return DbAccount(**d)
+        return _convert(self.report.load(DbAccountRow), conv)

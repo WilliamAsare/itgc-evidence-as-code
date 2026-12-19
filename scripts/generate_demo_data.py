@@ -86,7 +86,10 @@ MANAGED_POLICIES: dict[str, tuple[str, dict[str, Any]]] = {
         "ReconBatchRuntime", _allow(["s3:GetObject", "s3:PutObject", "sqs:SendMessage"], "arn:aws:s3:::kestrel-recon*")),
     CUST + "CIDeployPipeline": ("CIDeployPipeline", _allow(["ecs:UpdateService", "ecr:PutImage", "iam:PassRole"])),
     CUST + "BackupAgent": ("BackupAgent", _allow(["backup:StartBackupJob", "backup:Describe*"])),
-    CUST + "ReportingExtract": ("ReportingExtract", _allow(["rds-data:ExecuteStatement", "s3:PutObject"])),
+    CUST + "ReportingExtract": ("ReportingExtract", {"Version": "2012-10-17", "Statement": [
+        {"Effect": "Allow", "Action": ["rds-data:ExecuteStatement"],
+         "Resource": f"arn:aws:rds:us-east-1:{ACCOUNT}:db:ledger-prod"},
+        {"Effect": "Allow", "Action": ["s3:PutObject"], "Resource": "*"}]}),
     CUST + "MonitoringRead": ("MonitoringRead", _allow(["cloudwatch:Get*", "cloudwatch:List*"])),
     CUST + "LegacyFtpDrop": ("LegacyFtpDrop", _allow(["s3:PutObject"], "arn:aws:s3:::kestrel-ftp-drop/*")),
     CUST + "TerraformPlanApply": ("TerraformPlanApply", _allow(["ec2:*", "ecs:*", "rds:*", "s3:*", "iam:PassRole"])),
@@ -676,6 +679,8 @@ def generate(out: Path | None = None) -> None:
             "GetAccountAuthorizationDetails": (CAPTURED_AT + timedelta(seconds=5)).isoformat(),
             "GetAccountPasswordPolicy": (CAPTURED_AT + timedelta(seconds=7)).isoformat(),
             "GetAccountSummary": (CAPTURED_AT + timedelta(seconds=8)).isoformat(),
+            "DescribeDBInstances": (CAPTURED_AT + timedelta(seconds=10)).isoformat(),
+            "DescribeDBParameters": (CAPTURED_AT + timedelta(seconds=11)).isoformat(),
         },
         "event_history_start": EVENT_HISTORY_START.isoformat(),
         "event_history_note": (
@@ -792,6 +797,7 @@ def generate(out: Path | None = None) -> None:
     generate_ac03(people)
     generate_cm01(people)
     generate_ac04(people)
+    generate_ac07(people)
 
     print(f"wrote demo data to {OUT}")
     print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
@@ -1011,11 +1017,13 @@ def generate_ac03(people: list[Person]) -> None:
     write("client/privileged_access_register.csv", csv_bytes(
         ["system", "principal_type", "principal_name", "justification", "approved_by_email",
          "approved_on"],
-        [[s, t, n, j, by_handle[a].email, d.isoformat()] for s, t, n, j, a, d in PRIV_REGISTER]))
+        [[s, t, n, j, by_handle[a].email, d.isoformat()]
+         for s, t, n, j, a, d in PRIV_REGISTER + DB_REGISTER]))
     write("client/privileged_access_register.csv.meta.yaml", yaml_bytes({
         "report_name": "Privileged access register",
         "source_system": "IT security register, SharePoint list (synthetic)",
-        "parameters": {"as_of_date": "2026-12-18", "systems": ["AWS production", "GitHub"]},
+        "parameters": {"as_of_date": "2026-12-18",
+                       "systems": ["AWS production", "GitHub", "Production databases"]},
         "generated_by": f"lena.fischer@{DOMAIN}",
         "generated_at": "2026-12-18T18:00:00+00:00",
         "provided_by": f"Lena Fischer, Security Lead (lena.fischer@{DOMAIN})",
@@ -1440,6 +1448,121 @@ def generate_ac04(people: list[Person]) -> None:
         "generated_by": f"marcus.okafor@{DOMAIN}",
         "generated_at": "2026-12-18T20:20:00+00:00",
         "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }))
+
+
+# ---------------------------------------------------------------------------
+# AC-07 privileged database access
+# ---------------------------------------------------------------------------
+
+# (identifier, engine, environment, master, iam auth, log exports, parameter group,
+#  activity stream). recon-prod exports PostgreSQL logs but its default parameter
+# group does not load pgaudit, so statements are not audited (AC-07 attribute C).
+RDS_INSTANCES = [
+    ("analytics-dev", "postgres", "development", "postgres", False, [], "default.postgres15",
+     None),
+    ("ledger-prod", "postgres", "production", "postgres", True, ["postgresql", "upgrade"],
+     "ledger-prod-pg15", None),
+    ("recon-prod", "postgres", "production", "postgres", False, ["postgresql"],
+     "default.postgres15", None),
+]
+PG_PARAMS = {
+    "ledger-prod-pg15": {"shared_preload_libraries": "pg_stat_statements,pgaudit",
+                         "pgaudit.log": "write,ddl,role", "log_connections": "1",
+                         "rds.force_ssl": "1"},
+    "default.postgres15": {"shared_preload_libraries": "pg_stat_statements",
+                           "log_connections": "0"},
+}
+# (database, user, type, privileges, owner handle, auth, created, last login)
+DB_ACCOUNTS = [
+    ("ledger-prod", "postgres", "master", "rds_superuser", "p.osei", "password",
+     date(2021, 5, 17), ts(2026, 3, 2, 22, 10)),
+    ("ledger-prod", "app_ledger", "service", "SELECT;INSERT;UPDATE;DELETE", "w.chen",
+     "password", date(2021, 5, 17), ts(2026, 12, 19, 15, 1)),
+    ("ledger-prod", "p_osei", "named", "rds_superuser", "p.osei", "iam", date(2022, 1, 10),
+     ts(2026, 11, 30, 18, 4)),
+    # A: developer with write access to the ledger and no register entry.
+    ("ledger-prod", "m_haddad", "named", "SELECT;UPDATE", "m.haddad", "iam",
+     date(2025, 11, 12), ts(2026, 6, 3, 15, 2)),
+    # B: shared DBA login used by the platform team.
+    ("ledger-prod", "dba_shared", "shared", "ALL", None, "password", date(2020, 2, 3),
+     ts(2026, 9, 14, 2, 40)),
+    ("ledger-prod", "reporting_ro", "service", "SELECT", "q.zhang", "password",
+     date(2022, 4, 4), ts(2026, 12, 19, 2, 0)),
+    ("ledger-prod", "bi_reader", "service", "SELECT", "g.lee", "password", date(2023, 1, 9),
+     ts(2026, 12, 18, 7, 0)),
+    ("recon-prod", "postgres", "master", "rds_superuser", "p.osei", "password",
+     date(2022, 2, 8), None),
+    ("recon-prod", "app_recon", "service", "SELECT;INSERT;UPDATE;DELETE", "q.zhang",
+     "password", date(2022, 2, 8), ts(2026, 12, 19, 6, 30)),
+    ("recon-prod", "q_zhang", "named", "SELECT", "q.zhang", "password", date(2022, 2, 8),
+     ts(2026, 10, 2, 11, 15)),
+]
+DB_REGISTER = [
+    ("AWS RDS", "user", "svc-reporting-etl", "Nightly finance extract through the Data API",
+     "m.okafor", date(2024, 1, 15)),
+    ("AWS RDS", "user", "svc-terraform", "Infrastructure as code for RDS",
+     "m.okafor", date(2024, 1, 15)),
+    ("AWS RDS", "role", "terraform-execution", "Infrastructure as code for RDS",
+     "m.okafor", date(2024, 1, 15)),
+    ("Database", "db_user", "ledger-prod/postgres",
+     "Master user; credential in Secrets Manager, break-glass only", "l.fischer",
+     date(2024, 1, 15)),
+    ("Database", "db_user", "ledger-prod/app_ledger", "Ledger API application account",
+     "m.okafor", date(2024, 1, 15)),
+    ("Database", "db_user", "ledger-prod/p_osei", "Platform engineer: database administration",
+     "m.okafor", date(2024, 3, 4)),
+    ("Database", "db_user", "ledger-prod/dba_shared", "Platform team DBA access",
+     "m.okafor", date(2024, 1, 15)),
+    ("Database", "db_user", "recon-prod/postgres",
+     "Master user; credential in Secrets Manager, break-glass only", "l.fischer",
+     date(2024, 1, 15)),
+    ("Database", "db_user", "recon-prod/app_recon", "Reconciliation service account",
+     "m.okafor", date(2024, 1, 15)),
+]
+
+
+def generate_ac07(people: list[Person]) -> None:
+    by_handle = {p.handle: p for p in people}
+    instances = []
+    for ident, engine, env, master, iam_auth, exports, group, stream in RDS_INSTANCES:
+        rid = "db-" + hashlib.sha256(ident.encode()).hexdigest()[:26].upper()
+        d: dict[str, Any] = {
+            "DBInstanceIdentifier": ident,
+            "DBInstanceArn": f"arn:aws:rds:us-east-1:{ACCOUNT}:db:{ident}",
+            "DbiResourceId": rid, "Engine": engine, "EngineVersion": "15.7",
+            "DBInstanceClass": "db.r6g.large", "MasterUsername": master,
+            "IAMDatabaseAuthenticationEnabled": iam_auth,
+            "DBParameterGroups": [{"DBParameterGroupName": group,
+                                   "ParameterApplyStatus": "in-sync"}],
+            "TagList": [{"Key": "environment", "Value": env}],
+            "StorageEncrypted": True, "DeletionProtection": env == "production"}
+        if exports:
+            d["EnabledCloudwatchLogsExports"] = exports
+        if stream:
+            d["ActivityStreamStatus"] = stream
+        instances.append(d)
+    write("aws/rds/DescribeDBInstances.json", json_bytes([{"DBInstances": instances}]))
+    for group, params in PG_PARAMS.items():
+        write(f"aws/rds/DescribeDBParameters_{group}.json", json_bytes([{"Parameters": [
+            {"ParameterName": k, "ParameterValue": v, "Source": "user", "ApplyType": "static"}
+            for k, v in sorted(params.items())]}]))
+    rows = [[db, u, t, priv, by_handle[o].email if o else "", auth, c.isoformat(),
+             iso(last) if last else ""]
+            for db, u, t, priv, o, auth, c, last in DB_ACCOUNTS]
+    write("client/db_accounts.csv", csv_bytes(
+        ["database", "db_user", "account_type", "privileges", "owner_email", "auth_method",
+         "created", "last_login"], rows))
+    write("client/db_accounts.csv.meta.yaml", yaml_bytes({
+        "report_name": "Database accounts and privileges, production databases",
+        "source_system": "PostgreSQL system catalogs pg_roles and pg_auth_members (synthetic)",
+        "parameters": {"databases": ["ledger-prod", "recon-prod"],
+                       "query": "SELECT r.rolname, r.rolsuper, array_agg(m.rolname) ... "
+                                "FROM pg_roles r LEFT JOIN pg_auth_members ...",
+                       "run_by": "DBA on call, observed by the auditor over screen share"},
+        "generated_by": by_handle["p.osei"].email,
+        "generated_at": "2026-12-18T21:00:00+00:00",
+        "provided_by": f"Patrick Osei, Cloud Platform Engineer ({by_handle['p.osei'].email})",
     }))
 
 

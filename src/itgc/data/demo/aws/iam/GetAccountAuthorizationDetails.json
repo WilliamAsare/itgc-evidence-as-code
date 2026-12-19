@@ -474,7 +474,13 @@
               "Statement": [
                 {
                   "Action": [
-                    "rds-data:ExecuteStatement",
+                    "rds-data:ExecuteStatement"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "arn:aws:rds:us-east-1:210987654321:db:ledger-prod"
+                },
+                {
+                  "Action": [
                     "s3:PutObject"
                   ],
                   "Effect": "Allow",

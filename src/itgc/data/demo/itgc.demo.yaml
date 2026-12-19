@@ -59,6 +59,7 @@ holidays:
 
 aws:
   region: us-east-1
+  production_tag: environment=production   # marks production RDS databases (AC-07)
 
 github:
   org: kestrel-ledger
@@ -75,3 +76,4 @@ sources:
   root_usage_log: client/root_usage_log.csv
   change_tickets: client/change_tickets.csv
   access_requests: client/access_requests.csv
+  db_accounts: client/db_accounts.csv

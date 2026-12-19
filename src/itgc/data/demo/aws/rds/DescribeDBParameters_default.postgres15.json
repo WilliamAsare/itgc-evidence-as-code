@@ -1,0 +1,18 @@
+[
+  {
+    "Parameters": [
+      {
+        "ApplyType": "static",
+        "ParameterName": "log_connections",
+        "ParameterValue": "0",
+        "Source": "user"
+      },
+      {
+        "ApplyType": "static",
+        "ParameterName": "shared_preload_libraries",
+        "ParameterValue": "pg_stat_statements",
+        "Source": "user"
+      }
+    ]
+  }
+]

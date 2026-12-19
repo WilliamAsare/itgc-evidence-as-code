@@ -27,6 +27,7 @@ control never changes another control's sample.
 | AC-04 | n/a | 7 new accounts | All 7 (population does not exceed 25) | All |
 | AC-05 | n/a | 8 non-human IAM users | All 8 (tested in full) | All |
 | AC-06 | n/a | 2 system configurations | Both (tested in full) | All |
+| AC-07 | n/a | 10 principals with production database write access | All 10 (tested in full) | All |
 | CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
 | CM-02 | `20261219:CM-02` | 53 changes (same as CM-01) | 25 | 3 of 4 planted CM-02 conditions: `ledger-api#421` (A), `recon-service#128` (B), `ledger-api#442` (C) |
 
@@ -277,3 +278,38 @@ These cases should not be flagged:
   extraction (`IPE-AC06-04`), so the settings extracted on 2026-12-19 are relied
   on for FY2026. The unit tests cover a change inside the window, which makes
   the control Not concluded.
+
+### AC-07 Privileged database access
+
+RDS has three instances. `ledger-prod` and `recon-prod` are tagged
+`environment=production`; `analytics-dev` is not, so it is out of scope. The
+client's database account export (`client/db_accounts.csv`) covers the two
+production databases.
+
+The population has 10 principals:
+
+- 7 database accounts with write privileges. The 3 read-only accounts are
+  listed as excluded.
+- 3 IAM principals whose policies reach production data:
+  - `svc-reporting-etl` runs SQL on `ledger-prod` through the Data API.
+  - `svc-terraform` and `terraform-execution` have `rds:*`, so they can reset
+    a master password.
+
+Admin-equivalent principals are left to AC-03.
+
+| Principal | Condition | Attribute |
+|---|---|---|
+| `ledger-prod/m_haddad` | A developer has UPDATE on the ledger with no entry on the privileged access register | A |
+| `ledger-prod/dba_shared` | Shared DBA login with ALL privileges and no owner (it is on the register) | B |
+| `svc-reporting-etl` | Service credential with a console password: anyone with the password can sign in (see AC-05 D) | B |
+| `recon-prod/postgres`, `recon-prod/app_recon` | `recon-prod` exports PostgreSQL logs, but its default parameter group does not load `pgaudit`, so write statements are not audited | C |
+
+These cases should not be flagged:
+
+- `ledger-prod` loads `pgaudit` with `pgaudit.log = write,ddl,role` and
+  exports the log to CloudWatch.
+- The Terraform principals can only reach the control plane. A master password
+  reset is a CloudTrail event, and SQL run afterwards runs as the master user,
+  which is tested as its own item.
+- `ReportingExtract` is scoped to `ledger-prod`, so `svc-reporting-etl` is not
+  affected by the `recon-prod` logging gap.

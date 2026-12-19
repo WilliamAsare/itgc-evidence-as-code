@@ -412,6 +412,46 @@ class RootUseRecord:
     approved_on: date | None
 
 
+@dataclass(frozen=True)
+class DbInstance:
+    identifier: str
+    arn: str
+    resource_id: str  # DbiResourceId, used in rds-db:connect ARNs
+    cluster: str | None
+    engine: str
+    master_username: str
+    iam_auth: bool
+    log_exports: tuple[str, ...]
+    parameter_group: str | None
+    activity_stream: str | None  # ActivityStreamStatus
+    tags: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class DbAccount:
+    database: str
+    db_user: str
+    account_type: str  # master, service, named, shared
+    privileges: tuple[str, ...]
+    owner_email: str | None
+    auth_method: str  # password, iam
+    created: date | None
+    last_login: datetime | None
+
+    @property
+    def key(self) -> str:
+        return f"{self.database}/{self.db_user}"
+
+
+class DatabaseInventory(Protocol):
+    def instances(self) -> Sourced[list[DbInstance]]: ...
+    def parameters(self, groups: list[str]) -> Sourced[dict[str, dict[str, str]]]: ...
+
+
+class DbAccountSource(Protocol):
+    def accounts(self) -> Sourced[list[DbAccount]]: ...
+
+
 class PrivilegedRegisterSource(Protocol):
     def grants(self) -> Sourced[list[PrivilegedGrant]]: ...
 

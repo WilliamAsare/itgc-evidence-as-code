@@ -80,6 +80,7 @@ class AwsTransport(Protocol):
     def paginate(self, operation: str, result_keys: list[str]) -> RawResponse: ...
     def credential_report(self) -> RawResponse: ...
     def list_access_keys(self, user: str) -> RawResponse: ...
+    def rds_paginate(self, operation: str, params: dict[str, Any]) -> RawResponse: ...
     def get_single(self, operation: str) -> RawResponse: ...
     def lookup_events(self, key: str, value: str, start: datetime, end: datetime
                       ) -> RawResponse: ...
@@ -113,6 +114,7 @@ class LiveAwsTransport:
         self._iam = guard_client(self._session.client("iam"))
         self._sts = guard_client(self._session.client("sts"))
         self._cloudtrail = guard_client(self._session.client("cloudtrail"))
+        self._rds = guard_client(self._session.client("rds"))
         self._opened_at = datetime.now(UTC)
 
     def lookup_events(self, key: str, value: str, start: datetime, end: datetime
@@ -153,6 +155,20 @@ class LiveAwsTransport:
         completed = datetime.now(UTC)
         return RawResponse(raw=json_bytes(resp), call=f"iam:{operation}", parameters={},
                            started_at=started, completed_at=completed, source_as_of=completed)
+
+    def rds_paginate(self, operation: str, params: dict[str, Any]) -> RawResponse:
+        method = {"DescribeDBInstances": "describe_db_instances",
+                  "DescribeDBParameters": "describe_db_parameters"}[operation]
+        started = datetime.now(UTC)
+        pages = list(self._rds.get_paginator(method).paginate(**params))
+        completed = datetime.now(UTC)
+        for page in pages:
+            page.pop("ResponseMetadata", None)
+        return RawResponse(
+            raw=json_bytes(pages),
+            call=f"rds:{operation} (boto3 paginator, all pages; {len(pages)} page(s))",
+            parameters=params, started_at=started, completed_at=completed,
+            source_as_of=completed)
 
     def list_access_keys(self, user: str) -> RawResponse:
         started = datetime.now(UTC)
@@ -262,6 +278,15 @@ class FixtureAwsTransport:
         now = datetime.now(UTC)
         return RawResponse(raw=raw, call=f"iam:{operation}", parameters={}, started_at=now,
                            completed_at=now,
+                           source_as_of=self._call_times.get(operation, self._captured_at),
+                           notes="DEMO: synthetic response bundled with the tool.")
+
+    def rds_paginate(self, operation: str, params: dict[str, Any]) -> RawResponse:
+        suffix = "".join(f"_{v}" for v in params.values())
+        raw = (self._dir / "rds" / f"{operation}{suffix}.json").read_bytes()
+        now = datetime.now(UTC)
+        return RawResponse(raw=raw, call=f"rds:{operation} (boto3 paginator, all pages)",
+                           parameters=params, started_at=now, completed_at=now,
                            source_as_of=self._call_times.get(operation, self._captured_at),
                            notes="DEMO: synthetic response bundled with the tool.")
 

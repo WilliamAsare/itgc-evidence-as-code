@@ -329,7 +329,8 @@ class AC03PrivilegedAccess(Control[AC03Populations]):
             title="Register entries not matching a current privileged principal",
             columns=["System", "Type", "Principal", "Justification", "Approved by"],
             rows=[[g.system, g.principal_type, g.principal_name, g.justification,
-                   g.approved_by_email] for g in pops.register.value if id(g) not in matched],
+                   g.approved_by_email] for g in pops.register.value
+                  if id(g) not in matched and g.system in ("AWS", "GitHub")],
             evidence_ids=[pops.register.evidence.evidence_id],
             note="Informational: stale entries indicate the register is not maintained.",
         )

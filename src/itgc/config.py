@@ -105,6 +105,9 @@ class AuthenticationPolicy(_Strict):
 class AwsConfig(_Strict):
     profile: str | None = None
     region: str = "us-east-1"
+    production_tag: str = Field(
+        "environment=production",
+        description="Tag (key=value) marking production RDS databases (AC-07)")
 
 
 class GitHubConfig(_Strict):
@@ -129,6 +132,7 @@ class SourceFiles(_Strict):
     root_usage_log: Path | None = None
     change_tickets: Path | None = None
     access_requests: Path | None = None
+    db_accounts: Path | None = None
 
 
 class EngagementInfo(_Strict):

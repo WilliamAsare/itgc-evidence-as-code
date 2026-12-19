@@ -5,6 +5,7 @@ parameters:
   systems:
   - AWS production
   - GitHub
+  - Production databases
 generated_by: lena.fischer@kestrelledger.example
 generated_at: '2026-12-18T18:00:00+00:00'
 provided_by: Lena Fischer, Security Lead (lena.fischer@kestrelledger.example)

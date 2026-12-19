@@ -77,7 +77,8 @@ runs/<run id>/
 | 2 | AC-05 service and generic accounts | Done |
 | 2 | CM-02 segregation of duties in change management | Done |
 | 3 | AC-06 authentication configuration | Done |
-| 3 | AC-07 to AC-09, CM-03, CM-04 | Next |
+| 3 | AC-07 privileged database access | Done |
+| 3 | AC-08, AC-09, CM-03, CM-04 | Next |
 | 4-5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
