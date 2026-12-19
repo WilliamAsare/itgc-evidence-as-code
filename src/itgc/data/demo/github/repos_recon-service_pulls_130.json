@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2045\n\nTesting: CI suites.",
+    "closed_at": "2026-02-25T14:16:00Z",
+    "created_at": "2026-02-23T14:16:00Z",
+    "head": {
+      "ref": "feature/chg-2045",
+      "sha": "3639467c6d697c8925934e516d13deda3a456cb3"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/130",
+    "merge_commit_sha": "5c9dda3c9ed93e3dbf4618ab213be3e28b4f1fee",
+    "merged": true,
+    "merged_at": "2026-02-25T14:16:00Z",
+    "merged_by": {
+      "id": 251020403,
+      "login": "mhaddad",
+      "type": "User"
+    },
+    "number": 130,
+    "state": "closed",
+    "title": "CHG-2045: Cache chart of accounts lookups",
+    "user": {
+      "id": 75235883,
+      "login": "esantos-data",
+      "type": "User"
+    }
+  }
+]

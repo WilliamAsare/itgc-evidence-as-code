@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2019\n\nTesting: CI suites.",
+    "closed_at": "2026-04-09T15:49:00Z",
+    "created_at": "2026-04-07T15:49:00Z",
+    "head": {
+      "ref": "feature/chg-2019",
+      "sha": "f55f117472c233d81eae9fd9ead4c5e1f3836b90"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/430",
+    "merge_commit_sha": "7e80e06c97436fd7351190f844c154eea8ae09fb",
+    "merged": true,
+    "merged_at": "2026-04-09T15:49:00Z",
+    "merged_by": {
+      "id": 50919503,
+      "login": "snovak",
+      "type": "User"
+    },
+    "number": 430,
+    "state": "closed",
+    "title": "CHG-2019: Fix accrual reversal date handling",
+    "user": {
+      "id": 123761450,
+      "login": "kwalsh-dev",
+      "type": "User"
+    }
+  }
+]

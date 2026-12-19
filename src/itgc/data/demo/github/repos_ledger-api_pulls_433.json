@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2022\n\nTesting: CI suites.",
+    "closed_at": "2026-05-12T14:40:00Z",
+    "created_at": "2026-05-10T14:40:00Z",
+    "head": {
+      "ref": "feature/chg-2022",
+      "sha": "7a011a261c5dac703012738d12937edd5898c800"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/433",
+    "merge_commit_sha": "fd5f6b536428b1b2061a2782c5536903df33c470",
+    "merged": true,
+    "merged_at": "2026-05-12T14:40:00Z",
+    "merged_by": {
+      "id": 39821305,
+      "login": "bchoi",
+      "type": "User"
+    },
+    "number": 433,
+    "state": "closed",
+    "title": "CHG-2022: Round FX revaluation to 2 dp",
+    "user": {
+      "id": 50919503,
+      "login": "snovak",
+      "type": "User"
+    }
+  }
+]

@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-02-24T14:16:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2026-02-24T14:16:00Z",
+          "name": "esantos-data"
+        },
+        "message": "WIP CHG-2045: Cache chart of accounts lookups"
+      },
+      "committer": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "64f81ef192df05a93e47576a034129433cbaf4c9"
+        }
+      ],
+      "sha": "2446ac36240452a138b1ed176767c032d2e89bc4"
+    },
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-02-25T09:16:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2026-02-25T09:16:00Z",
+          "name": "esantos-data"
+        },
+        "message": "CHG-2045: Cache chart of accounts lookups"
+      },
+      "committer": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "2446ac36240452a138b1ed176767c032d2e89bc4"
+        }
+      ],
+      "sha": "3639467c6d697c8925934e516d13deda3a456cb3"
+    }
+  ]
+]

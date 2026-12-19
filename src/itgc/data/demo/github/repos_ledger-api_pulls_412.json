@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2003\n\nTesting: CI suites.",
+    "closed_at": "2025-10-04T14:00:00Z",
+    "created_at": "2025-10-02T14:00:00Z",
+    "head": {
+      "ref": "feature/chg-2003",
+      "sha": "c0c19d6f0fc296ac6a4edaa6ca491620d92e761b"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/412",
+    "merge_commit_sha": "70f6a2d628248eb5e31842304ce30947e89992fc",
+    "merged": true,
+    "merged_at": "2025-10-04T14:00:00Z",
+    "merged_by": {
+      "id": 161788446,
+      "login": "dibrahim",
+      "type": "User"
+    },
+    "number": 412,
+    "state": "closed",
+    "title": "CHG-2003: Harden CSV parser against BOM",
+    "user": {
+      "id": 123344465,
+      "login": "abrooks-kl",
+      "type": "User"
+    }
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2024\n\nTesting: CI suites.",
+    "closed_at": "2026-06-03T16:14:00Z",
+    "created_at": "2026-06-01T16:14:00Z",
+    "head": {
+      "ref": "feature/chg-2024",
+      "sha": "f6cebe7553cde6d8f24a2a51f84e5df519879724"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/435",
+    "merge_commit_sha": "f7fb4d60f6ca8156b0aa2bd443a88f20a04bf0cb",
+    "merged": true,
+    "merged_at": "2026-06-03T16:14:00Z",
+    "merged_by": {
+      "id": 123344465,
+      "login": "abrooks-kl",
+      "type": "User"
+    },
+    "number": 435,
+    "state": "closed",
+    "title": "CHG-2024: Add period lock check to manual journals",
+    "user": {
+      "id": 123344465,
+      "login": "abrooks-kl",
+      "type": "User"
+    }
+  }
+]

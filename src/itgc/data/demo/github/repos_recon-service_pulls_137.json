@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2051\n\nTesting: CI suites.",
+    "closed_at": "2026-06-13T16:58:00Z",
+    "created_at": "2026-06-11T16:58:00Z",
+    "head": {
+      "ref": "feature/chg-2051",
+      "sha": "6aa3cbaf1d9002357f72d6d93877b63d13029218"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/137",
+    "merge_commit_sha": "feb12801b0653e25bb89af6054a87bfe695995bf",
+    "merged": true,
+    "merged_at": "2026-06-13T16:58:00Z",
+    "merged_by": {
+      "id": 174368695,
+      "login": "jmurphy-kl",
+      "type": "User"
+    },
+    "number": 137,
+    "state": "closed",
+    "title": "CHG-2051: Fix accrual reversal date handling",
+    "user": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    }
+  }
+]

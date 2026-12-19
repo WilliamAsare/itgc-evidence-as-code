@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2040\n\nTesting: CI suites.",
+    "closed_at": "2025-11-27T17:51:00Z",
+    "created_at": "2025-11-25T17:51:00Z",
+    "head": {
+      "ref": "feature/chg-2040",
+      "sha": "6dd005647e890b9b44586442f7e7f727bf6cd224"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/125",
+    "merge_commit_sha": "d4d2ed474a25b6287be54e1cfe7e0d233998ad30",
+    "merged": true,
+    "merged_at": "2025-11-27T17:51:00Z",
+    "merged_by": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    },
+    "number": 125,
+    "state": "closed",
+    "title": "CHG-2040: Upgrade PostgreSQL driver",
+    "user": {
+      "id": 251020403,
+      "login": "mhaddad",
+      "type": "User"
+    }
+  }
+]

@@ -33,7 +33,7 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
-    assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "CM-01"} <= set(controls)
+    assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "CM-01", "CM-02"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -223,6 +223,34 @@ def test_demo_ac05(demo_run: RunResult) -> None:
     assert not cr.ipe_exceptions
     assert len(cr.occurrences) == 8
     assert {(d.attribute_id, d.occurrence_key, d.sub_item) for d in cr.deviations} == AC05_FINDINGS
+
+
+CM02_SAMPLE_FINDINGS = {
+    ("A", "ledger-api#421"),     # approver also pushed commits to the PR
+    ("B", "recon-service#128"),  # author merged own PR
+    ("C", "ledger-api#442"),     # only approval predates the final commit
+}
+CM02_OUTSIDE_FINDINGS = {
+    ("B", "ledger-api#435"),         # author merged own PR
+    ("B", "ledger-api#419"),         # hotfix merged by its author, no review
+    ("C", "ledger-api#419"),
+    ("B", "recon-service@37081c0"),  # direct push
+    ("C", "recon-service@37081c0"),
+}
+
+
+def test_demo_cm02(demo_run: RunResult, demo_run_full: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "CM-02")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None and cr.sample.seed_material == "20261219:CM-02"
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == CM02_SAMPLE_FINDINGS
+    full = next(c for c in demo_run_full.controls if c.control_id == "CM-02")
+    outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
+    assert outside == CM02_OUTSIDE_FINDINGS
+    # CM-01 and CM-02 share the branch history evidence instead of capturing it twice.
+    commits = [e for e in demo_run.ctx.store.records
+               if e.raw_path.endswith("repos_ledger-api_commits.json")]
+    assert len(commits) == 1 and commits[0].controls == ["CM-01", "CM-02"]
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

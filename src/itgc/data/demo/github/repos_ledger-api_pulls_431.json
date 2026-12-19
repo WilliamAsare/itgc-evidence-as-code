@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2020\n\nTesting: CI suites.",
+    "closed_at": "2026-04-20T16:06:00Z",
+    "created_at": "2026-04-18T16:06:00Z",
+    "head": {
+      "ref": "feature/chg-2020",
+      "sha": "1cfc8476a57a9b3f319861b2d673bd594d14eef8"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/431",
+    "merge_commit_sha": "d5ae2258ab6aa4654356ad2147a6a78cfa8ba57b",
+    "merged": true,
+    "merged_at": "2026-04-20T16:06:00Z",
+    "merged_by": {
+      "id": 87631026,
+      "login": "ueze-kl",
+      "type": "User"
+    },
+    "number": 431,
+    "state": "closed",
+    "title": "CHG-2020: Upgrade PostgreSQL driver",
+    "user": {
+      "id": 251020403,
+      "login": "mhaddad",
+      "type": "User"
+    }
+  }
+]

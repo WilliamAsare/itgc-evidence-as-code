@@ -271,6 +271,24 @@ class Commit:
 
 
 @dataclass(frozen=True)
+class PullDetail:
+    number: int
+    author: str
+    head_sha: str
+    merged_at: datetime | None
+    merge_commit_sha: str | None
+    merged_by: str | None
+
+
+@dataclass(frozen=True)
+class Review:
+    reviewer: str
+    state: str  # APPROVED, CHANGES_REQUESTED, COMMENTED, DISMISSED, PENDING
+    submitted_at: datetime | None
+    commit_id: str
+
+
+@dataclass(frozen=True)
 class CheckRun:
     name: str
     status: str  # queued, in_progress, completed
@@ -294,6 +312,10 @@ class CodeHost(Protocol):
     def commit_pulls(self, repo: str, shas: list[str]) -> Sourced[dict[str, list[int]]]:
         """Pull request numbers associated with each commit (empty: pushed directly)."""
         ...
+
+    def pull_details(self, repo: str, numbers: list[int]) -> Sourced[dict[int, PullDetail]]: ...
+    def pull_reviews(self, repo: str, numbers: list[int]) -> Sourced[dict[int, list[Review]]]: ...
+    def pull_commits(self, repo: str, numbers: list[int]) -> Sourced[dict[int, list[Commit]]]: ...
 
     def org_audit_log(self, start: datetime, end: datetime) -> Sourced[AuditLog]:
         """Organization audit log events in the window; resources carry the affected user."""

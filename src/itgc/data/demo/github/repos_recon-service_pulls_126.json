@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2041\n\nTesting: CI suites.",
+    "closed_at": "2025-12-15T14:08:00Z",
+    "created_at": "2025-12-13T14:08:00Z",
+    "head": {
+      "ref": "feature/chg-2041",
+      "sha": "b8abcefaab087feb7f3eb10a8cb62fa7845c2d89"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/126",
+    "merge_commit_sha": "94041ce771767fd4ffc64aab123eef3f226ac029",
+    "merged": true,
+    "merged_at": "2025-12-15T14:08:00Z",
+    "merged_by": {
+      "id": 251020403,
+      "login": "mhaddad",
+      "type": "User"
+    },
+    "number": 126,
+    "state": "closed",
+    "title": "CHG-2041: Add audit fields to vendor master",
+    "user": {
+      "id": 75235883,
+      "login": "esantos-data",
+      "type": "User"
+    }
+  }
+]

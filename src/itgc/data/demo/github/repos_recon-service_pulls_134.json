@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2048\n\nTesting: CI suites.",
+    "closed_at": "2026-04-20T17:07:00Z",
+    "created_at": "2026-04-18T17:07:00Z",
+    "head": {
+      "ref": "feature/chg-2048",
+      "sha": "0f5509cb9eb4335b87669279d862b6e8cee6f3bc"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/134",
+    "merge_commit_sha": "01e1ab9236a5764462d8b6210f22e1b09e43572a",
+    "merged": true,
+    "merged_at": "2026-04-20T17:07:00Z",
+    "merged_by": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    },
+    "number": 134,
+    "state": "closed",
+    "title": "CHG-2048: Add idempotency key to journal posting",
+    "user": {
+      "id": 251020403,
+      "login": "mhaddad",
+      "type": "User"
+    }
+  }
+]

@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 34907289,
+        "login": "nberg-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-12-30T14:16:00Z",
+          "name": "nberg-kl"
+        },
+        "committer": {
+          "date": "2025-12-30T14:16:00Z",
+          "name": "nberg-kl"
+        },
+        "message": "WIP CHG-2010: Round FX revaluation to 2 dp"
+      },
+      "committer": {
+        "id": 34907289,
+        "login": "nberg-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "f0057c04161086b3da024ea1ee3229db1c20e166"
+    },
+    {
+      "author": {
+        "id": 34907289,
+        "login": "nberg-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-12-31T09:16:00Z",
+          "name": "nberg-kl"
+        },
+        "committer": {
+          "date": "2025-12-31T09:16:00Z",
+          "name": "nberg-kl"
+        },
+        "message": "CHG-2010: Round FX revaluation to 2 dp"
+      },
+      "committer": {
+        "id": 34907289,
+        "login": "nberg-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "f0057c04161086b3da024ea1ee3229db1c20e166"
+        }
+      ],
+      "sha": "104ece0cff52e14e83a963f884ca12f42234dcb6"
+    }
+  ]
+]

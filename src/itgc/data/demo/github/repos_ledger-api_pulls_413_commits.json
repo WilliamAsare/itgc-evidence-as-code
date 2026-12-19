@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 39821305,
+        "login": "bchoi",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-10-14T15:17:00Z",
+          "name": "bchoi"
+        },
+        "committer": {
+          "date": "2025-10-14T15:17:00Z",
+          "name": "bchoi"
+        },
+        "message": "WIP CHG-2004: Add metrics for posting latency"
+      },
+      "committer": {
+        "id": 39821305,
+        "login": "bchoi",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "eed62c7d587ee5159f8ea44f8b3f384c82470138"
+    },
+    {
+      "author": {
+        "id": 39821305,
+        "login": "bchoi",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-10-15T10:17:00Z",
+          "name": "bchoi"
+        },
+        "committer": {
+          "date": "2025-10-15T10:17:00Z",
+          "name": "bchoi"
+        },
+        "message": "CHG-2004: Add metrics for posting latency"
+      },
+      "committer": {
+        "id": 39821305,
+        "login": "bchoi",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "eed62c7d587ee5159f8ea44f8b3f384c82470138"
+        }
+      ],
+      "sha": "ee942ac0776ba98e3735b7cf37db9929db1939ed"
+    }
+  ]
+]

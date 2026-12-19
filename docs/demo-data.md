@@ -27,15 +27,17 @@ control never changes another control's sample.
 | AC-04 | n/a | 7 new accounts | All 7 (population does not exceed 25) | All |
 | AC-05 | n/a | 8 non-human IAM users | All 8 (tested in full) | All |
 | CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
+| CM-02 | `20261219:CM-02` | 53 changes (same as CM-01) | 25 | 3 of 4 planted CM-02 conditions: `ledger-api#421` (A), `recon-service#128` (B), `ledger-api#442` (C) |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
 
-Two planted exceptions are deliberately left out of the samples, so the demo
+Some planted exceptions are deliberately left out of the samples, so the demo
 also shows what `--full-population` adds:
 
 - AC-01: the Q2 exceptions.
 - CM-01: the self-approved ticket on `ledger-api#439`.
+- CM-02: `ledger-api#435`, merged by its author.
 
 The planted CM-01 changes were placed at positions that fall inside or outside
 the sample with this seed. The golden tests in `tests/test_demo_end_to_end.py`
@@ -61,6 +63,7 @@ pin both outcomes.
 | Closed pull requests into `main` | 60 (52 merged in the period, 6 merged outside it, 2 closed without merging) |
 | Commits on `main` in the period | 53 (52 squash merges + 1 direct push) |
 | Change tickets | 60 |
+| Pull request records, reviews, commit listings | 52 each (one per merged pull request) |
 | GitHub org audit log | 8 events in the period (2 member additions, 4 removals, 2 other) |
 | Access requests | 8 |
 | `ListAccessKeys` | 8 service users, 9 active keys |
@@ -194,6 +197,31 @@ These cases should not be flagged:
 - PRs merged before or after the period, and PRs closed without merging, are
   excluded. They are listed on the Population tab with the reason.
 - Three tickets are not code changes (infrastructure work and one rejected request).
+
+### CM-02 Segregation of duties in change management
+
+CM-02 uses the same 53-change population as CM-01, built from branch history
+by shared code, and samples it independently with seed material
+`20261219:CM-02`. The pull request list, branch history and commit-to-PR
+lookups are captured once and shared with CM-01.
+
+To compare people, the control treats both the PR author and the authors of
+the PR's commits as authors. It links logins to employees through the identity
+correlation register, so a second account belonging to the author still counts
+as the author.
+
+| Change | Condition | Attribute | In sample |
+|---|---|---|---|
+| `ledger-api#421` | `dibrahim` pushed the final commit and then approved the PR; `bchoi`'s approval is independent, so C passes | A | Yes |
+| `recon-service#128` | Merged by its author `cward-kl` after an independent approval | B | Yes |
+| `ledger-api#442` | The only approval was on an earlier commit; the final commit was pushed afterwards | C | Yes |
+| `ledger-api#435` | Merged by its author `abrooks-kl` | B | No: found with `--full-population` |
+| `ledger-api#419` | The CM-01 "Hotfix": no review, merged by its author | B, C | No |
+| `recon-service@37081c0` | The CM-01 direct push: pushed by its author, never reviewed | B, C | No |
+
+One case should not be flagged: on `ledger-api#414` the reviewer requested
+changes and later approved the final commit, and the author left a comment.
+Each reviewer's latest decisive review counts, and comments are ignored.
 
 ### AC-05 Service and generic accounts
 

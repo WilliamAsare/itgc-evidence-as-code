@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2039\n\nTesting: CI suites.",
+    "closed_at": "2025-11-09T16:34:00Z",
+    "created_at": "2025-11-07T16:34:00Z",
+    "head": {
+      "ref": "feature/chg-2039",
+      "sha": "b8896503e72febb5f19291c83245bda708a83a0d"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/124",
+    "merge_commit_sha": "5d3d555804afa42b2b869c9f930fc47033274ae6",
+    "merged": true,
+    "merged_at": "2025-11-09T16:34:00Z",
+    "merged_by": {
+      "id": 174368695,
+      "login": "jmurphy-kl",
+      "type": "User"
+    },
+    "number": 124,
+    "state": "closed",
+    "title": "CHG-2039: Fix accrual reversal date handling",
+    "user": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    }
+  }
+]

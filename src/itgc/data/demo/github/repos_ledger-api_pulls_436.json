@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2025\n\nTesting: CI suites.",
+    "closed_at": "2026-06-14T17:31:00Z",
+    "created_at": "2026-06-12T17:31:00Z",
+    "head": {
+      "ref": "feature/chg-2025",
+      "sha": "2c71c25fe703836ea978d836b2d2d32b060bdaf5"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/436",
+    "merge_commit_sha": "0872e1c4e81e88401f67efafe9d3da0d2ad3b536",
+    "merged": true,
+    "merged_at": "2026-06-14T17:31:00Z",
+    "merged_by": {
+      "id": 85064910,
+      "login": "fnakamura",
+      "type": "User"
+    },
+    "number": 436,
+    "state": "closed",
+    "title": "CHG-2025: Cache chart of accounts lookups",
+    "user": {
+      "id": 39821305,
+      "login": "bchoi",
+      "type": "User"
+    }
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2052\n\nTesting: CI suites.",
+    "closed_at": "2026-07-01T17:15:00Z",
+    "created_at": "2026-06-29T17:15:00Z",
+    "head": {
+      "ref": "feature/chg-2052",
+      "sha": "e9dfcc06288c39bfeeac274e4407b60bef8b22ee"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/138",
+    "merge_commit_sha": "ce4596b69ba98f1bb589433f4a1211800d804f0e",
+    "merged": true,
+    "merged_at": "2026-07-01T17:15:00Z",
+    "merged_by": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    },
+    "number": 138,
+    "state": "closed",
+    "title": "CHG-2052: Upgrade PostgreSQL driver",
+    "user": {
+      "id": 251020403,
+      "login": "mhaddad",
+      "type": "User"
+    }
+  }
+]

@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 23830682,
+        "login": "irossi",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-11-27T15:25:00Z",
+          "name": "irossi"
+        },
+        "committer": {
+          "date": "2025-11-27T15:25:00Z",
+          "name": "irossi"
+        },
+        "message": "WIP CHG-2008: Fix accrual reversal date handling"
+      },
+      "committer": {
+        "id": 23830682,
+        "login": "irossi",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "319066ecf11e48db268730f9bc8689770dd44092"
+    },
+    {
+      "author": {
+        "id": 23830682,
+        "login": "irossi",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-11-28T10:25:00Z",
+          "name": "irossi"
+        },
+        "committer": {
+          "date": "2025-11-28T10:25:00Z",
+          "name": "irossi"
+        },
+        "message": "CHG-2008: Fix accrual reversal date handling"
+      },
+      "committer": {
+        "id": 23830682,
+        "login": "irossi",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "319066ecf11e48db268730f9bc8689770dd44092"
+        }
+      ],
+      "sha": "493534a392eb6ba976fc3678dc06d48e00608e44"
+    }
+  ]
+]

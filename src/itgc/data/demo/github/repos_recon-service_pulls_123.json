@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2038\n\nTesting: CI suites.",
+    "closed_at": "2025-10-22T15:17:00Z",
+    "created_at": "2025-10-20T15:17:00Z",
+    "head": {
+      "ref": "feature/chg-2038",
+      "sha": "92f27de90d7d69e025fc57d9b7293035451182e5"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/123",
+    "merge_commit_sha": "507adc69ed0828211785e04308ef06afbfecbc27",
+    "merged": true,
+    "merged_at": "2025-10-22T15:17:00Z",
+    "merged_by": {
+      "id": 75235883,
+      "login": "esantos-data",
+      "type": "User"
+    },
+    "number": 123,
+    "state": "closed",
+    "title": "CHG-2038: Paginate trial balance export",
+    "user": {
+      "id": 174368695,
+      "login": "jmurphy-kl",
+      "type": "User"
+    }
+  }
+]

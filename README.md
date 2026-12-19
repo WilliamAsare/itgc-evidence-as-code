@@ -75,8 +75,9 @@ runs/<run id>/
 | 1 | CM-01 change authorization and testing | Done |
 | 2 | AC-04 new user provisioning | Done |
 | 2 | AC-05 service and generic accounts | Done |
-| 2 | CM-02 | Next |
-| 3-5 | See the project spec | Planned |
+| 2 | CM-02 segregation of duties in change management | Done |
+| 3 | AC-06 to AC-09, CM-03, CM-04 | Next |
+| 4-5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
 `definition.yaml` (objective, risk, attributes, IPE checks, in audit language)

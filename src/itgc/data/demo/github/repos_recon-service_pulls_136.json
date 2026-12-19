@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2050\n\nTesting: CI suites.",
+    "closed_at": "2026-05-26T15:41:00Z",
+    "created_at": "2026-05-24T15:41:00Z",
+    "head": {
+      "ref": "feature/chg-2050",
+      "sha": "47d2a8a9248b733ea9b64ae528abde16d95cd244"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/136",
+    "merge_commit_sha": "918f40a826e4594766ab19cbfa0dbb18258f777f",
+    "merged": true,
+    "merged_at": "2026-05-26T15:41:00Z",
+    "merged_by": {
+      "id": 75235883,
+      "login": "esantos-data",
+      "type": "User"
+    },
+    "number": 136,
+    "state": "closed",
+    "title": "CHG-2050: Paginate trial balance export",
+    "user": {
+      "id": 174368695,
+      "login": "jmurphy-kl",
+      "type": "User"
+    }
+  }
+]

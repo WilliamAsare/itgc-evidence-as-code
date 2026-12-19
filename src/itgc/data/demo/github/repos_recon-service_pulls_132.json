@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2047\n\nTesting: CI suites.",
+    "closed_at": "2026-04-02T16:50:00Z",
+    "created_at": "2026-03-31T16:50:00Z",
+    "head": {
+      "ref": "feature/chg-2047",
+      "sha": "f33d3b3663fb7a955aebea89b2125a989e0af327"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/132",
+    "merge_commit_sha": "238325aa3caff972cdb18158942739dc3ea86209",
+    "merged": true,
+    "merged_at": "2026-04-02T16:50:00Z",
+    "merged_by": {
+      "id": 174368695,
+      "login": "jmurphy-kl",
+      "type": "User"
+    },
+    "number": 132,
+    "state": "closed",
+    "title": "CHG-2047: Add metrics for posting latency",
+    "user": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    }
+  }
+]

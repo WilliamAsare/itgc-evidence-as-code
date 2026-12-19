@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-06-12T16:58:00Z",
+          "name": "cward-kl"
+        },
+        "committer": {
+          "date": "2026-06-12T16:58:00Z",
+          "name": "cward-kl"
+        },
+        "message": "WIP CHG-2051: Fix accrual reversal date handling"
+      },
+      "committer": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "64f81ef192df05a93e47576a034129433cbaf4c9"
+        }
+      ],
+      "sha": "f0a8aac507c864a019d8334895ad9b2ee18d25d4"
+    },
+    {
+      "author": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-06-13T11:58:00Z",
+          "name": "cward-kl"
+        },
+        "committer": {
+          "date": "2026-06-13T11:58:00Z",
+          "name": "cward-kl"
+        },
+        "message": "CHG-2051: Fix accrual reversal date handling"
+      },
+      "committer": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "f0a8aac507c864a019d8334895ad9b2ee18d25d4"
+        }
+      ],
+      "sha": "6aa3cbaf1d9002357f72d6d93877b63d13029218"
+    }
+  ]
+]

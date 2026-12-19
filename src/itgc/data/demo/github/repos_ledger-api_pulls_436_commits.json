@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 39821305,
+        "login": "bchoi",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-06-13T17:31:00Z",
+          "name": "bchoi"
+        },
+        "committer": {
+          "date": "2026-06-13T17:31:00Z",
+          "name": "bchoi"
+        },
+        "message": "WIP CHG-2025: Cache chart of accounts lookups"
+      },
+      "committer": {
+        "id": 39821305,
+        "login": "bchoi",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "9be93b274ec9d12fbda866edb7bdb3b827dc4f08"
+    },
+    {
+      "author": {
+        "id": 39821305,
+        "login": "bchoi",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-06-14T12:31:00Z",
+          "name": "bchoi"
+        },
+        "committer": {
+          "date": "2026-06-14T12:31:00Z",
+          "name": "bchoi"
+        },
+        "message": "CHG-2025: Cache chart of accounts lookups"
+      },
+      "committer": {
+        "id": 39821305,
+        "login": "bchoi",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "9be93b274ec9d12fbda866edb7bdb3b827dc4f08"
+        }
+      ],
+      "sha": "2c71c25fe703836ea978d836b2d2d32b060bdaf5"
+    }
+  ]
+]

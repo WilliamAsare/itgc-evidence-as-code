@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-04-01T16:50:00Z",
+          "name": "cward-kl"
+        },
+        "committer": {
+          "date": "2026-04-01T16:50:00Z",
+          "name": "cward-kl"
+        },
+        "message": "WIP CHG-2047: Add metrics for posting latency"
+      },
+      "committer": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "64f81ef192df05a93e47576a034129433cbaf4c9"
+        }
+      ],
+      "sha": "ce2fae66f364fff8f0c5193b58be55ee6d39ccbb"
+    },
+    {
+      "author": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-04-02T11:50:00Z",
+          "name": "cward-kl"
+        },
+        "committer": {
+          "date": "2026-04-02T11:50:00Z",
+          "name": "cward-kl"
+        },
+        "message": "CHG-2047: Add metrics for posting latency"
+      },
+      "committer": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ce2fae66f364fff8f0c5193b58be55ee6d39ccbb"
+        }
+      ],
+      "sha": "f33d3b3663fb7a955aebea89b2125a989e0af327"
+    }
+  ]
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Testing: CI unit and integration suites.",
+    "closed_at": "2026-03-15T15:33:00Z",
+    "created_at": "2026-03-13T15:33:00Z",
+    "head": {
+      "ref": "feature/chg-2046-harden",
+      "sha": "6fcf45f57c580490c9cf07f6bb75568c8b3eb072"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/131",
+    "merge_commit_sha": "5a9eab091ecee688de26b9dad11c3838fba49c4e",
+    "merged": true,
+    "merged_at": "2026-03-15T15:33:00Z",
+    "merged_by": {
+      "id": 75235883,
+      "login": "esantos-data",
+      "type": "User"
+    },
+    "number": 131,
+    "state": "closed",
+    "title": "Harden CSV parser against BOM",
+    "user": {
+      "id": 174368695,
+      "login": "jmurphy-kl",
+      "type": "User"
+    }
+  }
+]

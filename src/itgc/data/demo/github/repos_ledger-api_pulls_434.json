@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2023\n\nTesting: CI suites.",
+    "closed_at": "2026-05-23T15:57:00Z",
+    "created_at": "2026-05-21T15:57:00Z",
+    "head": {
+      "ref": "feature/chg-2023",
+      "sha": "54123eea43cdd8342a85d2def8e38914eca248fb"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/434",
+    "merge_commit_sha": "93bbdc73e093e98f65c93c96940ad7eadb5d042c",
+    "merged": true,
+    "merged_at": "2026-05-23T15:57:00Z",
+    "merged_by": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    },
+    "number": 434,
+    "state": "closed",
+    "title": "CHG-2023: Retry bank feed download on 503",
+    "user": {
+      "id": 87631026,
+      "login": "ueze-kl",
+      "type": "User"
+    }
+  }
+]

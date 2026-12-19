@@ -2,20 +2,28 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
-from datetime import UTC, datetime, time
 from functools import cached_property
 from typing import TYPE_CHECKING
 
 from itgc.adapters.capabilities import (
     ChangeTicket,
     CheckRun,
-    Commit,
     Employee,
     IdentityLink,
     PullRequest,
     Repository,
+)
+from itgc.controls._shared.changes import (
+    PULL_REQUEST,
+    Change,
+    RepoHistory,
+    branch_history_check,
+    build_changes,
+    collect_history,
+    direct_push_shas,
+    fmt_utc,
+    merged_in_period,
 )
 from itgc.controls._shared.ipe_common import ticket_export_integrity
 from itgc.controls.base import Control
@@ -29,39 +37,12 @@ if TYPE_CHECKING:
     from itgc.config import AuditPeriod
     from itgc.engine.context import RunContext
 
-TICKET_RE = re.compile(r"\b(CHG-\d+)\b", re.IGNORECASE)
 FAILED = {"failure", "cancelled", "timed_out", "action_required", "startup_failure", "stale"}
 CLOSED_UNAPPROVED = {"Rejected", "Cancelled"}
 
 
-@dataclass(frozen=True)
-class Change:
-    key: str
-    repo: str
-    kind: str  # "Pull request" or "Direct push"
-    ref: str  # "#123" or short sha
-    title: str
-    author: str
-    merged_at: datetime
-    branch_sha: str  # commit on the production branch
-    tested_sha: str  # commit the CI checks ran on
-    ticket_text: str  # where ticket IDs are searched
-
-    @property
-    def ticket_refs(self) -> list[str]:
-        seen: list[str] = []
-        for t in TICKET_RE.findall(self.ticket_text):
-            if t.upper() not in seen:
-                seen.append(t.upper())
-        return seen
-
-
 @dataclass
-class RepoData:
-    name: str
-    pulls: Sourced[list[PullRequest]]
-    commits: Sourced[list[Commit]]
-    commit_pulls: Sourced[dict[str, list[int]]] | None
+class RepoData(RepoHistory):
     checks: Sourced[dict[str, list[CheckRun]]]
 
 
@@ -78,33 +59,11 @@ class CM01Populations:
     branch: str
 
     def merged_in_period(self, repo: str) -> list[PullRequest]:
-        return [p for p in self.repos[repo].pulls.value
-                if p.merged_at and p.base_ref == self.branch
-                and self.period.contains(p.merged_at.date())]
+        return merged_in_period(self.repos[repo], self.period, self.branch)
 
     @cached_property
     def changes(self) -> list[Change]:
-        out: list[Change] = []
-        for repo, data in self.repos.items():
-            merged = self.merged_in_period(repo)
-            merge_shas = {p.merge_commit_sha for p in merged}
-            for p in merged:
-                assert p.merged_at
-                out.append(Change(
-                    key=f"{repo}#{p.number}", repo=repo, kind="Pull request", ref=f"#{p.number}",
-                    title=p.title, author=p.author, merged_at=p.merged_at,
-                    branch_sha=p.merge_commit_sha or "", tested_sha=p.head_sha,
-                    ticket_text=" ".join([p.title, p.head_ref, p.body])))
-            assoc = data.commit_pulls.value if data.commit_pulls else {}
-            for c in data.commits.value:
-                if c.sha in merge_shas or assoc.get(c.sha):
-                    continue
-                out.append(Change(
-                    key=f"{repo}@{c.sha[:7]}", repo=repo, kind="Direct push", ref=c.sha[:7],
-                    title=c.message.splitlines()[0], author=c.author_login or "(unknown)",
-                    merged_at=c.committed_at, branch_sha=c.sha, tested_sha=c.sha,
-                    ticket_text=c.message))
-        return sorted(out, key=lambda c: c.key)
+        return build_changes(self.repos, self.period, self.branch)
 
     @cached_property
     def by_key(self) -> dict[str, Change]:
@@ -126,10 +85,6 @@ class CM01Populations:
                     None)
 
 
-def _fmt(d: datetime) -> str:
-    return d.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
-
-
 @register_control
 class CM01ChangeAuthorization(Control[CM01Populations]):
     requires = ("code_host", "change_tickets", "hr", "identity_map")
@@ -139,20 +94,13 @@ class CM01ChangeAuthorization(Control[CM01Populations]):
         assert sources.code_host and sources.change_tickets and sources.hr and sources.identity_map
         gh, cfg = sources.code_host, ctx.config
         period, branch = cfg.period, cfg.github.production_branch
-        since = datetime.combine(period.start, time.min, tzinfo=UTC)
-        until = datetime.combine(period.end, time.max, tzinfo=UTC).replace(microsecond=0)
         repos: dict[str, RepoData] = {}
         for repo in cfg.github.production_repos:
-            pulls = gh.closed_pulls(repo, branch)
-            commits = gh.branch_commits(repo, branch, since, until)
-            merged = [p for p in pulls.value if p.merged_at and p.base_ref == branch
-                      and period.contains(p.merged_at.date())]
-            merge_shas = {p.merge_commit_sha for p in merged}
-            unmatched = [c.sha for c in commits.value if c.sha not in merge_shas]
-            assoc = gh.commit_pulls(repo, unmatched) if unmatched else None
-            direct = [s for s in unmatched if not (assoc and assoc.value.get(s))]
-            checks = gh.check_runs(repo, [p.head_sha for p in merged] + direct)
-            repos[repo] = RepoData(repo, pulls, commits, assoc, checks)
+            h = collect_history(gh, cfg, repo)
+            tested = ([p.head_sha for p in merged_in_period(h, period, branch)]
+                      + direct_push_shas(h, period, branch))
+            repos[repo] = RepoData(h.name, h.pulls, h.commits, h.commit_pulls,
+                                   gh.check_runs(repo, tested))
         return CM01Populations(
             repositories=gh.repositories(),
             repos=repos,
@@ -190,47 +138,9 @@ class CM01ChangeAuthorization(Control[CM01Populations]):
         )
 
     def _ipe_branch_history(self, pops: CM01Populations, repo: str) -> IPECheckResult:
-        data = pops.repos[repo]
-        merged = pops.merged_in_period(repo)
-        by_merge = {p.merge_commit_sha: p for p in merged if p.merge_commit_sha}
-        commits = {c.sha: c for c in data.commits.value}
-        assoc = data.commit_pulls.value if data.commit_pulls else {}
-
-        def explain(sha: str, side: str) -> str:
-            if side.startswith("Commit"):
-                prs = assoc.get(sha)
-                if prs:
-                    return f"Commit belongs to pull request #{', #'.join(map(str, prs))}."
-                return ("Pushed directly without a pull request: added to the population "
-                        "as its own change.")
-            return ""
-
-        def detail(sha: str, side: str) -> str:
-            if sha in commits:
-                c = commits[sha]
-                return f"{c.message.splitlines()[0]} ({c.author_login}, {_fmt(c.committed_at)})"
-            p = by_merge.get(sha)
-            return f"PR #{p.number} {p.title}" if p else ""
-
-        refs = [data.pulls.evidence.evidence_id, data.commits.evidence.evidence_id]
-        if data.commit_pulls:
-            refs.append(data.commit_pulls.evidence.evidence_id)
-        return reconcile_keys(
-            check_id=f"IPE-CM01-02/{repo}",
-            population=f"Changes to {repo}:{pops.branch}",
-            description=self.definition.ipe_checks[1].description,
-            source_a=(f"Commits on {pops.branch} in the period "
-                      f"({data.commits.evidence.evidence_id})"),
-            keys_a=list(commits),
-            source_b=(f"Merge commits of pull requests merged in the period "
-                      f"({data.pulls.evidence.evidence_id})"),
-            keys_b=list(by_merge),
-            only_in_a_label="Commit on branch, not a pull request merge",
-            only_in_b_label="Pull request merge commit not on branch history",
-            explain=explain,
-            detail=detail,
-            evidence_refs=refs,
-        )
+        return branch_history_check(f"IPE-CM01-02/{repo}",
+                                    self.definition.ipe_checks[1].description,
+                                    pops.repos[repo], pops.period, pops.branch)
 
     def _ipe_ticket_extract(self, pops: CM01Populations) -> IPECheckResult:
         return ticket_export_integrity(
@@ -303,12 +213,12 @@ class CM01ChangeAuthorization(Control[CM01Populations]):
 
     def _src_refs(self, c: Change, pops: CM01Populations) -> tuple[str, ...]:
         d = pops.repos[c.repo]
-        return ((d.pulls.evidence.evidence_id if c.kind == "Pull request"
+        return ((d.pulls.evidence.evidence_id if c.kind == PULL_REQUEST
                  else d.commits.evidence.evidence_id), pops.tickets.evidence.evidence_id)
 
     def _test_ticket(self, c: Change, pops: CM01Populations) -> AttributeResult:
         refs = self._src_refs(c, pops)
-        where = ("pull request title, branch or description" if c.kind == "Pull request"
+        where = ("pull request title, branch or description" if c.kind == PULL_REQUEST
                  else "commit message")
         if not c.ticket_refs:
             return AttributeResult("A", Result.EXCEPTION,
@@ -355,7 +265,7 @@ class CM01ChangeAuthorization(Control[CM01Populations]):
         if t is None:
             return AttributeResult("C", Result.EXCEPTION,
                                    "No change ticket, so no evidence of approval before "
-                                   f"deployment ({_fmt(c.merged_at)}).", evidence_refs=refs)
+                                   f"deployment ({fmt_utc(c.merged_at)}).", evidence_refs=refs)
         if t.change_type == "Emergency":
             return AttributeResult("C", Result.NA,
                                    f"Ticket {t.ticket_id} is an emergency change; retrospective "
@@ -363,16 +273,16 @@ class CM01ChangeAuthorization(Control[CM01Populations]):
         if not t.approved_by_email or not t.approved_at:
             return AttributeResult("C", Result.EXCEPTION,
                                    f"Ticket {t.ticket_id} has no recorded approval; deployed "
-                                   f"{_fmt(c.merged_at)}.", evidence_refs=refs)
+                                   f"{fmt_utc(c.merged_at)}.", evidence_refs=refs)
         issues = []
         if t.approved_at >= c.merged_at:
-            issues.append(f"approved {_fmt(t.approved_at)}, after deployment at "
-                          f"{_fmt(c.merged_at)}")
+            issues.append(f"approved {fmt_utc(t.approved_at)}, after deployment at "
+                          f"{fmt_utc(c.merged_at)}")
         author = pops.login_email(c.author)
         if author and t.approved_by_email.lower() == author:
             issues.append(f"approved by the change author ({c.author}, {author})")
         text = (f"Ticket {t.ticket_id} approved by {t.approved_by_email} at "
-                f"{_fmt(t.approved_at)}; merged {_fmt(c.merged_at)}.")
+                f"{fmt_utc(t.approved_at)}; merged {fmt_utc(c.merged_at)}.")
         if issues:
             return AttributeResult("C", Result.EXCEPTION, text + " Exception: "
                                    + "; ".join(issues) + ".", evidence_refs=refs)

@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2010\n\nTesting: CI suites.",
+    "closed_at": "2025-12-31T14:16:00Z",
+    "created_at": "2025-12-29T14:16:00Z",
+    "head": {
+      "ref": "feature/chg-2010",
+      "sha": "104ece0cff52e14e83a963f884ca12f42234dcb6"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/420",
+    "merge_commit_sha": "b9824ee8d7c6447c82beeedbcd71872d266e458e",
+    "merged": true,
+    "merged_at": "2025-12-31T14:16:00Z",
+    "merged_by": {
+      "id": 123344465,
+      "login": "abrooks-kl",
+      "type": "User"
+    },
+    "number": 420,
+    "state": "closed",
+    "title": "CHG-2010: Round FX revaluation to 2 dp",
+    "user": {
+      "id": 34907289,
+      "login": "nberg-kl",
+      "type": "User"
+    }
+  }
+]

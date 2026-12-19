@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2026\n\nTesting: CI suites.",
+    "closed_at": "2026-06-25T14:48:00Z",
+    "created_at": "2026-06-23T14:48:00Z",
+    "head": {
+      "ref": "feature/chg-2026",
+      "sha": "17c6c6f00ba1e5ee9a81f9e05cad2a7553228506"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/437",
+    "merge_commit_sha": "c0301bae8260fd5d7116fbba03a636846b29e882",
+    "merged": true,
+    "merged_at": "2026-06-25T14:48:00Z",
+    "merged_by": {
+      "id": 23830682,
+      "login": "irossi",
+      "type": "User"
+    },
+    "number": 437,
+    "state": "closed",
+    "title": "CHG-2026: Harden CSV parser against BOM",
+    "user": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    }
+  }
+]

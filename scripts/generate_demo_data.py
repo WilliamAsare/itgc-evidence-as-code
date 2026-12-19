@@ -1050,6 +1050,12 @@ CM_SELF_APPROVED = {("ledger-api", 26)}     # C: ticket approved by the change a
 CM_FAILED_CHECK = {("recon-service", 4)}    # B: merged with a failing unit-tests run
 CM_EMERGENCY = {("recon-service", 13)}      # not a CM-01 exception: Emergency -> CM-04
 CM_BRANCH_REF_ONLY = {("ledger-api", 3), ("recon-service", 9)}  # ticket in branch name only
+# Planted CM-02 conditions (same index scheme). With seed 20261219 the CM-02 sample
+# includes ledger-api#421, #442 and recon-service#128; ledger-api#435 falls outside.
+CM2_COAUTHOR_APPROVER = {("ledger-api", 9)}   # A: an approver also pushed commits to the PR
+CM2_AUTHOR_MERGED = {("recon-service", 6), ("ledger-api", 22)}  # B: author merged own PR
+CM2_STALE_APPROVAL = {("ledger-api", 29)}     # C: only approval predates the final commit
+CM2_REREVIEW = {("ledger-api", 2)}            # not an exception: changes requested, then approved
 # A + C: direct push to main without a pull request (CI still ran on push).
 CM_DIRECT_PUSH = ("recon-service", ts(2026, 6, 18, 22, 41), "posei-ops",
                   "Increase reconciliation batch timeout to 900s")
@@ -1070,6 +1076,52 @@ def _sha(*parts: Any) -> str:
 
 def _gh_time(d: datetime) -> str:
     return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def write_review_data(repo: str, p: dict[str, Any], key: tuple[str, int], i: int, author: str,
+                      authors: list[str], merged: datetime) -> None:
+    """PR detail (merged_by), reviews and commits for one merged pull request."""
+    def user(login: str) -> dict[str, Any]:
+        return {"login": login, "id": int(_sha(login)[:7], 16), "type": "User"}
+
+    num, head = p["number"], p["head"]["sha"]
+    reviewer = authors[(i + 3) % len(authors)]
+    first = _sha(repo, num, "c1")
+    commits = [(first, author, merged - timedelta(days=1)), (head, author, merged - timedelta(hours=5))]
+    reviews: list[tuple[str, str, datetime, str]] = []  # (login, state, at, commit)
+    merger = reviewer
+    no_ticket = key in CM_NO_TICKET
+    if no_ticket:  # hotfix merged by its author with no review (bypass)
+        merger = author
+    elif key in CM2_STALE_APPROVAL:
+        reviews.append((reviewer, "APPROVED", merged - timedelta(hours=6), first))
+    else:
+        if key in CM2_REREVIEW:
+            reviews.append((reviewer, "CHANGES_REQUESTED", merged - timedelta(hours=20), first))
+            reviews.append((author, "COMMENTED", merged - timedelta(hours=19), first))
+        reviews.append((reviewer, "APPROVED", merged - timedelta(hours=1), head))
+    if key in CM2_COAUTHOR_APPROVER:
+        co = authors[(i + 5) % len(authors)]
+        commits[1] = (head, co, merged - timedelta(hours=5))
+        reviews.append((co, "APPROVED", merged - timedelta(minutes=40), head))
+    if key in CM2_AUTHOR_MERGED:
+        merger = author
+    detail = {**p, "merged": True, "merged_by": user(merger)}
+    write(f"github/repos_{repo}_pulls_{num}.json", json_bytes([detail]))
+    write(f"github/repos_{repo}_pulls_{num}_reviews.json", json_bytes([[
+        {"id": int(_sha(repo, num, "review", k)[:9], 16), "user": user(login), "state": state,
+         "submitted_at": _gh_time(at), "commit_id": commit, "body": ""}
+        for k, (login, state, at, commit) in enumerate(reviews)]]))
+    prev = _sha(repo, "base")
+    rows = []
+    for sha, login, at in commits:
+        rows.append({"sha": sha, "author": user(login), "committer": user(login),
+                     "commit": {"message": f"WIP {p['title']}" if sha != head else p["title"],
+                                "author": {"name": login, "date": _gh_time(at)},
+                                "committer": {"name": login, "date": _gh_time(at)}},
+                     "parents": [{"sha": prev}]})
+        prev = sha
+    write(f"github/repos_{repo}_pulls_{num}_commits.json", json_bytes([rows]))
 
 
 def generate_cm01(people: list[Person]) -> None:
@@ -1173,6 +1225,7 @@ def generate_cm01(people: list[Person]) -> None:
                                       p["head"]["sha"]))
             write(f"github/repos_{repo}_commits_{p['head']['sha']}_check-runs.json",
                   json_bytes([{"total_count": len(runs), "check_runs": runs}]))
+            write_review_data(repo, p, key, i, author, authors, merged)
             commits.append({
                 "sha": p["merge_commit_sha"], "author": user(author),
                 "committer": {"login": "web-flow", "id": 19864447, "type": "User"},

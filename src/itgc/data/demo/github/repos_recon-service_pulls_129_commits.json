@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-02-06T17:59:00Z",
+          "name": "mhaddad"
+        },
+        "committer": {
+          "date": "2026-02-06T17:59:00Z",
+          "name": "mhaddad"
+        },
+        "message": "WIP CHG-2044: Add period lock check to manual journals"
+      },
+      "committer": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "64f81ef192df05a93e47576a034129433cbaf4c9"
+        }
+      ],
+      "sha": "1887132ba26f3229b26f9711cdf211a27f7a6812"
+    },
+    {
+      "author": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-02-07T12:59:00Z",
+          "name": "mhaddad"
+        },
+        "committer": {
+          "date": "2026-02-07T12:59:00Z",
+          "name": "mhaddad"
+        },
+        "message": "CHG-2044: Add period lock check to manual journals"
+      },
+      "committer": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "1887132ba26f3229b26f9711cdf211a27f7a6812"
+        }
+      ],
+      "sha": "1b39103418772f0588632532bf47702b328a9d8b"
+    }
+  ]
+]

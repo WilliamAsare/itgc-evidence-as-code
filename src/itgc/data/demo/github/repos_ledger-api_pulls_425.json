@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2015\n\nTesting: CI suites.",
+    "closed_at": "2026-02-24T15:41:00Z",
+    "created_at": "2026-02-22T15:41:00Z",
+    "head": {
+      "ref": "feature/chg-2015",
+      "sha": "727c26c9eedf1cfd7506331cefc6db0fe27b718e"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/425",
+    "merge_commit_sha": "16b6457e683a48dc42dba9117524749e51fc842d",
+    "merged": true,
+    "merged_at": "2026-02-24T15:41:00Z",
+    "merged_by": {
+      "id": 23830682,
+      "login": "irossi",
+      "type": "User"
+    },
+    "number": 425,
+    "state": "closed",
+    "title": "CHG-2015: Add metrics for posting latency",
+    "user": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    }
+  }
+]
