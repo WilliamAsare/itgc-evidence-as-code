@@ -36,8 +36,14 @@ holidays:
 aws:
   region: us-east-1
 
+github:
+  org: kestrel-ledger
+  production_repos: [ledger-api, recon-service]
+  production_branch: main
+
 sources:
   hr_roster: client/hr_roster.csv
+  hr_headcount_rollforward: client/hr_headcount_rollforward.csv
   identity_map: client/identity_map.csv
   access_review_header: client/access_review_header.csv
   access_review_lines: client/access_review_lines.csv

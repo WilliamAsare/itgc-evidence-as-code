@@ -21,6 +21,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
 
 from itgc.adapters.capabilities import (
     Employee,
+    HeadcountRollforward,
     IdentityLink,
     ReviewHeader,
     ReviewLine,
@@ -82,6 +83,15 @@ class ReviewLineRow(_Row):
     removal_ticket: OptStr = None
     removal_date: OptDate = None
     comment: OptStr = None
+
+
+class HeadcountRow(_Row):
+    period_start: date
+    period_end: date
+    opening_headcount: int
+    hires: int
+    terminations: int
+    closing_headcount: int
 
 
 class ReportFormatError(ValueError):
@@ -189,6 +199,16 @@ class HrCsv:
     def roster(self) -> Sourced[list[Employee]]:
         return _convert(
             self.report.load(EmployeeRow), lambda r: Employee(**r.model_dump())
+        )
+
+
+@dataclass
+class HeadcountCsv:
+    report: CsvReport
+
+    def rollforward(self) -> Sourced[list[HeadcountRollforward]]:
+        return _convert(
+            self.report.load(HeadcountRow), lambda r: HeadcountRollforward(**r.model_dump())
         )
 
 

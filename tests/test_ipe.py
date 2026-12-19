@@ -37,8 +37,11 @@ def test_capture_writes_raw_bytes_and_hash(tmp_run_dir: Path) -> None:
 def test_capture_is_write_once(tmp_run_dir: Path) -> None:
     store = EvidenceStore(tmp_run_dir, "demo")
     _capture(store, "a.json", b"1")
-    with pytest.raises(FileExistsError):
-        _capture(store, "a.json", b"2")
+    _capture(store, "a.json", b"2")
+    first, second = store.records
+    assert (first.raw_path, second.raw_path) == ("evidence/a.json", "evidence/a.2.json")
+    assert (tmp_run_dir / "evidence" / "a.json").read_bytes() == b"1"
+    assert (tmp_run_dir / "evidence" / "a.2.json").read_bytes() == b"2"
 
 
 def test_capture_rejects_path_escape(tmp_run_dir: Path) -> None:

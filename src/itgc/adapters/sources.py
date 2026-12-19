@@ -5,14 +5,25 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 from pathlib import Path
 
+from itgc.adapters.aws_cloudtrail import CloudTrailAuditLog
 from itgc.adapters.aws_iam import AwsIamDirectory, FixtureAwsTransport, LiveAwsTransport
 from itgc.adapters.capabilities import (
     AccessReviewSource,
+    AuditLogSource,
+    CodeHost,
+    HeadcountSource,
     HRSystem,
     IdentityDirectory,
     IdentityMapSource,
 )
-from itgc.adapters.csv_reports import AccessReviewCsv, CsvReport, HrCsv, IdentityMapCsv
+from itgc.adapters.csv_reports import (
+    AccessReviewCsv,
+    CsvReport,
+    HeadcountCsv,
+    HrCsv,
+    IdentityMapCsv,
+)
+from itgc.adapters.github import FixtureGitHubTransport, GitHubOrg, LiveGitHubTransport
 from itgc.config import RunConfig
 from itgc.ipe.evidence_store import EvidenceStore
 
@@ -24,7 +35,10 @@ class MissingSourceError(RuntimeError):
 @dataclass
 class SourceBundle:
     identity: IdentityDirectory | None = None
+    audit_log: AuditLogSource | None = None
+    code_host: CodeHost | None = None
     hr: HRSystem | None = None
+    headcount: HeadcountSource | None = None
     identity_map: IdentityMapSource | None = None
     access_reviews: AccessReviewSource | None = None
 
@@ -34,7 +48,7 @@ class SourceBundle:
         if missing:
             raise MissingSourceError(
                 f"{control_id} needs source(s) {', '.join(missing)}; "
-                "configure them under `sources:` / `aws:` in the config file"
+                "configure them under `sources:`, `aws:` or `github:` in the config file"
             )
 
 
@@ -44,20 +58,28 @@ def _csv(cfg: RunConfig, p: Path | None, store: EvidenceStore, rel: str) -> CsvR
 
 
 def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> SourceBundle:
+    aws: FixtureAwsTransport | LiveAwsTransport
+    gh: FixtureGitHubTransport | LiveGitHubTransport | None = None
     if demo:
-        transport: FixtureAwsTransport | LiveAwsTransport = FixtureAwsTransport(
-            cfg.base_dir / "aws"
-        )
+        aws = FixtureAwsTransport(cfg.base_dir / "aws")
+        gh = FixtureGitHubTransport(cfg.base_dir / "github")
     else:
-        transport = LiveAwsTransport(cfg.aws.profile, cfg.aws.region)
+        aws = LiveAwsTransport(cfg.aws.profile, cfg.aws.region)
+        if cfg.github.org:
+            gh = LiveGitHubTransport()
     s = cfg.sources
     hr = _csv(cfg, s.hr_roster, store, "client/hr_roster.csv")
+    hc = _csv(cfg, s.hr_headcount_rollforward, store, "client/hr_headcount_rollforward.csv")
     idmap = _csv(cfg, s.identity_map, store, "client/identity_map.csv")
     rh = _csv(cfg, s.access_review_header, store, "client/access_review_header.csv")
     rl = _csv(cfg, s.access_review_lines, store, "client/access_review_lines.csv")
+    directory = AwsIamDirectory(aws, store)
     return SourceBundle(
-        identity=AwsIamDirectory(transport, store),
+        identity=directory,
+        audit_log=CloudTrailAuditLog(aws, store, directory.caller),
+        code_host=GitHubOrg(gh, store, cfg.github.org) if gh and cfg.github.org else None,
         hr=HrCsv(hr) if hr else None,
+        headcount=HeadcountCsv(hc) if hc else None,
         identity_map=IdentityMapCsv(idmap) if idmap else None,
         access_reviews=AccessReviewCsv(rh, rl) if rh and rl else None,
     )

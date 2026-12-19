@@ -31,9 +31,12 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
     return next(c for c in run.controls if c.control_id == "AC-01")
 
 
-def test_registry_discovers_ac01_with_valid_definition() -> None:
+def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
-    assert "AC-01" in controls
+    assert {"AC-01", "AC-02"} <= set(controls)
+    for cls in controls.values():
+        ids = [a.id for a in cls.definition.attributes]
+        assert len(ids) == len(set(ids))
     d = controls["AC-01"].definition
     assert [a.id for a in d.attributes] == ["A", "B", "C"]
     assert len({c.id for c in d.ipe_checks}) == len(d.ipe_checks)
@@ -100,6 +103,38 @@ def test_demo_outputs_and_integrity(demo_run_full: RunResult) -> None:
     assert rollup.sheetnames == ["Control Summary", "Deficiency Listing"]
     md = run.outputs["SUMMARY"].read_text(encoding="utf-8")
     assert "IPE-AC01-05/UAR-FY26-Q4" in md and "Demo run" in md
+
+
+AC02_FINDINGS = {
+    ("A", "IAM:t.nguyen"),      # terminated 2026-05-15, console + key still active
+    ("B", "IAM:t.nguyen"),      # never removed
+    ("C", "IAM:t.nguyen"),      # key used 2026-11-30
+    ("B", "IAM:r.castillo"),    # removed 3 business days after termination
+    ("A", "GitHub:bholt"),      # still a GitHub org member
+    ("C", "IAM:b.holt"),        # activity two days after termination
+}
+
+
+def test_demo_ac02(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "AC-02")
+    assert not cr.ipe_exceptions, [r.check_id for r in cr.ipe_exceptions]
+    assert cr.sample is not None and len(cr.sample.items) == 9  # population <= 25: all tested
+    assert cr.sample.seed_material is None
+    assert {(d.attribute_id, d.sub_item) for d in cr.deviations} == AC02_FINDINGS
+    assert cr.conclusion is Conclusion.EXCEPTIONS
+    # o.adeyemi never had an account: every attribute N/A, not a pass.
+    adeyemi = next(t for t in cr.sample_tests if "Adeyemi" in t.occurrence.label)
+    assert {r.result.value for r in adeyemi.results} == {"N/A"}
+    # b.holt: removed on time (Fri -> Mon) even though he used access in between.
+    holt = next(t for t in cr.sample_tests if "Holt" in t.occurrence.label)
+    assert holt.summary("B").value == "Pass"
+
+
+def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:
+    paths = [e.raw_path for e in demo_run.ctx.store.records]
+    assert len(paths) == len(set(paths))
+    users = next(e for e in demo_run.ctx.store.records if e.raw_path.endswith("ListUsers.json"))
+    assert users.controls == ["AC-01", "AC-02"]
 
 
 def test_cli_demo_and_verify(tmp_path: Path) -> None:

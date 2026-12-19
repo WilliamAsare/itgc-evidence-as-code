@@ -79,6 +79,7 @@ class SourceFiles(_Strict):
     """Client-provided reports (IPE). Relative paths resolve against the config file."""
 
     hr_roster: Path | None = None
+    hr_headcount_rollforward: Path | None = None
     identity_map: Path | None = None
     access_review_header: Path | None = None
     access_review_lines: Path | None = None

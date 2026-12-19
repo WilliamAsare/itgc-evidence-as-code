@@ -18,7 +18,7 @@ import json
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol, TypeVar
 
@@ -77,6 +77,12 @@ class AwsTransport(Protocol):
     def caller_identity(self) -> str: ...
     def paginate(self, operation: str, result_keys: list[str]) -> RawResponse: ...
     def credential_report(self) -> RawResponse: ...
+    def lookup_events(self, key: str, value: str, start: datetime, end: datetime
+                      ) -> RawResponse: ...
+    def event_history_start(self) -> datetime: ...
+
+
+LOOKUP_EVENTS_RETENTION_DAYS = 90
 
 
 # Paginated IAM operations used by this adapter: name -> boto3 method name.
@@ -96,6 +102,29 @@ class LiveAwsTransport:
         self._session = boto3.Session(profile_name=profile, region_name=region)
         self._iam = guard_client(self._session.client("iam"))
         self._sts = guard_client(self._session.client("sts"))
+        self._cloudtrail = guard_client(self._session.client("cloudtrail"))
+        self._opened_at = datetime.now(UTC)
+
+    def lookup_events(self, key: str, value: str, start: datetime, end: datetime
+                      ) -> RawResponse:
+        params = {"LookupAttributes": [{"AttributeKey": key, "AttributeValue": value}],
+                  "StartTime": start, "EndTime": end}
+        started = datetime.now(UTC)
+        pages = list(self._cloudtrail.get_paginator("lookup_events").paginate(**params))
+        completed = datetime.now(UTC)
+        return RawResponse(
+            raw=json_bytes(pages),
+            call=(f"cloudtrail:LookupEvents {key}={value} (boto3 paginator, all pages; "
+                  f"{len(pages)} page(s))"),
+            parameters={"AttributeKey": key, "AttributeValue": value,
+                        "StartTime": start.isoformat(), "EndTime": end.isoformat()},
+            started_at=started,
+            completed_at=completed,
+            source_as_of=completed,
+        )
+
+    def event_history_start(self) -> datetime:
+        return self._opened_at - timedelta(days=LOOKUP_EVENTS_RETENTION_DAYS)
 
     def caller_identity(self) -> str:
         return str(self._sts.get_caller_identity()["Arn"])
@@ -148,6 +177,27 @@ class FixtureAwsTransport:
         self._call_times: dict[str, datetime] = {
             k: _dt(v) for k, v in meta.get("call_times", {}).items()  # type: ignore[misc]
         }
+        self._history_start = _dt(meta.get("event_history_start")) or self._captured_at
+        self._history_note: str = meta.get("event_history_note", "")
+
+    def lookup_events(self, key: str, value: str, start: datetime, end: datetime
+                      ) -> RawResponse:
+        path = self._dir / "cloudtrail" / f"LookupEvents_{key}_{value}.json"
+        raw = path.read_bytes() if path.exists() else json_bytes([{"Events": []}])
+        now = datetime.now(UTC)
+        return RawResponse(
+            raw=raw,
+            call=f"cloudtrail:LookupEvents {key}={value} (boto3 paginator, all pages)",
+            parameters={"AttributeKey": key, "AttributeValue": value,
+                        "StartTime": start.isoformat(), "EndTime": end.isoformat()},
+            started_at=now,
+            completed_at=now,
+            source_as_of=self._captured_at,
+            notes="DEMO: synthetic CloudTrail events. " + self._history_note,
+        )
+
+    def event_history_start(self) -> datetime:
+        return self._history_start
 
     def caller_identity(self) -> str:
         return self._caller

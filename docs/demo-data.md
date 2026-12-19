@@ -22,6 +22,7 @@ control never changes another control's sample.
 | Control | Seed material | Population | Selected | Planted exceptions in sample |
 |---|---|---:|---|---|
 | AC-01 | `20261219:AC-01` | 4 reviews | UAR-FY26-Q3, UAR-FY26-Q4 | Self-review (Q3), unactioned revokes (Q3, Q4) |
+| AC-02 | n/a | 9 terminations | All 9 (population does not exceed 25) | All |
 | CM-01 | `20261219:CM-01` | built with CM-01 | to be confirmed | must include at least one planted CM-01 exception |
 
 The AC-01 sample deliberately leaves the Q2 exceptions out, so the demo also
@@ -39,6 +40,15 @@ will be updated in the same commit.
 | HR roster | 60 employees, 9 terminated in the period |
 | Identity correlation register | 43 rows |
 | Access reviews | 4 quarterly campaigns, 220 line items |
+| Payroll headcount roll-forward | 1 row (FY2026) |
+| CloudTrail IAM change events | 25 (`LookupEvents` EventSource=iam), plus one activity query per terminated IAM user |
+| GitHub org members | 24 |
+
+The CloudTrail fixture assumes event history from 2025-09-01. That stands in
+for an organization trail queried through CloudTrail Lake. Live
+`LookupEvents` only keeps 90 days, so a live run over a full year raises
+IPE-AC02-06. That is deliberate: the removal dates can't be evidenced from that
+source alone.
 
 ## Planted exceptions
 
@@ -58,10 +68,31 @@ Explained differences, which test that the IPE logic doesn't flag false positive
 - `k.brennan`, `j.alvarez` and `legacy-etl-role` are explained by Revoke decisions with removal dates.
 - `y.tanaka` (created 2026-11-02) and `ITGC-Audit-ReadOnly` were created after the Q4 extract and correctly aren't expected in any listing.
 
-### Planted now for later controls (not tested in AC-01)
+### AC-02 Terminated user access removal
+
+The population is 9 terminations in the period. They are all tested, because the
+transactional sample size is 25. HR's count agrees to the independent payroll
+roll-forward (56 opening + 3 hires - 9 terminations = 50 closing).
+
+| Employee | Condition | Attribute |
+|---|---|---|
+| `t.nguyen` (term 2026-05-15) | IAM user still has a console password and an active key | A |
+| `t.nguyen` | Never removed: about 150 business days at extraction | B |
+| `t.nguyen` | Access key used 2026-11-30 (CloudTrail and credential report) | C |
+| `r.castillo` (term Fri 2026-02-27) | `DeleteUser` Wed 2026-03-04: 3 business days (SLA 1) | B |
+| `b.holt` (term Fri 2026-08-14) | Still a member of the GitHub org | A |
+| `b.holt` | API calls Sun 2026-08-16, after termination | C |
+
+These cases test that clean conditions aren't flagged:
+
+- `b.holt`'s IAM deletion on Mon 08-17 is within SLA, so B passes even though C fails.
+- `b.holt` also made a call on the termination day itself, which is allowed.
+- `h.lindqvist` was removed Fri to Mon, which counts as 1 business day and passes.
+- `o.adeyemi` never had an account, so every attribute is N/A, not a pass.
+
+### Planted now for later controls
 
 | Control | Condition |
 |---|---|
-| AC-02 | `t.nguyen` terminated 2026-05-15, console and access key still active, key used 2026-11-30; `r.castillo` removed 3 business days late; `o.adeyemi` never had an account (N/A handling) |
 | AC-03 | `p.osei` in Admins without MFA; `r.dubois` admin-equivalent through inline `ops-break-glass-temp` (`Action:*`, `Resource:*`); root console used 2026-07-22 |
 | AC-05 | `svc-legacy-ftp` access key last rotated 2026-07-28 (144 days at capture) |

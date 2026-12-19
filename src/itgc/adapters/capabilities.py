@@ -156,6 +156,82 @@ class HRSystem(Protocol):
     def roster(self) -> Sourced[list[Employee]]: ...
 
 
+@dataclass(frozen=True)
+class HeadcountRollforward:
+    period_start: date
+    period_end: date
+    opening_headcount: int
+    hires: int
+    terminations: int
+    closing_headcount: int
+
+
+class HeadcountSource(Protocol):
+    """An HR/payroll summary independent of the worker roster, used to validate it."""
+
+    def rollforward(self) -> Sourced[list[HeadcountRollforward]]: ...
+
+
+# --------------------------------------------------------------------------
+# Audit log (CloudTrail today; Entra sign-in/audit logs or Okta System Log later)
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AuditEvent:
+    event_id: str
+    event_time: datetime
+    event_name: str
+    event_source: str
+    actor: str
+    read_only: bool
+    resources: tuple[tuple[str, str], ...] = ()  # (type, name)
+    access_key_id: str | None = None
+
+    def targets(self, resource_type: str) -> list[str]:
+        return [n for t, n in self.resources if t == resource_type]
+
+
+@dataclass(frozen=True)
+class AuditLog:
+    """Events returned for one query, plus the window the log can actually answer for."""
+
+    query: str
+    events: list[AuditEvent]
+    query_start: datetime
+    query_end: datetime
+    coverage_start: datetime  # earliest time the source retains events for
+
+    @property
+    def covers_query(self) -> bool:
+        return self.coverage_start <= self.query_start
+
+
+class AuditLogSource(Protocol):
+    def identity_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
+    def activity_by(self, principal: str, start: datetime, end: datetime
+                    ) -> Sourced[AuditLog]: ...
+
+
+# --------------------------------------------------------------------------
+# Code host
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class OrgMember:
+    login: str
+    user_id: int
+    account_type: str
+
+
+class CodeHost(Protocol):
+    @property
+    def org(self) -> str: ...
+
+    def org_members(self) -> Sourced[list[OrgMember]]: ...
+
+
 class IdentityMapSource(Protocol):
     def links(self) -> Sourced[list[IdentityLink]]: ...
 

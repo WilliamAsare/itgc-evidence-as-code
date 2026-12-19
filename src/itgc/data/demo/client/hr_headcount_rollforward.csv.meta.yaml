@@ -1,0 +1,10 @@
+report_name: Headcount roll-forward by pay period, FY2026
+source_system: Payroll (ADP Workforce Now, synthetic)
+parameters:
+  period_start: '2025-10-01'
+  period_end: '2026-09-30'
+  worker_types:
+  - Employee
+generated_by: payroll.reporting@kestrelledger.example
+generated_at: '2026-12-17T14:10:00+00:00'
+provided_by: Isaac Boateng, AP Specialist (isaac.boateng@kestrelledger.example)

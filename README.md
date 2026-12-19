@@ -70,7 +70,8 @@ runs/<run id>/
 | Phase | Controls | Status |
 |---|---|---|
 | 1 | AC-01 user access review | Done |
-| 1 | AC-02, AC-03, CM-01 | Next |
+| 1 | AC-02 terminated user access removal | Done |
+| 1 | AC-03, CM-01 | Next |
 | 2-5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
@@ -82,8 +83,10 @@ not vendors, so Entra ID or Okta can be added as adapters later.
 ## Safety
 
 - **Read-only, enforced:** a botocore hook rejects any AWS operation outside a
-  read-only allow-list before the request is sent.
-- **No credentials in config:** AWS auth comes from your profile or environment.
+  read-only allow-list before the request is sent. The GitHub client refuses
+  anything but GET.
+- **No credentials in config:** AWS auth comes from your profile or environment;
+  GitHub from `GITHUB_TOKEN`.
 - **Run output is git-ignored.**
 
 ## Development

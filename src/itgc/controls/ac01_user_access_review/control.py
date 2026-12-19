@@ -18,6 +18,11 @@ from itgc.adapters.capabilities import (
     ReviewLine,
 )
 from itgc.controls._shared.iam import admin_sources
+from itgc.controls._shared.ipe_common import (
+    SERVICE_PATH,
+    human_users_mapped,
+    iam_users_vs_credential_report,
+)
 from itgc.controls.base import Control
 from itgc.engine.models import AttributeResult, Occurrence, Result, Table
 from itgc.engine.registry import register_control
@@ -27,8 +32,6 @@ from itgc.ipe.models import IPECheckResult, Sourced
 if TYPE_CHECKING:
     from itgc.adapters.sources import SourceBundle
     from itgc.engine.context import RunContext
-
-SERVICE_PATH = "/service/"
 
 
 def pkey(principal_type: str, name: str) -> str:
@@ -145,37 +148,10 @@ class AC01UserAccessReview(Control[AC01Populations]):
         user_by_name = {u.name: u for u in users.value}
         lu = f"iam:ListUsers ({users.evidence.evidence_id})"
         cr = f"Credential report ({creds.evidence.evidence_id})"
-        results: list[IPECheckResult] = []
-
-        def timing(key: str, side: str) -> str:
-            u = user_by_name.get(key)
-            if u and side.startswith("In ListUsers") and u.created > creds.value.generated_at:
-                return (
-                    f"Timing: user created {u.created.isoformat()} after the credential report "
-                    f"was generated {creds.value.generated_at.isoformat()}."
-                )
-            return ""
-
-        results.append(
-            reconcile_keys(
-                check_id="IPE-AC01-01",
-                population="IAM users",
-                description=self.definition.ipe_checks[0].description,
-                source_a=lu,
-                keys_a=[u.name for u in users.value],
-                source_b=cr + ", excluding <root_account>",
-                keys_b=list(cr_users),
-                only_in_a_label="In ListUsers, not in credential report",
-                only_in_b_label="In credential report, not in ListUsers",
-                explain=timing,
-                evidence_refs=[users.evidence.evidence_id, creds.evidence.evidence_id],
-            )
-        )
-
-        def same(field: str, a: object, b: object) -> bool:
-            if field in ("created", "password_last_used"):
-                return a == b  # both timezone-aware UTC datetimes or both None
-            return a == b
+        results: list[IPECheckResult] = [
+            iam_users_vs_credential_report(
+                "IPE-AC01-01", self.definition.ipe_checks[0].description, users, creds)
+        ]
 
         results.append(
             compare_fields(
@@ -196,7 +172,6 @@ class AC01UserAccessReview(Control[AC01Populations]):
                 },
                 fields=[("created", "created"), ("arn", "arn"),
                         ("password_last_used", "password_last_used")],
-                equal=same,
                 evidence_refs=[users.evidence.evidence_id, creds.evidence.evidence_id],
             )
         )
@@ -277,35 +252,9 @@ class AC01UserAccessReview(Control[AC01Populations]):
                 )
             )
 
-        humans = [u.name for u in users.value if u.path != SERVICE_PATH]
-        mapped = [
-            link.iam_user for link in pops.idmap.value
-            if link.iam_user and link.emp_id in pops.employees
-        ]
-        user_keys = {u.name for u in users.value}
-
-        def explain_map(key: str, side: str) -> str:
-            if side.startswith("In identity map") and key not in user_keys:
-                return pops.removal_explanation(pkey("user", key), date.min)
-            return ""
-
-        r6 = reconcile_keys(
-            check_id="IPE-AC01-06",
-            population="Human IAM users",
-            description=self.definition.ipe_checks[5].description,
-            source_a=(f"IAM users with path other than {SERVICE_PATH} "
-                      f"({users.evidence.evidence_id})"),
-            keys_a=humans,
-            source_b=(f"Identity correlation register ({pops.idmap.evidence.evidence_id}) "
-                      f"joined to HR roster ({pops.roster.evidence.evidence_id})"),
-            keys_b=mapped,
-            only_in_a_label="IAM user with no employee mapping",
-            only_in_b_label="In identity map, not a current IAM user",
-            explain=explain_map,
-            evidence_refs=[users.evidence.evidence_id, pops.idmap.evidence.evidence_id,
-                           pops.roster.evidence.evidence_id],
-        )
-        results.append(r6)
+        results.append(human_users_mapped(
+            "IPE-AC01-06", self.definition.ipe_checks[5].description, users, pops.idmap,
+            pops.roster, lambda name: pops.removal_explanation(pkey("user", name), date.min)))
         return results
 
     # -------------------------------------------------------------- population

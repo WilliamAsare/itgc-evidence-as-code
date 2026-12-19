@@ -1,0 +1,34 @@
+[
+  {
+    "Events": [
+      {
+        "AccessKeyId": "AKIA4DFE0167E3093956",
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"32aacd61-dcdf-ceb7-a71d-19dd9c842205\",\"eventName\":\"DescribeServices\",\"eventSource\":\"ecs.amazonaws.com\",\"eventTime\":\"2026-11-30T02:18:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.51\",\"userIdentity\":{\"accessKeyId\":\"AKIA4DFE0167E3093956\",\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/t.nguyen\",\"type\":\"IAMUser\",\"userName\":\"t.nguyen\"}}",
+        "EventId": "32aacd61-dcdf-ceb7-a71d-19dd9c842205",
+        "EventName": "DescribeServices",
+        "EventSource": "ecs.amazonaws.com",
+        "EventTime": "2026-11-30T02:18:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "t.nguyen"
+      },
+      {
+        "AccessKeyId": "AKIA4DFE0167E3093956",
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"7a0917a3-6f3f-a2ce-7386-3c2a8b26d508\",\"eventName\":\"ListClusters\",\"eventSource\":\"ecs.amazonaws.com\",\"eventTime\":\"2026-11-30T02:17:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.123\",\"userIdentity\":{\"accessKeyId\":\"AKIA4DFE0167E3093956\",\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/t.nguyen\",\"type\":\"IAMUser\",\"userName\":\"t.nguyen\"}}",
+        "EventId": "7a0917a3-6f3f-a2ce-7386-3c2a8b26d508",
+        "EventName": "ListClusters",
+        "EventSource": "ecs.amazonaws.com",
+        "EventTime": "2026-11-30T02:17:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "t.nguyen"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "fc91fcfc6ba49a9a10e0736ce70350fb",
+      "RetryAttempts": 0
+    }
+  }
+]

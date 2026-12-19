@@ -1,0 +1,45 @@
+[
+  {
+    "Events": [
+      {
+        "AccessKeyId": "AKIA9EDDA8724B63F809",
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"11fd37ba-d00c-92da-296a-1388a810b46a\",\"eventName\":\"ListClusters\",\"eventSource\":\"ecs.amazonaws.com\",\"eventTime\":\"2026-08-16T02:43:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.18\",\"userIdentity\":{\"accessKeyId\":\"AKIA9EDDA8724B63F809\",\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/b.holt\",\"type\":\"IAMUser\",\"userName\":\"b.holt\"}}",
+        "EventId": "11fd37ba-d00c-92da-296a-1388a810b46a",
+        "EventName": "ListClusters",
+        "EventSource": "ecs.amazonaws.com",
+        "EventTime": "2026-08-16T02:43:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "b.holt"
+      },
+      {
+        "AccessKeyId": "AKIA9EDDA8724B63F809",
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"25ed4afe-dc4f-7c76-e77d-13d2f021db27\",\"eventName\":\"ListBuckets\",\"eventSource\":\"s3.amazonaws.com\",\"eventTime\":\"2026-08-16T02:41:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.38\",\"userIdentity\":{\"accessKeyId\":\"AKIA9EDDA8724B63F809\",\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/b.holt\",\"type\":\"IAMUser\",\"userName\":\"b.holt\"}}",
+        "EventId": "25ed4afe-dc4f-7c76-e77d-13d2f021db27",
+        "EventName": "ListBuckets",
+        "EventSource": "s3.amazonaws.com",
+        "EventTime": "2026-08-16T02:41:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "b.holt"
+      },
+      {
+        "AccessKeyId": "AKIA9EDDA8724B63F809",
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"cbab3400-9535-2db9-038f-9fc58d3475d7\",\"eventName\":\"DescribeServices\",\"eventSource\":\"ecs.amazonaws.com\",\"eventTime\":\"2026-08-14T15:02:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.204\",\"userIdentity\":{\"accessKeyId\":\"AKIA9EDDA8724B63F809\",\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/b.holt\",\"type\":\"IAMUser\",\"userName\":\"b.holt\"}}",
+        "EventId": "cbab3400-9535-2db9-038f-9fc58d3475d7",
+        "EventName": "DescribeServices",
+        "EventSource": "ecs.amazonaws.com",
+        "EventTime": "2026-08-14T15:02:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "b.holt"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "61289eb733108d8f2362896e90388155",
+      "RetryAttempts": 0
+    }
+  }
+]

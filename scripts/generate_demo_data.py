@@ -632,6 +632,12 @@ def generate(out: Path | None = None) -> None:
             "ListRoles": (CAPTURED_AT + timedelta(seconds=2)).isoformat(),
             "GetAccountAuthorizationDetails": (CAPTURED_AT + timedelta(seconds=5)).isoformat(),
         },
+        "event_history_start": EVENT_HISTORY_START.isoformat(),
+        "event_history_note": (
+            "Synthetic assumption: CloudTrail management-event history is available from "
+            "2025-09-01 (e.g. an organization trail queried through CloudTrail Lake). Live "
+            "LookupEvents only returns 90 days; earlier removals then raise an IPE exception."
+        ),
     }))
 
     # ---- HR roster and identity map -------------------------------------
@@ -735,9 +741,166 @@ def generate(out: Path | None = None) -> None:
     write("client/access_review_lines.csv.meta.yaml",
           yaml_bytes({"report_name": "Access certification campaigns - line-item decisions", **meta}))
 
+    generate_cloudtrail(people, by_handle)
+    generate_github(people)
+    generate_headcount(people)
+
     print(f"wrote demo data to {OUT}")
     print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
           f"{len(cr_rows) + 1}, employees {len(people)}, review lines {len(lines)}")
+
+
+# ---------------------------------------------------------------------------
+# AC-02 sources: CloudTrail, GitHub org membership, payroll headcount
+# ---------------------------------------------------------------------------
+
+EVENT_HISTORY_START = datetime(2025, 9, 1, tzinfo=UTC)
+PERIOD_START, PERIOD_END = date(2025, 10, 1), date(2026, 9, 30)
+GITHUB_ORG = "kestrel-ledger"
+
+# Deleted users: (actor handle, deletion time on iam_deleted date)
+DELETION_ACTOR = {"g.ferreira": "o.reyes", "h.lindqvist": "o.reyes"}
+DELETION_TIME = (20, 15)
+
+# Activity by terminated users after their termination date (AC-02 attribute C).
+# (username, time, event source, event name)
+POST_TERMINATION_ACTIVITY = {
+    # On the termination day itself (allowed), then two days later (exception).
+    "b.holt": [(ts(2026, 8, 14, 15, 2), "ecs.amazonaws.com", "DescribeServices"),
+               (ts(2026, 8, 16, 2, 41), "s3.amazonaws.com", "ListBuckets"),
+               (ts(2026, 8, 16, 2, 43), "ecs.amazonaws.com", "ListClusters")],
+    # Never removed; access key used months after termination.
+    "t.nguyen": [(ts(2026, 11, 30, 2, 17), "ecs.amazonaws.com", "ListClusters"),
+                 (ts(2026, 11, 30, 2, 18), "ecs.amazonaws.com", "DescribeServices")],
+}
+
+# GitHub: b.holt's org membership was never removed (AC-02 attribute A).
+GITHUB_NOT_REMOVED = {"b.holt"}
+
+
+def _event(name: str, source: str, when: datetime, actor: str, read_only: bool,
+           resources: list[tuple[str, str]], request: dict[str, Any] | None = None,
+           key: str | None = None) -> dict[str, Any]:
+    eid = hashlib.sha256(f"{name}{when.isoformat()}{actor}{resources}".encode()).hexdigest()
+    event_id = f"{eid[:8]}-{eid[8:12]}-{eid[12:16]}-{eid[16:20]}-{eid[20:32]}"
+    import json as _json
+
+    detail = {
+        "eventVersion": "1.09",
+        "userIdentity": {"type": "IAMUser", "userName": actor,
+                         "arn": f"arn:aws:iam::{ACCOUNT}:user/{actor}", "accountId": ACCOUNT,
+                         **({"accessKeyId": key} if key else {})},
+        "eventTime": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "eventSource": source, "eventName": name, "awsRegion": "us-east-1",
+        "sourceIPAddress": "203.0.113." + str(int(eid[:2], 16) % 250 + 1),
+        "requestParameters": request, "readOnly": read_only, "eventID": event_id,
+        "eventType": "AwsApiCall", "managementEvent": True, "recipientAccountId": ACCOUNT,
+    }
+    ev: dict[str, Any] = {
+        "EventId": event_id, "EventName": name, "ReadOnly": "true" if read_only else "false",
+        "EventTime": when, "EventSource": source, "Username": actor,
+        "Resources": [{"ResourceType": t, "ResourceName": n} for t, n in resources],
+        "CloudTrailEvent": _json.dumps(detail, sort_keys=True, separators=(",", ":")),
+    }
+    if key:
+        ev["AccessKeyId"] = key
+    return ev
+
+
+def generate_cloudtrail(people: list[Person], by_handle: dict[str, Person]) -> None:
+    events: list[dict[str, Any]] = []
+    for p in people:
+        if not p.iam or not p.iam_created:
+            continue
+        if p.iam_created >= EVENT_HISTORY_START:
+            events.append(_event("CreateUser", "iam.amazonaws.com", p.iam_created, "m.okafor",
+                                 False, [("AWS::IAM::User", p.iam)], {"userName": p.iam}))
+        if p.iam_deleted:
+            actor = DELETION_ACTOR.get(p.iam, "m.okafor")
+            at = datetime(p.iam_deleted.year, p.iam_deleted.month, p.iam_deleted.day,
+                          *DELETION_TIME, tzinfo=UTC)
+            events.append(_event("DeleteLoginProfile", "iam.amazonaws.com",
+                                 at - timedelta(minutes=3), actor, False,
+                                 [("AWS::IAM::User", p.iam)], {"userName": p.iam}))
+            events.append(_event("DeleteUser", "iam.amazonaws.com", at, actor, False,
+                                 [("AWS::IAM::User", p.iam)], {"userName": p.iam}))
+    for s in SERVICE_USERS:
+        if s.created >= EVENT_HISTORY_START:
+            events.append(_event("CreateUser", "iam.amazonaws.com", s.created, "svc-terraform",
+                                 False, [("AWS::IAM::User", s.name)],
+                                 {"userName": s.name, "path": "/service/"}))
+    for r in ROLES:
+        if r.service_linked:
+            continue
+        if r.created >= EVENT_HISTORY_START:
+            events.append(_event("CreateRole", "iam.amazonaws.com", r.created, "l.fischer", False,
+                                 [("AWS::IAM::Role", r.name)], {"roleName": r.name}))
+        if r.deleted:
+            at = datetime(r.deleted.year, r.deleted.month, r.deleted.day, 17, 0, tzinfo=UTC)
+            events.append(_event("DeleteRole", "iam.amazonaws.com", at, "svc-terraform", False,
+                                 [("AWS::IAM::Role", r.name)], {"roleName": r.name}))
+    # LookupEvents returns newest first.
+    events.sort(key=lambda e: e["EventTime"], reverse=True)
+    write("aws/cloudtrail/LookupEvents_EventSource_iam.amazonaws.com.json",
+          json_bytes([page("Events", events, "LookupEvents-iam")]))
+
+    for p in people:
+        if not (p.iam and p.term):
+            continue
+        acts = POST_TERMINATION_ACTIVITY.get(p.iam, [])
+        key = iam_id("AKIA", p.iam)[:20]
+        evs = [_event(name, src, when, p.iam, True, [], None, key) for when, src, name in acts]
+        evs.sort(key=lambda e: e["EventTime"], reverse=True)
+        write(f"aws/cloudtrail/LookupEvents_Username_{p.iam}.json",
+              json_bytes([page("Events", evs, f"LookupEvents-{p.iam}")]))
+
+
+def generate_github(people: list[Person]) -> None:
+    members = []
+    for p in sorted(people, key=lambda p: (p.github or "").lower()):
+        if not p.github:
+            continue
+        if p.term and p.iam not in GITHUB_NOT_REMOVED:
+            continue
+        uid = int(hashlib.sha256(p.github.encode()).hexdigest()[:7], 16)
+        members.append({
+            "login": p.github, "id": uid, "node_id": f"MDQ6VXNlcj{uid}", "type": "User",
+            "site_admin": False, "url": f"https://api.github.com/users/{p.github}",
+            "html_url": f"https://github.com/{p.github}",
+        })
+    write("github/orgs_members.json", json_bytes([members]))
+    write("github/fixture.yaml", yaml_bytes({
+        "description": "Synthetic GitHub organization for Kestrel Ledger, Inc. (fictional). "
+                       "Responses are shaped like the GitHub REST API, one list per page.",
+        "org": GITHUB_ORG,
+        "token_owner": "itgc-audit-reader",
+        "captured_at": (CAPTURED_AT + timedelta(seconds=20)).isoformat(),
+    }))
+
+
+def generate_headcount(people: list[Person]) -> None:
+    def active_on(p: Person, d: date) -> bool:
+        return p.hire <= d and (p.term is None or p.term >= d)
+
+    opening = sum(1 for p in people if p.hire < PERIOD_START and active_on(p, PERIOD_START))
+    hires = sum(1 for p in people if PERIOD_START <= p.hire <= PERIOD_END)
+    terms = sum(1 for p in people if p.term and PERIOD_START <= p.term <= PERIOD_END)
+    closing = sum(1 for p in people if p.hire <= PERIOD_END
+                  and (p.term is None or p.term > PERIOD_END))
+    assert opening + hires - terms == closing, (opening, hires, terms, closing)
+    write("client/hr_headcount_rollforward.csv", csv_bytes(
+        ["period_start", "period_end", "opening_headcount", "hires", "terminations",
+         "closing_headcount"],
+        [[PERIOD_START.isoformat(), PERIOD_END.isoformat(), opening, hires, terms, closing]]))
+    write("client/hr_headcount_rollforward.csv.meta.yaml", yaml_bytes({
+        "report_name": "Headcount roll-forward by pay period, FY2026",
+        "source_system": "Payroll (ADP Workforce Now, synthetic)",
+        "parameters": {"period_start": PERIOD_START.isoformat(),
+                       "period_end": PERIOD_END.isoformat(), "worker_types": ["Employee"]},
+        "generated_by": f"payroll.reporting@{DOMAIN}",
+        "generated_at": "2026-12-17T14:10:00+00:00",
+        "provided_by": f"Isaac Boateng, AP Specialist (isaac.boateng@{DOMAIN})",
+    }))
 
 
 if __name__ == "__main__":

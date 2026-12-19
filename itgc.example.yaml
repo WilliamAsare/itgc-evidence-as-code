@@ -32,8 +32,14 @@ aws:
   profile: audit-readonly   # needs IAMReadOnlyAccess (or SecurityAudit) only
   region: us-east-1
 
+github:
+  org: example-corp         # token from GITHUB_TOKEN (read:org is sufficient)
+  production_repos: []
+  production_branch: main
+
 sources:                    # client-provided reports; paths relative to this file
   hr_roster: client/hr_roster.csv
+  hr_headcount_rollforward: client/hr_headcount_rollforward.csv   # payroll summary (AC-02 IPE)
   identity_map: client/identity_map.csv
   access_review_header: client/access_review_header.csv
   access_review_lines: client/access_review_lines.csv

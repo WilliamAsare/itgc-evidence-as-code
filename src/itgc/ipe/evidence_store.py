@@ -69,8 +69,11 @@ class EvidenceStore:
         if ".." in rel.parts:
             raise ValueError(f"evidence path escapes the run directory: {relpath}")
         dest = self.run_dir / Path(*rel.parts)
-        if dest.exists():
-            raise FileExistsError(f"evidence already captured at {rel}; raw files are write-once")
+        n = 1
+        while dest.exists():  # write-once: never overwrite; keep both extractions
+            n += 1
+            rel = rel.with_name(f"{PurePosixPath(relpath).stem}.{n}{rel.suffix}")
+            dest = self.run_dir / Path(*rel.parts)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(raw)
         record = EvidenceRecord(
