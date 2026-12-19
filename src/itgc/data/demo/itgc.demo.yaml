@@ -25,6 +25,12 @@ provisioning:
     - lena.fischer@kestrelledger.example
   grant_window_days: 7
 
+credential_policy:
+  access_key_max_age_days: 90
+  unused_credential_days: 45
+  owner_tag: owner
+  credential_report_max_age_hours: 4
+
 holidays:
   - 2025-11-27
   - 2025-11-28

@@ -25,6 +25,7 @@ from typing import Any, Protocol, TypeVar
 import yaml
 
 from itgc.adapters.capabilities import (
+    AccessKey,
     AuthorizationSnapshot,
     CredentialReport,
     CredentialStatus,
@@ -77,6 +78,7 @@ class AwsTransport(Protocol):
     def caller_identity(self) -> str: ...
     def paginate(self, operation: str, result_keys: list[str]) -> RawResponse: ...
     def credential_report(self) -> RawResponse: ...
+    def list_access_keys(self, user: str) -> RawResponse: ...
     def lookup_events(self, key: str, value: str, start: datetime, end: datetime
                       ) -> RawResponse: ...
     def event_history_start(self) -> datetime: ...
@@ -125,6 +127,19 @@ class LiveAwsTransport:
 
     def event_history_start(self) -> datetime:
         return self._opened_at - timedelta(days=LOOKUP_EVENTS_RETENTION_DAYS)
+
+    def list_access_keys(self, user: str) -> RawResponse:
+        started = datetime.now(UTC)
+        pages = list(self._iam.get_paginator("list_access_keys").paginate(UserName=user))
+        completed = datetime.now(UTC)
+        return RawResponse(
+            raw=json_bytes(pages),
+            call=f"iam:ListAccessKeys UserName={user} (boto3 paginator, all pages)",
+            parameters={"UserName": user},
+            started_at=started,
+            completed_at=completed,
+            source_as_of=completed,
+        )
 
     def caller_identity(self) -> str:
         return str(self._sts.get_caller_identity()["Arn"])
@@ -213,6 +228,20 @@ class FixtureAwsTransport:
             started_at=now,
             completed_at=now,
             source_as_of=self._call_times.get(operation, self._captured_at),
+            notes="DEMO: synthetic response bundled with the tool.",
+        )
+
+    def list_access_keys(self, user: str) -> RawResponse:
+        path = self._dir / "iam" / f"ListAccessKeys_{user}.json"
+        raw = path.read_bytes() if path.exists() else json_bytes([{"AccessKeyMetadata": []}])
+        now = datetime.now(UTC)
+        return RawResponse(
+            raw=raw,
+            call=f"iam:ListAccessKeys UserName={user} (boto3 paginator, all pages)",
+            parameters={"UserName": user},
+            started_at=now,
+            completed_at=now,
+            source_as_of=self._captured_at,
             notes="DEMO: synthetic response bundled with the tool.",
         )
 
@@ -418,6 +447,7 @@ class AwsIamDirectory:
                     inline_policies={
                         p["PolicyName"]: p["PolicyDocument"] for p in u.get("UserPolicyList", [])
                     },
+                    tags={t["Key"]: t["Value"] for t in u.get("Tags", [])},
                 )
                 for u in _items(pages, "UserDetailList")
             }
@@ -490,3 +520,42 @@ class AwsIamDirectory:
             "aws/iam/credential_report.csv",
             parse,
         )
+
+    def access_keys(self, users: list[str]) -> Sourced[dict[str, list[AccessKey]]]:
+        """iam:ListAccessKeys per user, captured as one evidence file {user: pages}."""
+        names = sorted(set(users))
+        key = "access_keys:" + ",".join(names)
+        if key in self._cache:
+            hit = self._cache[key]
+            self.store.tag_active(hit.evidence)
+            return hit
+        bundle: dict[str, Any] = {}
+        responses = [self.transport.list_access_keys(u) for u in names]
+        keys: dict[str, list[AccessKey]] = {}
+        for u, resp in zip(names, responses, strict=True):
+            pages = json.loads(resp.raw)
+            bundle[u] = pages
+            keys[u] = [AccessKey(user=u, key_id=k["AccessKeyId"], status=k["Status"],
+                                 created=_dt(k["CreateDate"]))  # type: ignore[arg-type]
+                       for k in _items(pages, "AccessKeyMetadata")]
+        first, last = responses[0] if responses else None, responses[-1] if responses else None
+        now = datetime.now(UTC)
+        ev = self.store.capture(
+            relpath="aws/iam/ListAccessKeys.json",
+            raw=json_bytes(bundle),
+            source_system=self.system_name,
+            adapter="aws_iam",
+            call=(f"iam:ListAccessKeys UserName={{user}} for {len(names)} user(s); "
+                  "responses keyed by user"),
+            parameters={"users": len(names)},
+            started_at=first.started_at if first else now,
+            completed_at=last.completed_at if last else now,
+            record_count=sum(len(v) for v in keys.values()),
+            source_as_of=last.source_as_of if last else now,
+            caller_identity=self.caller,
+            notes=last.notes if last else "",
+        )
+        self.store.tag_active(ev)
+        sourced: Sourced[dict[str, list[AccessKey]]] = Sourced(keys, ev)
+        self._cache[key] = sourced
+        return sourced

@@ -307,27 +307,35 @@ class ServiceUser:
     owner: str  # handle
     key_rotated: datetime
     key_used: datetime | None
+    owner_tag: str | None = ""  # "" = tag the owner; None = no owner tag
+    console_last_used: datetime | None = None  # console password enabled if set
+    key2: tuple[datetime, datetime | None] | None = None  # (rotated, last used)
 
 
 SERVICE_USERS = [
     # AC-01: created 2026-09-15, missing from the Q4 review listing.
     ServiceUser("svc-recon-batch", ts(2026, 9, 15, 18, 2), "ReconBatchRuntime", "q.zhang",
-                ts(2026, 9, 15, 18, 3), ts(2026, 12, 19, 6, 0)),
+                ts(2026, 11, 30, 9), ts(2026, 12, 19, 6, 0)),
     ServiceUser("svc-ci-deploy", ts(2021, 2, 1, 12), "CIDeployPipeline", "w.chen",
                 ts(2026, 11, 3, 9), ts(2026, 12, 19, 14, 2)),
+    # AC-05 attribute C: second key created 2026-10-12, active, never used (68 days).
     ServiceUser("svc-backup-agent", ts(2020, 8, 19, 12), "BackupAgent", "o.reyes",
-                ts(2026, 10, 20, 9), ts(2026, 12, 19, 3, 0)),
+                ts(2026, 10, 20, 9), ts(2026, 12, 19, 3, 0), key2=(ts(2026, 10, 12, 10), None)),
+    # AC-05 attribute D: console password enabled and used on a service account.
     ServiceUser("svc-reporting-etl", ts(2022, 4, 4, 12), "ReportingExtract", "q.zhang",
-                ts(2026, 11, 14, 9), ts(2026, 12, 19, 5, 30)),
+                ts(2026, 11, 14, 9), ts(2026, 12, 19, 5, 30),
+                console_last_used=ts(2026, 11, 20, 22, 14)),
+    # AC-05 attribute A: owner tag still names an employee who left on 2026-09-11.
     ServiceUser("svc-monitoring", ts(2021, 11, 9, 12), "MonitoringRead", "l.fischer",
-                ts(2026, 12, 1, 9), ts(2026, 12, 19, 15, 0)),
+                ts(2026, 12, 1, 9), ts(2026, 12, 19, 15, 0), owner_tag="h.lindqvist"),
     # AC-05 (Phase 2): access key last rotated 2026-07-28, 144 days at capture.
     ServiceUser("svc-legacy-ftp", ts(2019, 6, 3, 12), "LegacyFtpDrop", "o.reyes",
                 ts(2026, 7, 28, 9), ts(2026, 12, 2, 1, 0)),
     ServiceUser("svc-terraform", ts(2022, 9, 26, 12), "TerraformPlanApply", "w.chen",
                 ts(2026, 10, 30, 9), ts(2026, 12, 18, 20, 11)),
+    # AC-05 attribute A: no owner tag.
     ServiceUser("svc-datadog-int", ts(2023, 3, 14, 12), "DatadogIntegration", "l.fischer",
-                ts(2026, 11, 21, 9), ts(2026, 12, 19, 15, 25)),
+                ts(2026, 11, 21, 9), ts(2026, 12, 19, 15, 25), owner_tag=None),
 ]
 
 
@@ -540,20 +548,37 @@ def generate(out: Path | None = None) -> None:
 
     for s in sorted(SERVICE_USERS, key=lambda s: s.name):
         arn = user_arn(s.name, "/service/")
-        users_api.append({"Path": "/service/", "UserName": s.name, "UserId": iam_id("AIDA", s.name),
-                          "Arn": arn, "CreateDate": s.created})
+        su: dict[str, Any] = {"Path": "/service/", "UserName": s.name,
+                              "UserId": iam_id("AIDA", s.name), "Arn": arn, "CreateDate": s.created}
+        if s.console_last_used:
+            su["PasswordLastUsed"] = s.console_last_used
+        users_api.append(su)
         user_details.append({
             "Path": "/service/", "UserName": s.name, "UserId": iam_id("AIDA", s.name), "Arn": arn,
             "CreateDate": s.created, "GroupList": [],
             "AttachedManagedPolicies": [{"PolicyName": s.policy, "PolicyArn": CUST + s.policy}],
-            "UserPolicyList": [], "Tags": [{"Key": "owner", "Value": mail(s.owner)}],
+            "UserPolicyList": [],
+            "Tags": ([{"Key": "purpose", "Value": s.policy}]
+                     + ([] if s.owner_tag is None else
+                        [{"Key": "owner", "Value": mail(s.owner_tag or s.owner)}])),
         })
+        console = s.console_last_used
+        k2 = s.key2
         cr_rows.append([
-            s.name, arn, iso(s.created), "false", "N/A", "N/A", "N/A", "false",
+            s.name, arn, iso(s.created), "true" if console else "false", iso(console),
+            iso(s.created + timedelta(days=3)) if console else "N/A", "N/A", "false",
             "true", iso(s.key_rotated), iso(s.key_used), "us-east-1" if s.key_used else "N/A",
             "s3" if s.key_used else "N/A",
-            "false", "N/A", "N/A", "N/A", "N/A", "false", "N/A", "false", "N/A",
+            "true" if k2 else "false", iso(k2[0]) if k2 else "N/A",
+            iso(k2[1]) if k2 else "N/A", "N/A", "N/A", "false", "N/A", "false", "N/A",
         ])
+        keys = [{"UserName": s.name, "AccessKeyId": iam_id("AKIA", s.name)[:20],
+                 "Status": "Active", "CreateDate": s.key_rotated}]
+        if k2:
+            keys.append({"UserName": s.name, "AccessKeyId": iam_id("AKIA", s.name + "#2")[:20],
+                         "Status": "Active", "CreateDate": k2[0]})
+        write(f"aws/iam/ListAccessKeys_{s.name}.json",
+              json_bytes([{**page("AccessKeyMetadata", keys, f"ListAccessKeys-{s.name}")}]))
 
     users_api.sort(key=lambda u: u["UserName"])
     user_details.sort(key=lambda u: u["UserName"])

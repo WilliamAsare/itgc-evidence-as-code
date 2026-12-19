@@ -33,7 +33,7 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
-    assert {"AC-01", "AC-02", "AC-03", "AC-04", "CM-01"} <= set(controls)
+    assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "CM-01"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -209,11 +209,27 @@ def test_demo_ac04(demo_run: RunResult) -> None:
     assert [(d.key, d.explained) for d in created.differences] == [("ext.vendor-dba", True)]
 
 
+AC05_FINDINGS = {
+    ("A", "IAM user:svc-datadog-int", ""),          # no owner tag
+    ("A", "IAM user:svc-monitoring", ""),           # owner left 2026-09-11
+    ("B", "IAM user:svc-legacy-ftp", "key 1"),      # 144 days old
+    ("C", "IAM user:svc-backup-agent", "key 2"),    # never used in 68 days
+    ("D", "IAM user:svc-reporting-etl", ""),        # console password in use
+}
+
+
+def test_demo_ac05(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "AC-05")
+    assert not cr.ipe_exceptions
+    assert len(cr.occurrences) == 8
+    assert {(d.attribute_id, d.occurrence_key, d.sub_item) for d in cr.deviations} == AC05_FINDINGS
+
+
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:
     paths = [e.raw_path for e in demo_run.ctx.store.records]
     assert len(paths) == len(set(paths))
     users = next(e for e in demo_run.ctx.store.records if e.raw_path.endswith("ListUsers.json"))
-    assert users.controls == ["AC-01", "AC-02", "AC-03", "AC-04"]
+    assert users.controls == ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05"]
 
 
 def test_cli_demo_and_verify(tmp_path: Path) -> None:

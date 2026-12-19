@@ -1,0 +1,18 @@
+[
+  {
+    "AccessKeyMetadata": [
+      {
+        "AccessKeyId": "AKIA08D503F88C66A48E",
+        "CreateDate": "2026-11-14T09:00:00+00:00",
+        "Status": "Active",
+        "UserName": "svc-reporting-etl"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "2c5d133b3f8c48d4e6cd3c229dacc67a",
+      "RetryAttempts": 0
+    }
+  }
+]

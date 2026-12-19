@@ -25,6 +25,7 @@ control never changes another control's sample.
 | AC-02 | n/a | 9 terminations | All 9 (population does not exceed 25) | All |
 | AC-03 | n/a | 11 privileged principals | All 11 (tested in full) | All |
 | AC-04 | n/a | 7 new accounts | All 7 (population does not exceed 25) | All |
+| AC-05 | n/a | 8 non-human IAM users | All 8 (tested in full) | All |
 | CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
@@ -62,6 +63,7 @@ pin both outcomes.
 | Change tickets | 60 |
 | GitHub org audit log | 8 events in the period (2 member additions, 4 removals, 2 other) |
 | Access requests | 8 |
+| `ListAccessKeys` | 8 service users, 9 active keys |
 
 The CloudTrail fixture assumes event history from 2025-09-01. That stands in
 for an organization trail queried through CloudTrail Lake. Live
@@ -193,8 +195,31 @@ These cases should not be flagged:
   excluded. They are listed on the Population tab with the reason.
 - Three tickets are not code changes (infrastructure work and one rejected request).
 
-### Planted now for later controls
+### AC-05 Service and generic accounts
 
-| Control | Condition |
-|---|---|
-| AC-05 | `svc-legacy-ftp` access key last rotated 2026-07-28 (144 days at capture) |
+The population is derived from system data:
+
+- users on the `/service/` path;
+- users the identity correlation register does not link to an employee
+  (generic or shared accounts);
+- employee-linked users with access keys but no console password.
+
+The demo has 8 service users and no generic or programmatic ones. The unit
+tests cover those two categories. Every account is tested, with key age and use
+measured when the credential report was generated (2026-12-19 15:29 UTC).
+
+| Account | Condition | Attribute |
+|---|---|---|
+| `svc-datadog-int` | No `owner` tag | A |
+| `svc-monitoring` | `owner` tag names Henrik Lindqvist, who left on 2026-09-11. The tag was never updated. | A |
+| `svc-legacy-ftp` | Key 1 last rotated 2026-07-28 (144 days; policy 90) | B |
+| `svc-backup-agent` | Key 2 created 2026-10-12, active, never used (68 days; policy 45) | C |
+| `svc-reporting-etl` | Console password enabled and last used 2026-11-20 | D |
+
+These cases should not be flagged:
+
+- `svc-backup-agent`'s first key is current and in use.
+- `svc-recon-batch`'s key was rotated 2026-11-30.
+- The other accounts have current, used keys and no console password.
+- `IPE-AC05-03` agrees the credential report's active keys to `ListAccessKeys`
+  for all 8 accounts.

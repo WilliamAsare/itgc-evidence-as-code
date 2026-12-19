@@ -1789,6 +1789,10 @@
         "Path": "/service/",
         "Tags": [
           {
+            "Key": "purpose",
+            "Value": "BackupAgent"
+          },
+          {
             "Key": "owner",
             "Value": "oscar.reyes@kestrelledger.example"
           }
@@ -1809,6 +1813,10 @@
         "GroupList": [],
         "Path": "/service/",
         "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "CIDeployPipeline"
+          },
           {
             "Key": "owner",
             "Value": "wei.chen@kestrelledger.example"
@@ -1831,8 +1839,8 @@
         "Path": "/service/",
         "Tags": [
           {
-            "Key": "owner",
-            "Value": "lena.fischer@kestrelledger.example"
+            "Key": "purpose",
+            "Value": "DatadogIntegration"
           }
         ],
         "UserId": "AIDA82B81A4176643EDC1",
@@ -1851,6 +1859,10 @@
         "GroupList": [],
         "Path": "/service/",
         "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "LegacyFtpDrop"
+          },
           {
             "Key": "owner",
             "Value": "oscar.reyes@kestrelledger.example"
@@ -1873,8 +1885,12 @@
         "Path": "/service/",
         "Tags": [
           {
+            "Key": "purpose",
+            "Value": "MonitoringRead"
+          },
+          {
             "Key": "owner",
-            "Value": "lena.fischer@kestrelledger.example"
+            "Value": "henrik.lindqvist@kestrelledger.example"
           }
         ],
         "UserId": "AIDA85AF80B8EDD6DF941",
@@ -1893,6 +1909,10 @@
         "GroupList": [],
         "Path": "/service/",
         "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "ReconBatchRuntime"
+          },
           {
             "Key": "owner",
             "Value": "qing.zhang@kestrelledger.example"
@@ -1915,6 +1935,10 @@
         "Path": "/service/",
         "Tags": [
           {
+            "Key": "purpose",
+            "Value": "ReportingExtract"
+          },
+          {
             "Key": "owner",
             "Value": "qing.zhang@kestrelledger.example"
           }
@@ -1935,6 +1959,10 @@
         "GroupList": [],
         "Path": "/service/",
         "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "TerraformPlanApply"
+          },
           {
             "Key": "owner",
             "Value": "wei.chen@kestrelledger.example"

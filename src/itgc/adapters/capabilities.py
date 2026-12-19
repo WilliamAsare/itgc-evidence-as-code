@@ -53,6 +53,15 @@ class Entitlements:
     groups: tuple[str, ...] = ()
     managed_policy_arns: tuple[str, ...] = ()
     inline_policies: dict[str, Any] = field(default_factory=dict)
+    tags: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class AccessKey:
+    user: str
+    key_id: str
+    status: str  # Active, Inactive
+    created: datetime
 
 
 @dataclass(frozen=True)
@@ -126,6 +135,7 @@ class IdentityDirectory(Protocol):
     def roles(self) -> Sourced[list[DirectoryRole]]: ...
     def authorization_details(self) -> Sourced[AuthorizationSnapshot]: ...
     def credential_report(self) -> Sourced[CredentialReport]: ...
+    def access_keys(self, users: list[str]) -> Sourced[dict[str, list[AccessKey]]]: ...
 
 
 # --------------------------------------------------------------------------

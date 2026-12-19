@@ -75,6 +75,17 @@ class ProvisioningConfig(_Strict):
     )
 
 
+class CredentialPolicy(_Strict):
+    access_key_max_age_days: int = Field(90, description="Rotate access keys at least this often")
+    unused_credential_days: int = Field(
+        45, description="Disable access keys not used for this many days (CIS AWS 1.12)"
+    )
+    owner_tag: str = Field("owner", description="IAM tag naming the owner of a non-human user")
+    credential_report_max_age_hours: int = Field(
+        4, description="Credential report must be generated within this many hours of extraction"
+    )
+
+
 class AwsConfig(_Strict):
     profile: str | None = None
     region: str = "us-east-1"
@@ -116,6 +127,8 @@ class RunConfig(_Strict):
     sla: SLAConfig = Field(default_factory=lambda: SLAConfig.model_validate({}))
     provisioning: ProvisioningConfig = Field(
         default_factory=lambda: ProvisioningConfig.model_validate({}))
+    credential_policy: CredentialPolicy = Field(
+        default_factory=lambda: CredentialPolicy.model_validate({}))
     holidays: list[date] = Field(default_factory=list)
     aws: AwsConfig = Field(default_factory=AwsConfig)
     github: GitHubConfig = Field(default_factory=GitHubConfig)

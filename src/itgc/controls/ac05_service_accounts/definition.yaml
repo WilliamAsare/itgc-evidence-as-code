@@ -1,0 +1,111 @@
+control_id: AC-05
+title: Service and generic accounts
+domain: Access to programs and data
+objective: >-
+  Non-human accounts in the in-scope AWS production account have an accountable owner,
+  use credentials that are rotated and disabled when unused, and cannot be used for
+  interactive login.
+risk: >-
+  Unowned or poorly maintained non-human credentials are used without accountability, are
+  compromised through long-lived or forgotten keys, or are shared for interactive access
+  that bypasses individual authentication.
+frequency: continuous
+nature: IT-dependent manual
+control_type: Preventive
+key_control: true
+control_owner: IT Manager
+tested_in_full: true
+
+population:
+  description: >-
+    Every non-human IAM user at extraction, derived from system data: users on the
+    service path, users that the identity correlation register does not link to an
+    employee (generic or shared accounts), and employee-linked users without console
+    access that hold active access keys (programmatic users). The population is small
+    and point-in-time, so every item is tested (not sampled).
+  sources:
+    - "AWS IAM: ListUsers, GetAccountAuthorizationDetails (tags), credential report"
+    - "AWS IAM: ListAccessKeys for each account in the population"
+    - "HR worker roster and identity correlation register (client-provided)"
+  sampling_unit: Non-human IAM user (tested in full)
+  scope_exclusions:
+    - >-
+      IAM roles are assumed through temporary credentials and have no long-lived keys or
+      passwords; they are covered by AC-01 and AC-03. GitHub machine users and deploy keys
+      are not evaluated in Phase 2.
+
+test_procedures:
+  - >-
+    Identified non-human IAM users from the user path, the identity correlation register
+    and the credential report, and validated the underlying data (see IPE Validation).
+  - >-
+    Inspected each account's owner tag and agreed the owner to an active employee in the
+    HR roster.
+  - >-
+    Inspected the credential report for each active access key's age and last use, measured
+    at the time the report was generated.
+  - Inspected the credential report for console passwords on non-human accounts.
+
+attributes:
+  - id: A
+    name: Documented owner
+    description: The account has an accountable owner who is a current employee.
+    criteria: >-
+      The account carries an owner tag naming an active employee in the HR roster
+      (programmatic users are owned by the linked employee, who must be active).
+    procedure: Agree the owner tag to the HR roster.
+    automated: true
+  - id: B
+    name: Key age within policy
+    description: Active access keys are rotated within the policy period.
+    criteria: Every active access key was created or rotated within the configured maximum age (default 90 days).
+    procedure: Compare each active key's last rotation to the credential report generation time.
+    automated: true
+  - id: C
+    name: Unused keys disabled
+    description: Access keys that are not being used are disabled.
+    criteria: >-
+      Every active access key was used within the configured number of days (default 45);
+      a key never used counts from its creation.
+    procedure: Compare each active key's last use (or creation) to the report generation time.
+    automated: true
+  - id: D
+    name: No interactive login
+    description: Non-human accounts cannot sign in to the console.
+    criteria: The credential report shows password_enabled false.
+    procedure: Inspect password_enabled and password_last_used in the credential report.
+    automated: true
+
+ipe_checks:
+  - id: IPE-AC05-01
+    type: Completeness
+    description: IAM users per ListUsers reconcile to the IAM credential report.
+    alternative_procedures:
+      - Re-extract ListUsers and the credential report in the same session and reperform.
+  - id: IPE-AC05-02
+    type: Completeness
+    description: >-
+      Users and roles per ListUsers/ListRoles reconcile to the entitlement snapshot
+      (GetAccountAuthorizationDetails), which supplies the owner tags.
+    alternative_procedures:
+      - Re-extract GetAccountAuthorizationDetails and reperform; obtain tags with iam:ListUserTags.
+  - id: IPE-AC05-03
+    type: Accuracy
+    description: >-
+      For every account in the population, the credential report's active access keys
+      (count and rotation dates) agree to iam:ListAccessKeys.
+    alternative_procedures:
+      - Inspect the accounts' access keys in the IAM console with the control owner and reperform the key tests on the corrected data.
+  - id: IPE-AC05-04
+    type: Accuracy
+    description: >-
+      The credential report was generated within the configured number of hours of the
+      ListUsers extraction, so key and password data are current.
+    alternative_procedures:
+      - Generate a new credential report and reperform.
+
+deviation_effect: >-
+  Non-human credentials may be unowned, long-lived, unused but active, or used
+  interactively, increasing the risk of undetected unauthorized access.
+
+framework_mappings: {}

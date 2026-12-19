@@ -74,7 +74,8 @@ runs/<run id>/
 | 1 | AC-03 privileged access | Done |
 | 1 | CM-01 change authorization and testing | Done |
 | 2 | AC-04 new user provisioning | Done |
-| 2 | AC-05, CM-02 | Next |
+| 2 | AC-05 service and generic accounts | Done |
+| 2 | CM-02 | Next |
 | 3-5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
