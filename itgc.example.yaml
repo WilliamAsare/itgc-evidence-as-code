@@ -66,6 +66,8 @@ github:
   org: example-corp         # token from GITHUB_TOKEN (read:org is sufficient)
   production_repos: []
   production_branch: main
+  required_approvals: 1              # branch protection must require at least this many (CM-03)
+  require_stale_review_dismissal: true
 
 sources:                    # client-provided reports; paths relative to this file
   hr_roster: client/hr_roster.csv

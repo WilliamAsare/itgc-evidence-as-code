@@ -126,6 +126,11 @@ class GitHubConfig(_Strict):
         "production",
         description="Repository topic marking production code; used to check repository scope",
     )
+    required_approvals: int = Field(
+        1, description="Approving reviews branch protection must require (CM-03)")
+    require_stale_review_dismissal: bool = Field(
+        True, description="Protection must dismiss approvals when new commits are pushed, or "
+                          "require approval of the last push (CM-03)")
 
 
 class SourceFiles(_Strict):

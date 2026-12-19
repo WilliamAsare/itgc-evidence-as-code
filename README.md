@@ -80,7 +80,8 @@ runs/<run id>/
 | 3 | AC-07 privileged database access | Done |
 | 3 | AC-08 access recertification completeness | Done |
 | 3 | AC-09 security and audit logging | Done |
-| 3 | CM-03, CM-04 | Next |
+| 3 | CM-03 branch protection and deployment configuration | Done |
+| 3 | CM-04 | Next |
 | 4-5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
@@ -97,8 +98,10 @@ not vendors, so Entra ID or Okta can be added as adapters later.
 - **No credentials in config:** AWS auth comes from your profile or environment;
   GitHub from `GITHUB_TOKEN`. Three queries need an organization owner token:
   2FA status (AC-03), the 2FA requirement setting (AC-06), and the org audit
-  log (AC-04), which also needs the `read:audit_log` scope and GitHub
-  Enterprise Cloud.
+  log (AC-04, CM-03), which also needs the `read:audit_log` scope and GitHub
+  Enterprise Cloud. Branch protection and ruleset bypass lists (CM-03) need
+  read access to repository administration; a token without it is reported as
+  an IPE exception, not as an unprotected branch.
 - **Run output is git-ignored.**
 
 ## Development

@@ -810,6 +810,7 @@ def generate(out: Path | None = None) -> None:
     generate_ac04(people)
     generate_ac07(people)
     generate_ac09()
+    generate_cm03()
 
     print(f"wrote demo data to {OUT}")
     print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
@@ -1429,6 +1430,9 @@ def generate_ac04(people: list[Person]) -> None:
                            "org.remove_member", "lfischer-kl", login))
     events.append((ts(2026, 3, 17, 13), "repo.create", "wchen-kl", ""))
     events.append((ts(2026, 6, 2, 8, 45), "team.add_member", "wchen-kl", "npatel-kl"))
+    # CM-03 B: the CM-01 direct push bypassed recon-service's branch protection.
+    events.append((CM_DIRECT_PUSH[1], "protected_branch.policy_override", CM_DIRECT_PUSH[2],
+                   ""))
     events.sort()
     out = []
     for at, action, actor, user in events:
@@ -1439,6 +1443,8 @@ def generate_ac04(people: list[Person]) -> None:
             e["user"] = user
         if action == "repo.create":
             e["repo"] = f"{GITHUB_ORG}/fx-rates-loader"
+        if action.startswith("protected_branch."):
+            e["repo"], e["branch"] = f"{GITHUB_ORG}/{CM_DIRECT_PUSH[0]}", "main"
         out.append(e)
     write("github/orgs_audit-log.json", json_bytes([out]))
 
@@ -1695,6 +1701,64 @@ def generate_ac09() -> None:
     events.sort(key=lambda e: e["EventTime"], reverse=True)
     write("aws/cloudtrail/LookupEvents_EventSource_cloudtrail.amazonaws.com.json",
           json_bytes([page("Events", events, "LookupEvents-cloudtrail")]))
+
+
+# ---------------------------------------------------------------------------
+# CM-03 branch protection and deployment configuration
+# ---------------------------------------------------------------------------
+
+
+def generate_cm03() -> None:
+    def resp(status: int, body: Any) -> bytes:
+        return json_bytes({"status": status, "body": body})
+
+    not_protected = {"message": "Branch not protected",
+                     "documentation_url": "https://docs.github.com/rest/branches/branch-protection"
+                                          "#get-branch-protection", "status": "404"}
+    # ledger-api: protected by a repository ruleset. CM-03 A: approvals are not dismissed
+    # when new commits are pushed (the gap behind CM-02's stale approval on #442).
+    src = {"ruleset_source_type": "Repository", "ruleset_source": f"{GITHUB_ORG}/ledger-api",
+           "ruleset_id": 4101}
+    rules = [
+        {"type": "deletion"},
+        {"type": "non_fast_forward"},
+        {"type": "pull_request", "parameters": {
+            "required_approving_review_count": 1, "dismiss_stale_reviews_on_push": False,
+            "require_code_owner_review": False, "require_last_push_approval": False,
+            "required_review_thread_resolution": False}},
+        {"type": "required_status_checks", "parameters": {
+            "strict_required_status_checks_policy": True,
+            "required_status_checks": [{"context": "ci/build"}, {"context": "ci/test"}]}},
+    ]
+    write("github/repos_ledger-api_branches_main_protection.json", resp(404, not_protected))
+    write("github/repos_ledger-api_rules_branches_main.json",
+          resp(200, [{**r, **src} for r in rules]))
+    write("github/repos_ledger-api_rulesets.json", resp(200, [
+        {"id": 4101, "name": "main protection", "target": "branch", "source_type": "Repository",
+         "source": f"{GITHUB_ORG}/ledger-api", "enforcement": "active"}]))
+    write("github/repos_ledger-api_rulesets_4101.json", resp(200, {
+        "id": 4101, "name": "main protection", "target": "branch", "source_type": "Repository",
+        "source": f"{GITHUB_ORG}/ledger-api", "enforcement": "active", "bypass_actors": [],
+        "current_user_can_bypass": "never",
+        "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+        "rules": rules, "created_at": "2024-02-01T10:00:00Z",
+        "updated_at": "2024-02-01T10:00:00Z"}))
+    # recon-service: classic protection. CM-03 B: not enforced for administrators, and the
+    # org audit log shows the override used for the 2026-06-18 direct push.
+    write("github/repos_recon-service_branches_main_protection.json", resp(200, {
+        "url": f"https://api.github.com/repos/{GITHUB_ORG}/recon-service/branches/main/"
+               "protection",
+        "required_status_checks": {"strict": False, "contexts": ["ci"],
+                                   "checks": [{"context": "ci", "app_id": 15368}]},
+        "enforce_admins": {"enabled": False},
+        "required_pull_request_reviews": {
+            "dismiss_stale_reviews": True, "require_code_owner_reviews": False,
+            "required_approving_review_count": 1, "require_last_push_approval": False},
+        "required_linear_history": {"enabled": True},
+        "allow_force_pushes": {"enabled": False}, "allow_deletions": {"enabled": False},
+        "required_conversation_resolution": {"enabled": False}}))
+    write("github/repos_recon-service_rules_branches_main.json", resp(200, []))
+    write("github/repos_recon-service_rulesets.json", resp(200, []))
 
 
 if __name__ == "__main__":

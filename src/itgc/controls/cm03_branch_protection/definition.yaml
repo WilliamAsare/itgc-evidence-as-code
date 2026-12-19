@@ -1,0 +1,119 @@
+control_id: CM-03
+title: Branch protection and deployment configuration
+domain: Program changes
+objective: >-
+  System settings enforce the change process on the production branch of every
+  production repository: changes need approval, nobody can bypass the rules, history
+  cannot be rewritten, and automated checks must pass.
+risk: >-
+  The change process can be skipped, so unapproved or untested changes reach production
+  without detection, or approved history is rewritten.
+frequency: continuous
+nature: Automated
+control_type: Preventive
+key_control: true
+control_owner: Director of Engineering
+tested_in_full: true
+
+population:
+  description: >-
+    The production branch of every in-scope repository (the configured production
+    repositories, reconciled to the production topic). Effective protection is the
+    combination of classic branch protection and active repository or organization
+    rulesets, because GitHub enforces both. Configuration is tested in full, not sampled.
+  sources:
+    - "GitHub: GET /repos/{org}/{repo}/branches/{branch}/protection (classic protection)"
+    - "GitHub: GET /repos/{org}/{repo}/rules/branches/{branch} (active rules) and /rulesets/{id}"
+    - "GitHub: GET /orgs/{org}/audit-log for the period (protection changes and overrides)"
+  sampling_unit: Production branch of an in-scope repository (tested in full)
+  scope_exclusions:
+    - >-
+      Deployment pipelines outside GitHub, such as environment protection rules and cloud
+      deploy permissions, are not evaluated. CM-01 and CM-02 test the changes themselves.
+    - >-
+      Settings are extracted after the period. They are relied on for the whole period only
+      if the organization audit log shows no protection or ruleset change for the branch in
+      the period (IPE-CM03-04).
+
+test_procedures:
+  - >-
+    Confirmed the repository scope, that the token could see every protection setting, and
+    that the settings represent the period (see IPE Validation).
+  - >-
+    Combined classic protection and active rulesets into the effective protection of each
+    production branch.
+  - >-
+    Compared the effective protection to the required settings, and inspected the audit
+    log for protection overrides during the period.
+
+attributes:
+  - id: A
+    name: Required reviews enabled
+    description: Changes must be approved before they are merged.
+    criteria: >-
+      Pull requests are required with at least the configured number of approving reviews
+      (default 1). Where configured (default), approvals are dismissed when new commits are
+      pushed, or the last push must be approved.
+    procedure: Inspect required_pull_request_reviews and pull_request rules.
+    automated: true
+  - id: B
+    name: Admins cannot bypass
+    description: Nobody, including administrators, can skip the rules.
+    criteria: >-
+      Classic protection, where used, is enforced for administrators. Rulesets that apply
+      have no bypass actors. The audit log shows no protection override during the period.
+    procedure: Inspect enforce_admins, ruleset bypass actors and protected_branch.policy_override events.
+    automated: true
+  - id: C
+    name: Force pushes blocked
+    description: Merged history cannot be rewritten or the branch deleted.
+    criteria: >-
+      Force pushes and branch deletion are blocked (classic protection, or non_fast_forward
+      and deletion rules).
+    procedure: Inspect allow_force_pushes, allow_deletions and ruleset rules.
+    automated: true
+  - id: D
+    name: Status checks required
+    description: Automated checks must pass before merging.
+    criteria: At least one required status check is configured.
+    procedure: Inspect required_status_checks in classic protection and rulesets.
+    automated: true
+
+ipe_checks:
+  - id: IPE-CM03-01
+    type: Completeness
+    description: >-
+      The configured production repositories agree to the repositories tagged with the
+      production topic (unarchived).
+    alternative_procedures:
+      - Obtain the repository inventory from the control owner and agree it to the financial system scope.
+  - id: IPE-CM03-02
+    type: Accuracy
+    description: >-
+      Every protection endpoint answered with settings, or with "not protected". None was
+      hidden from the token (HTTP 403), and every applicable ruleset shows its bypass actors.
+    alternative_procedures:
+      - Rerun with a token from a repository administrator, or inspect the settings in GitHub with the control owner.
+  - id: IPE-CM03-03
+    type: Completeness
+    description: >-
+      Every ruleset that supplies active rules to the branch was retrieved, so its bypass
+      actors were evaluated.
+    alternative_procedures:
+      - Retrieve the missing rulesets (organization rulesets need an organization owner token).
+  - id: IPE-CM03-04
+    type: Completeness
+    description: >-
+      The settings extracted after the period represent the period: the organization audit
+      log covers the period and shows no branch protection or ruleset change for in-scope
+      repositories in it.
+    alternative_procedures:
+      - >-
+        Reconstruct the settings in effect before each change from the audit log entries and
+        test them for the part of the period they applied to.
+
+deviation_effect: >-
+  The change process was not enforced by the system, so changes could have reached
+  production without approval, review or passing checks, or history could have been altered.
+
+framework_mappings: {}

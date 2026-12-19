@@ -70,6 +70,8 @@ github:
   org: kestrel-ledger
   production_repos: [ledger-api, recon-service]
   production_branch: main
+  required_approvals: 1              # branch protection must require at least this many (CM-03)
+  require_stale_review_dismissal: true
 
 sources:
   hr_roster: client/hr_roster.csv

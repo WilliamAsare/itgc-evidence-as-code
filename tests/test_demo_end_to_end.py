@@ -34,7 +34,7 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
-            "AC-09", "CM-01", "CM-02"} <= set(controls)
+            "AC-09", "CM-01", "CM-02", "CM-03"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -322,6 +322,18 @@ def test_demo_ac09(demo_run: RunResult) -> None:
     assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == AC09_FINDINGS
     trail_list = next(r for r in cr.ipe_results if r.check_id == "IPE-AC09-01")
     assert [d.key.rsplit("/", 1)[-1] for d in trail_list.explained] == ["eu-sandbox-trail"]
+
+
+CM03_FINDINGS = {
+    ("A", "ledger-api:main"),  # ruleset does not dismiss stale approvals (CM-02 PR #442)
+    ("B", "recon-service:main"),  # admins not enforced; override used for the direct push
+}
+
+
+def test_demo_cm03(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "CM-03")
+    assert not cr.ipe_exceptions
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == CM03_FINDINGS
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

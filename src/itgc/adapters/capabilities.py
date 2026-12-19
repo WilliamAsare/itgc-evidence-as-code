@@ -263,6 +263,20 @@ class OrgSettings:
 
 
 @dataclass(frozen=True)
+class BranchSettings:
+    """Raw protection settings for one branch, from both GitHub mechanisms."""
+
+    repo: str
+    branch: str
+    classic_status: int  # 200 protected, 404 not protected, 403 not visible to the token
+    classic: dict[str, Any] | None
+    rules_status: int
+    effective_rules: list[dict[str, Any]]  # GET /rules/branches/{branch}: active rules
+    rulesets_status: int
+    rulesets: list[dict[str, Any]]  # ruleset details, incl. enforcement and bypass_actors
+
+
+@dataclass(frozen=True)
 class Repository:
     name: str
     archived: bool
@@ -331,6 +345,7 @@ class CodeHost(Protocol):
     def org_owners(self) -> Sourced[list[OrgMember]]: ...
     def members_without_2fa(self) -> Sourced[list[OrgMember]]: ...
     def org_settings(self) -> Sourced[OrgSettings]: ...
+    def branch_settings(self, repo: str, branch: str) -> Sourced[BranchSettings]: ...
     def repositories(self) -> Sourced[list[Repository]]: ...
     def closed_pulls(self, repo: str, base: str) -> Sourced[list[PullRequest]]: ...
     def branch_commits(self, repo: str, branch: str, since: datetime,

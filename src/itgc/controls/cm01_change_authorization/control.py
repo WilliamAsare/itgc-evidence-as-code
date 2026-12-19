@@ -24,12 +24,12 @@ from itgc.controls._shared.changes import (
     direct_push_shas,
     fmt_utc,
     merged_in_period,
+    repo_scope_check,
 )
 from itgc.controls._shared.ipe_common import ticket_export_integrity
 from itgc.controls.base import Control
 from itgc.engine.models import AttributeResult, Occurrence, Result, Table
 from itgc.engine.registry import register_control
-from itgc.ipe.checks import reconcile_keys
 from itgc.ipe.models import IPECheckResult, Sourced
 
 if TYPE_CHECKING:
@@ -121,21 +121,8 @@ class CM01ChangeAuthorization(Control[CM01Populations]):
         return results
 
     def _ipe_repo_scope(self, pops: CM01Populations) -> IPECheckResult:
-        ev = pops.repositories.evidence
-        tagged = [r.name for r in pops.repositories.value
-                  if pops.production_topic in r.topics and not r.archived]
-        return reconcile_keys(
-            check_id="IPE-CM01-01",
-            population="In-scope repositories",
-            description=self.definition.ipe_checks[0].description,
-            source_a="Configured production repositories (run configuration)",
-            keys_a=pops.configured_repos,
-            source_b=f"GitHub repositories with topic '{pops.production_topic}' ({ev.evidence_id})",
-            keys_b=tagged,
-            only_in_a_label="Configured, not tagged production (or not found)",
-            only_in_b_label="Tagged production, not in scope",
-            evidence_refs=[ev.evidence_id],
-        )
+        return repo_scope_check("IPE-CM01-01", self.definition.ipe_checks[0].description,
+                                pops.repositories, pops.configured_repos, pops.production_topic)
 
     def _ipe_branch_history(self, pops: CM01Populations, repo: str) -> IPECheckResult:
         return branch_history_check(f"IPE-CM01-02/{repo}",

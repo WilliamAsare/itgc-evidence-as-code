@@ -22,6 +22,7 @@ from itgc.adapters.aws_iam import RawResponse, _dt
 from itgc.adapters.capabilities import (
     AuditEvent,
     AuditLog,
+    BranchSettings,
     CheckRun,
     Commit,
     OrgMember,
@@ -50,6 +51,8 @@ class GitHubTransport(Protocol):
     def token_owner(self) -> str: ...
     def audit_log_history_start(self) -> datetime: ...
     def get_paginated(self, path: str, params: dict[str, Any]) -> RawResponse: ...
+    def get_status(self, path: str, allow_status: tuple[int, ...] = (403, 404)
+                   ) -> RawResponse: ...
 
 
 class ReadOnlyClient:
@@ -64,15 +67,17 @@ class ReadOnlyClient:
             timeout=30.0,
         )
 
-    def request(self, method: str, url: str, **kw: Any) -> httpx.Response:
+    def request(self, method: str, url: str, allow_status: tuple[int, ...] = (),
+                **kw: Any) -> httpx.Response:
         if method.upper() != "GET":
             raise ReadOnlyViolation(f"blocked non-GET GitHub request: {method} {url}")
         resp = self._client.request("GET", url, **kw)
-        resp.raise_for_status()
+        if resp.status_code not in allow_status:
+            resp.raise_for_status()
         return resp
 
-    def get(self, url: str, **kw: Any) -> httpx.Response:
-        return self.request("GET", url, **kw)
+    def get(self, url: str, allow_status: tuple[int, ...] = (), **kw: Any) -> httpx.Response:
+        return self.request("GET", url, allow_status, **kw)
 
 
 class LiveGitHubTransport:
@@ -89,6 +94,17 @@ class LiveGitHubTransport:
 
     def audit_log_history_start(self) -> datetime:
         return datetime.now(UTC) - timedelta(days=AUDIT_LOG_RETENTION_DAYS)
+
+    def get_status(self, path: str, allow_status: tuple[int, ...] = (403, 404)) -> RawResponse:
+        """One GET whose 403/404 answer is evidence (e.g. "Branch not protected").
+        Raw output: {"status": <HTTP status>, "body": <JSON body>}."""
+        started = datetime.now(UTC)
+        resp = self.client.get(path, allow_status)
+        completed = datetime.now(UTC)
+        return RawResponse(
+            raw=json_bytes({"status": resp.status_code, "body": resp.json()}),
+            call=f"GET {path} (HTTP {resp.status_code})", parameters={},
+            started_at=started, completed_at=completed, source_as_of=completed)
 
     def get_paginated(self, path: str, params: dict[str, Any]) -> RawResponse:
         started = datetime.now(UTC)
@@ -157,6 +173,14 @@ class FixtureGitHubTransport:
         if self._audit_start is None:
             raise RuntimeError("fixture.yaml has no audit_log_history_start")
         return self._audit_start
+
+    def get_status(self, path: str, allow_status: tuple[int, ...] = (403, 404)) -> RawResponse:
+        raw = (self._dir / fixture_name(path, {})).read_bytes()
+        now = datetime.now(UTC)
+        return RawResponse(raw=raw, call=f"GET {path} (HTTP {json.loads(raw)['status']})",
+                           parameters={}, started_at=now, completed_at=now,
+                           source_as_of=self._captured_at,
+                           notes="DEMO: synthetic GitHub response bundled with the tool.")
 
     def get_paginated(self, path: str, params: dict[str, Any]) -> RawResponse:
         fname = fixture_name(path, params)
@@ -412,6 +436,10 @@ class GitHubOrg:
                 if not (start <= when <= end):
                     continue
                 res = tuple(("GitHub::User", str(e[k])) for k in ("user",) if e.get(k))
+                if e.get("repo"):
+                    res += (("GitHub::Repository", str(e["repo"]).rsplit("/", 1)[-1]),)
+                if e.get("branch"):
+                    res += (("GitHub::Branch", str(e["branch"])),)
                 events.append(AuditEvent(
                     event_id=str(e.get("_document_id", "")), event_time=when,
                     event_name=str(e["action"]), event_source="github.com",
@@ -423,5 +451,47 @@ class GitHubOrg:
                            resp.started_at, resp.completed_at, resp.source_as_of, len(events),
                            resp.notes)
         sourced: Sourced[AuditLog] = Sourced(log, ev)
+        self._cache[key] = sourced
+        return sourced
+
+    def branch_settings(self, repo: str, branch: str) -> Sourced[BranchSettings]:
+        """Classic branch protection, effective branch rules and repository rulesets for
+        one branch, captured as one evidence file keyed by request path."""
+        key = f"branch:{repo}:{branch}"
+        if key in self._cache:
+            hit = self._cache[key]
+            self.store.tag_active(hit.evidence)
+            return hit
+        base = f"/repos/{self.org_name}/{repo}"
+        calls = [f"{base}/branches/{branch}/protection", f"{base}/rules/branches/{branch}",
+                 f"{base}/rulesets"]
+        bundle: dict[str, Any] = {}
+        first: RawResponse | None = None
+        for path in calls:
+            r = self.transport.get_status(path)
+            first = first or r
+            bundle[path] = json.loads(r.raw)
+        listed = bundle[calls[2]]["body"] if bundle[calls[2]]["status"] == 200 else []
+        for rs in listed:
+            path = f"{base}/rulesets/{rs['id']}"
+            bundle[path] = json.loads(self.transport.get_status(path).raw)
+        assert first is not None
+        classic, rules, rulesets = (bundle[c] for c in calls)
+        value = BranchSettings(
+            repo=repo, branch=branch,
+            classic_status=int(classic["status"]),
+            classic=classic["body"] if classic["status"] == 200 else None,
+            rules_status=int(rules["status"]),
+            effective_rules=list(rules["body"]) if rules["status"] == 200 else [],
+            rulesets_status=int(rulesets["status"]),
+            rulesets=[bundle[f"{base}/rulesets/{rs['id']}"]["body"] for rs in listed])
+        ev = self._capture(
+            f"github/repos_{repo}_branch_{branch}_protection.json", json_bytes(bundle),
+            f"GET {len(bundle)} branch protection and ruleset endpoints for {repo}:{branch}; "
+            "responses keyed by path, with HTTP status", {"branch": branch},
+            first.started_at, datetime.now(UTC), first.source_as_of,
+            len(value.effective_rules) + len(value.rulesets) + (1 if value.classic else 0),
+            first.notes)
+        sourced: Sourced[BranchSettings] = Sourced(value, ev)
         self._cache[key] = sourced
         return sourced

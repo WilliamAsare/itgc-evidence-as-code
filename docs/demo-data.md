@@ -32,6 +32,7 @@ control never changes another control's sample.
 | AC-09 | n/a | 1 account logging configuration | Tested in full | All |
 | CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
 | CM-02 | `20261219:CM-02` | 53 changes (same as CM-01) | 25 | 3 of 4 planted CM-02 conditions: `ledger-api#421` (A), `recon-service#128` (B), `ledger-api#442` (C) |
+| CM-03 | n/a | 2 production branches | Tested in full | All |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -65,11 +66,12 @@ pin both outcomes.
 | Root usage log | 1 entry |
 | CloudTrail root activity | 5 events on 2 days |
 | GitHub repositories | 4 (`ledger-api` and `recon-service` tagged `production`; one docs repo, one archived sandbox) |
+| Branch protection | `ledger-api` main by a repository ruleset, `recon-service` main by classic branch protection |
 | Closed pull requests into `main` | 60 (52 merged in the period, 6 merged outside it, 2 closed without merging) |
 | Commits on `main` in the period | 53 (52 squash merges + 1 direct push) |
 | Change tickets | 60 |
 | Pull request records, reviews, commit listings | 52 each (one per merged pull request) |
-| GitHub org audit log | 8 events in the period (2 member additions, 4 removals, 2 other) |
+| GitHub org audit log | 9 events in the period (2 member additions, 4 removals, 1 branch protection override, 2 other) |
 | Access requests | 8 |
 | CloudTrail trails | 3 listed (2 described in us-east-1, 1 single-region in eu-west-1), 2 log buckets, 3 trail configuration events |
 | `ListAccessKeys` | 8 service users, 9 active keys |
@@ -383,3 +385,29 @@ These cases should not be flagged:
   attribute A is complete.
 - The `PutEventSelectors` change on the data-events trail is listed but does
   not affect the trail of record.
+
+### CM-03 Branch protection and deployment configuration
+
+GitHub enforces two mechanisms side by side, classic branch protection and
+rulesets, so CM-03 combines them into the effective protection of each
+production branch before testing it. The two demo repositories use one each:
+
+- `ledger-api` has no classic protection (HTTP 404, "Branch not protected").
+  Its `main` branch is protected by the repository ruleset `main protection`.
+- `recon-service` uses classic branch protection and has no rulesets.
+
+| Branch | Condition | Attribute |
+|---|---|---|
+| `ledger-api` main | The ruleset requires one approval but does not dismiss approvals when new commits are pushed, and does not require approval of the last push. This is the gap behind CM-02's stale approval on `ledger-api#442`. | A |
+| `recon-service` main | Classic protection is not enforced for administrators, and the org audit log shows `protected_branch.policy_override` by `posei-ops` on 2026-06-18 22:41 UTC: the direct push CM-01 and CM-02 flag. | B |
+
+These cases should not be flagged:
+
+- The 404 on `ledger-api`'s classic protection endpoint is evidence that the
+  branch relies on the ruleset, not an error, and the ruleset supplies the
+  protection.
+- Force pushes and deletion are blocked on both branches, and both require
+  status checks.
+- `IPE-CM03-04` finds no protection or ruleset change in the period. The
+  override is a use of a bypass, not a change to the settings, so the settings
+  extracted in December stand for the whole period.

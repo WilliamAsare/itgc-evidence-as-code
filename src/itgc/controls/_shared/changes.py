@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, time
 from typing import TYPE_CHECKING
 
-from itgc.adapters.capabilities import Commit, PullRequest
+from itgc.adapters.capabilities import Commit, PullRequest, Repository
 from itgc.ipe.checks import reconcile_keys
 from itgc.ipe.models import IPECheckResult, Sourced
 
@@ -157,4 +157,23 @@ def branch_history_check(check_id: str, description: str, h: RepoHistory,
         explain=explain,
         detail=detail,
         evidence_refs=refs,
+    )
+
+
+def repo_scope_check(check_id: str, description: str, repositories: Sourced[list[Repository]],
+                     configured: list[str], topic: str) -> IPECheckResult:
+    """Configured production repositories vs repositories tagged with the production topic."""
+    ev = repositories.evidence
+    tagged = [r.name for r in repositories.value if topic in r.topics and not r.archived]
+    return reconcile_keys(
+        check_id=check_id,
+        population="In-scope repositories",
+        description=description,
+        source_a="Configured production repositories (run configuration)",
+        keys_a=configured,
+        source_b=f"GitHub repositories with topic '{topic}' ({ev.evidence_id})",
+        keys_b=tagged,
+        only_in_a_label="Configured, not tagged production (or not found)",
+        only_in_b_label="Tagged production, not in scope",
+        evidence_refs=[ev.evidence_id],
     )
