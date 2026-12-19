@@ -64,6 +64,17 @@ class SLAConfig(_Strict):
     termination_removal_business_days: int = 1
 
 
+class ProvisioningConfig(_Strict):
+    authorized_approvers: list[str] = Field(
+        default_factory=list,
+        description="Emails of system owners who may approve access in addition to the "
+                    "requester's line manager (service accounts need one of these)",
+    )
+    grant_window_days: int = Field(
+        7, description="Days after account creation in which grants count as provisioning"
+    )
+
+
 class AwsConfig(_Strict):
     profile: str | None = None
     region: str = "us-east-1"
@@ -90,6 +101,7 @@ class SourceFiles(_Strict):
     privileged_access_register: Path | None = None
     root_usage_log: Path | None = None
     change_tickets: Path | None = None
+    access_requests: Path | None = None
 
 
 class EngagementInfo(_Strict):
@@ -102,6 +114,8 @@ class RunConfig(_Strict):
     period: AuditPeriod
     sampling: SamplingConfig
     sla: SLAConfig = Field(default_factory=lambda: SLAConfig.model_validate({}))
+    provisioning: ProvisioningConfig = Field(
+        default_factory=lambda: ProvisioningConfig.model_validate({}))
     holidays: list[date] = Field(default_factory=list)
     aws: AwsConfig = Field(default_factory=AwsConfig)
     github: GitHubConfig = Field(default_factory=GitHubConfig)

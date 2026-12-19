@@ -3,3 +3,6 @@ description: Synthetic GitHub organization for Kestrel Ledger, Inc. (fictional).
 org: kestrel-ledger
 token_owner: itgc-audit-reader
 captured_at: '2026-12-19T15:30:34+00:00'
+audit_log_history_start: '2025-06-01T00:00:00+00:00'
+audit_log_history_note: Stands in for audit log streaming retained beyond GitHub's
+  180-day API window.

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable
+from datetime import date, datetime
+from typing import Any
 
 from itgc.adapters.capabilities import (
     AuthorizationSnapshot,
@@ -13,7 +16,7 @@ from itgc.adapters.capabilities import (
     IdentityLink,
 )
 from itgc.ipe.checks import reconcile_keys
-from itgc.ipe.models import IPECheckResult, Sourced
+from itgc.ipe.models import CheckType, Difference, IPECheckResult, Sourced
 
 SERVICE_PATH = "/service/"
 
@@ -101,4 +104,51 @@ def human_users_mapped(
         explain=explain,
         evidence_refs=[users.evidence.evidence_id, idmap.evidence.evidence_id,
                        roster.evidence.evidence_id],
+    )
+
+
+def ticket_export_integrity(
+    check_id: str, population: str, description: str, export: Sourced[list[Any]],
+    id_of: Callable[[Any], str], approver_of: Callable[[Any], str | None],
+    approved_at_of: Callable[[Any], datetime | None], start: date, end: date,
+    from_key: str = "created_from", to_key: str = "created_to",
+) -> IPECheckResult:
+    """Integrity of a client ticketing export (change tickets, access requests).
+
+    The report parameters must cover the audit period, IDs must be unique, and an
+    approval must have both an approver and a time.
+    """
+    ev = export.evidence
+    rows = export.value
+    diffs: list[Difference] = []
+    params = ev.parameters or {}
+    frm, to = params.get(from_key), params.get(to_key)
+    if frm is None or to is None:
+        diffs.append(Difference(key="Extract parameters", side="Window not documented",
+                                detail=f"{from_key} / {to_key} not provided"))
+    else:
+        f, t = date.fromisoformat(str(frm)), date.fromisoformat(str(to))
+        if f > start or t < end:
+            diffs.append(Difference(
+                key="Extract parameters", side="Window does not cover the audit period",
+                detail=f"extract {f} to {t}; period {start} to {end}"))
+    diffs += [Difference(key=k, side="Duplicate ID", detail=f"{n} rows")
+              for k, n in Counter(id_of(r).upper() for r in rows).items() if n > 1]
+    for r in rows:
+        if bool(approver_of(r)) != bool(approved_at_of(r)):
+            diffs.append(Difference(key=id_of(r), side="Approval incomplete",
+                                    detail="approver without time, or time without approver"))
+    bad = {d.key for d in diffs if d.key != "Extract parameters"}
+    return IPECheckResult(
+        check_id=check_id,
+        population=population,
+        check_type=CheckType.INTEGRITY,
+        description=description,
+        source_a=f"Export rows ({ev.evidence_id})",
+        source_b=f"Report parameters and field rules ({ev.evidence_id})",
+        count_a=len(rows),
+        count_b=len(rows),
+        matched=len(rows) - len(bad),
+        differences=diffs,
+        evidence_refs=[ev.evidence_id],
     )

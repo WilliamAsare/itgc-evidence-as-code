@@ -8,6 +8,7 @@ from pathlib import Path
 from itgc.adapters.aws_cloudtrail import CloudTrailAuditLog
 from itgc.adapters.aws_iam import AwsIamDirectory, FixtureAwsTransport, LiveAwsTransport
 from itgc.adapters.capabilities import (
+    AccessRequestSource,
     AccessReviewSource,
     AuditLogSource,
     ChangeTicketSource,
@@ -20,6 +21,7 @@ from itgc.adapters.capabilities import (
     RootUsageLogSource,
 )
 from itgc.adapters.csv_reports import (
+    AccessRequestCsv,
     AccessReviewCsv,
     ChangeTicketCsv,
     CsvReport,
@@ -50,6 +52,7 @@ class SourceBundle:
     privileged_register: PrivilegedRegisterSource | None = None
     root_usage_log: RootUsageLogSource | None = None
     change_tickets: ChangeTicketSource | None = None
+    access_requests: AccessRequestSource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -85,6 +88,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
     pr = _csv(cfg, s.privileged_access_register, store, "client/privileged_access_register.csv")
     ru = _csv(cfg, s.root_usage_log, store, "client/root_usage_log.csv")
     ct = _csv(cfg, s.change_tickets, store, "client/change_tickets.csv")
+    ar = _csv(cfg, s.access_requests, store, "client/access_requests.csv")
     directory = AwsIamDirectory(aws, store)
     return SourceBundle(
         identity=directory,
@@ -97,4 +101,5 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         privileged_register=PrivilegedRegisterCsv(pr) if pr else None,
         root_usage_log=RootUsageLogCsv(ru) if ru else None,
         change_tickets=ChangeTicketCsv(ct) if ct else None,
+        access_requests=AccessRequestCsv(ar) if ar else None,
     )

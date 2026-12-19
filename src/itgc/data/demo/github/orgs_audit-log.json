@@ -1,0 +1,76 @@
+[
+  [
+    {
+      "@timestamp": 1768586700000,
+      "_document_id": "0414fb79dfe23cb9ef015b",
+      "action": "org.remove_member",
+      "actor": "lfischer-kl",
+      "created_at": 1768586700000,
+      "org": "kestrel-ledger",
+      "user": "akowalski"
+    },
+    {
+      "@timestamp": 1770718320000,
+      "_document_id": "8a0f776eaa2c398ee66ccc",
+      "action": "org.add_member",
+      "actor": "lfischer-kl",
+      "created_at": 1770718320000,
+      "org": "kestrel-ledger",
+      "user": "npatel-kl"
+    },
+    {
+      "@timestamp": 1773752400000,
+      "_document_id": "957800c8e1099c72982797",
+      "action": "repo.create",
+      "actor": "wchen-kl",
+      "created_at": 1773752400000,
+      "org": "kestrel-ledger",
+      "repo": "kestrel-ledger/fx-rates-loader"
+    },
+    {
+      "@timestamp": 1777053900000,
+      "_document_id": "f32f28e686ad980b5c4666",
+      "action": "org.remove_member",
+      "actor": "lfischer-kl",
+      "created_at": 1777053900000,
+      "org": "kestrel-ledger",
+      "user": "cduarte"
+    },
+    {
+      "@timestamp": 1778868300000,
+      "_document_id": "a30435bd8b8785bd9c0bd4",
+      "action": "org.remove_member",
+      "actor": "lfischer-kl",
+      "created_at": 1778868300000,
+      "org": "kestrel-ledger",
+      "user": "tnguyen-dev"
+    },
+    {
+      "@timestamp": 1780389900000,
+      "_document_id": "43fcbfede34c4496e2e880",
+      "action": "team.add_member",
+      "actor": "wchen-kl",
+      "created_at": 1780389900000,
+      "org": "kestrel-ledger",
+      "user": "npatel-kl"
+    },
+    {
+      "@timestamp": 1785835800000,
+      "_document_id": "30a4be3efee6eb66ba2c12",
+      "action": "org.add_member",
+      "actor": "wchen-kl",
+      "created_at": 1785835800000,
+      "org": "kestrel-ledger",
+      "user": "dwhitfield-data"
+    },
+    {
+      "@timestamp": 1789149900000,
+      "_document_id": "bc958f8063c8420cd54d03",
+      "action": "org.remove_member",
+      "actor": "lfischer-kl",
+      "created_at": 1789149900000,
+      "org": "kestrel-ledger",
+      "user": "hlindqvist"
+    }
+  ]
+]

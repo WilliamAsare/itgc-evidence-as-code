@@ -285,6 +285,10 @@ class CodeHost(Protocol):
         """Pull request numbers associated with each commit (empty: pushed directly)."""
         ...
 
+    def org_audit_log(self, start: datetime, end: datetime) -> Sourced[AuditLog]:
+        """Organization audit log events in the window; resources carry the affected user."""
+        ...
+
 
 # --------------------------------------------------------------------------
 # Change management (client-provided ticketing export)
@@ -306,6 +310,24 @@ class ChangeTicket:
 
 class ChangeTicketSource(Protocol):
     def tickets(self) -> Sourced[list[ChangeTicket]]: ...
+
+
+@dataclass(frozen=True)
+class AccessRequest:
+    request_id: str
+    system: str  # AWS, GitHub
+    account_name: str
+    account_type: str  # human, service, external
+    requested_for_email: str
+    access_requested: tuple[str, ...]  # e.g. group:Engineering, policy:X, role:member
+    requested_at: datetime
+    approved_by_email: str | None
+    approved_at: datetime | None
+    status: str
+
+
+class AccessRequestSource(Protocol):
+    def requests(self) -> Sourced[list[AccessRequest]]: ...
 
 
 # --------------------------------------------------------------------------

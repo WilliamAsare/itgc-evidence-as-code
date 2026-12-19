@@ -750,6 +750,7 @@ def generate(out: Path | None = None) -> None:
     generate_headcount(people)
     generate_ac03(people)
     generate_cm01(people)
+    generate_ac04(people)
 
     print(f"wrote demo data to {OUT}")
     print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
@@ -845,6 +846,7 @@ def generate_cloudtrail(people: list[Person], by_handle: dict[str, Person]) -> N
             at = datetime(r.deleted.year, r.deleted.month, r.deleted.day, 17, 0, tzinfo=UTC)
             events.append(_event("DeleteRole", "iam.amazonaws.com", at, "svc-terraform", False,
                                  [("AWS::IAM::Role", r.name)], {"roleName": r.name}))
+    events += provisioning_events(people, by_handle)
     # LookupEvents returns newest first.
     events.sort(key=lambda e: e["EventTime"], reverse=True)
     write("aws/cloudtrail/LookupEvents_EventSource_iam.amazonaws.com.json",
@@ -884,6 +886,9 @@ def generate_github(people: list[Person]) -> None:
         "org": GITHUB_ORG,
         "token_owner": "itgc-audit-reader",
         "captured_at": (CAPTURED_AT + timedelta(seconds=20)).isoformat(),
+        "audit_log_history_start": "2025-06-01T00:00:00+00:00",
+        "audit_log_history_note": (
+            "Stands in for audit log streaming retained beyond GitHub's 180-day API window."),
     }))
 
 
@@ -1204,6 +1209,137 @@ def generate_cm01(people: list[Person]) -> None:
                        "created_to": "2026-12-18", "statuses": "all", "timezone": "UTC"},
         "generated_by": f"marcus.okafor@{DOMAIN}",
         "generated_at": "2026-12-18T20:10:00+00:00",
+        "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }))
+
+
+# ---------------------------------------------------------------------------
+# AC-04 sources: provisioning grants, GitHub org audit log, access requests
+# ---------------------------------------------------------------------------
+
+# Grants made when each in-period account was provisioned (CloudTrail).
+# AC-04 attribute D: n.patel was also given DataEngineering, which was not requested,
+# and removed again on 2026-03-02 (current-state IAM no longer shows it).
+PROVISIONING_GRANTS: dict[str, list[tuple[str, str]]] = {
+    "n.patel": [("group", "Engineering"), ("group", "DataEngineering")],
+    "e.morrison": [("group", "FinanceReporting")],
+    "d.whitfield": [("group", "DataEngineering")],
+    "y.tanaka": [("group", "Engineering")],
+    "svc-recon-batch": [("policy", "ReconBatchRuntime")],
+    "ext.vendor-dba": [("policy", "ReadOnlyAccess")],
+}
+UNREQUESTED_REMOVED = ("n.patel", "DataEngineering", ts(2026, 3, 2, 11, 40))
+# An external contractor account created and deleted inside the period: it is absent
+# from ListUsers and enters the population only through CloudTrail.
+EXTERNAL_ACCOUNT = ("ext.vendor-dba", ts(2026, 1, 5, 13, 10), ts(2026, 2, 20, 17, 30))
+
+# GitHub org membership changes (org audit log).
+GITHUB_ADDS = {"npatel-kl": (ts(2026, 2, 10, 10, 12), "lfischer-kl"),
+               "dwhitfield-data": (ts(2026, 8, 4, 9, 30), "wchen-kl")}
+
+# (id, system, account, type, requested_for handle or email, access, requested,
+#  approver handle or None, approved, status)
+ACCESS_REQUESTS = [
+    ("AR-3101", "AWS", "n.patel", "human", "n.patel", "group:Engineering",
+     ts(2026, 2, 4, 16), "w.chen", ts(2026, 2, 5, 15), "Fulfilled"),
+    ("AR-3102", "GitHub", "npatel-kl", "human", "n.patel", "role:member",
+     ts(2026, 2, 4, 16, 5), "w.chen", ts(2026, 2, 5, 15, 2), "Fulfilled"),
+    ("AR-3104", "AWS", "ext.vendor-dba", "external", "dba.contractor@vendor.example",
+     "policy:ReadOnlyAccess", ts(2025, 12, 29, 10), "m.okafor", ts(2026, 1, 2, 9, 30),
+     "Closed"),
+    # AC-04 attribute C: approved by a peer, not the line manager or a system owner.
+    ("AR-3115", "AWS", "e.morrison", "human", "e.morrison", "group:FinanceReporting",
+     ts(2026, 5, 12, 14), "h.kim", ts(2026, 5, 14, 11), "Fulfilled"),
+    ("AR-3121", "AWS", "t.baker", "human", "t.baker", "group:Admins",
+     ts(2026, 6, 8, 9), None, None, "Rejected"),
+    # AC-04 attribute B: approved the morning after the account was created.
+    ("AR-3130", "AWS", "d.whitfield", "human", "d.whitfield", "group:DataEngineering",
+     ts(2026, 7, 30, 12), "q.zhang", ts(2026, 8, 4, 10, 5), "Fulfilled"),
+    # AC-04 attribute A: no request for GitHub dwhitfield-data.
+    ("AR-3134", "AWS", "svc-recon-batch", "service", "q.zhang", "policy:ReconBatchRuntime",
+     ts(2026, 9, 10, 15), "m.okafor", ts(2026, 9, 14, 16), "Fulfilled"),
+    ("AR-3150", "AWS", "y.tanaka", "human", "y.tanaka", "group:Engineering",
+     ts(2026, 10, 27, 10), "w.chen", ts(2026, 10, 29, 9), "Fulfilled"),
+]
+
+
+def provisioning_events(people: list[Person], by_handle: dict[str, Person]) -> list[dict[str, Any]]:
+    created = {p.iam: p.iam_created for p in people if p.iam and p.iam_created}
+    created.update({s.name: s.created for s in SERVICE_USERS})
+    name, made, gone = EXTERNAL_ACCOUNT
+    created[name] = made
+    evs = [
+        _event("CreateUser", "iam.amazonaws.com", made, "m.okafor", False,
+               [("AWS::IAM::User", name)], {"userName": name, "path": "/external/"}),
+        _event("DeleteUser", "iam.amazonaws.com", gone, "m.okafor", False,
+               [("AWS::IAM::User", name)], {"userName": name}),
+    ]
+    for user, grants in PROVISIONING_GRANTS.items():
+        actor = "svc-terraform" if user.startswith("svc-") else "m.okafor"
+        for i, (kind, target) in enumerate(grants):
+            at = created[user] + timedelta(minutes=2 + i)
+            if kind == "group":
+                evs.append(_event("AddUserToGroup", "iam.amazonaws.com", at, actor, False,
+                                  [("AWS::IAM::Group", target), ("AWS::IAM::User", user)],
+                                  {"groupName": target, "userName": user}))
+            else:
+                arn = (AWS if target in ("ReadOnlyAccess",) else CUST) + target
+                evs.append(_event("AttachUserPolicy", "iam.amazonaws.com", at, actor, False,
+                                  [("AWS::IAM::Policy", arn), ("AWS::IAM::User", user)],
+                                  {"policyArn": arn, "userName": user}))
+    user, group, at = UNREQUESTED_REMOVED
+    evs.append(_event("RemoveUserFromGroup", "iam.amazonaws.com", at, "m.okafor", False,
+                      [("AWS::IAM::Group", group), ("AWS::IAM::User", user)],
+                      {"groupName": group, "userName": user}))
+    return evs
+
+
+def _ms(d: datetime) -> int:
+    return int(d.timestamp() * 1000)
+
+
+def generate_ac04(people: list[Person]) -> None:
+    by_handle = {p.handle: p for p in people}
+    by_login = {p.github: p for p in people if p.github}
+    events: list[tuple[datetime, str, str, str]] = []  # (when, action, actor, user)
+    for login, (at, actor) in GITHUB_ADDS.items():
+        events.append((at, "org.add_member", actor, login))
+    for login, p in sorted(by_login.items()):
+        if p.term and PERIOD_START <= p.term <= PERIOD_END and p.iam not in GITHUB_NOT_REMOVED:
+            events.append((datetime(p.term.year, p.term.month, p.term.day, 18, 5, tzinfo=UTC),
+                           "org.remove_member", "lfischer-kl", login))
+    events.append((ts(2026, 3, 17, 13), "repo.create", "wchen-kl", ""))
+    events.append((ts(2026, 6, 2, 8, 45), "team.add_member", "wchen-kl", "npatel-kl"))
+    events.sort()
+    out = []
+    for at, action, actor, user in events:
+        e: dict[str, Any] = {"@timestamp": _ms(at), "action": action, "actor": actor,
+                             "org": GITHUB_ORG, "created_at": _ms(at),
+                             "_document_id": _sha("audit", at.isoformat(), action, user)[:22]}
+        if user:
+            e["user"] = user
+        if action == "repo.create":
+            e["repo"] = f"{GITHUB_ORG}/fx-rates-loader"
+        out.append(e)
+    write("github/orgs_audit-log.json", json_bytes([out]))
+
+    def mail(who: str) -> str:
+        return who if "@" in who else by_handle[who].email
+
+    rows = [[rid, system, acct, kind, mail(who), access, iso(req),
+             mail(appr) if appr else "", iso(at) if at else "", status]
+            for rid, system, acct, kind, who, access, req, appr, at, status in ACCESS_REQUESTS]
+    write("client/access_requests.csv", csv_bytes(
+        ["request_id", "system", "account_name", "account_type", "requested_for_email",
+         "access_requested", "requested_at", "approved_by_email", "approved_at", "status"],
+        rows))
+    write("client/access_requests.csv.meta.yaml", yaml_bytes({
+        "report_name": "Access requests, all statuses",
+        "source_system": "IT service management tool, access request catalog (synthetic)",
+        "parameters": {"catalog_item": "System access", "created_from": "2025-07-01",
+                       "created_to": "2026-12-18", "statuses": "all", "timezone": "UTC"},
+        "generated_by": f"marcus.okafor@{DOMAIN}",
+        "generated_at": "2026-12-18T20:20:00+00:00",
         "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
     }))
 

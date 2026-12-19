@@ -33,7 +33,7 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
-    assert {"AC-01", "AC-02", "AC-03", "CM-01"} <= set(controls)
+    assert {"AC-01", "AC-02", "AC-03", "AC-04", "CM-01"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -187,11 +187,33 @@ def test_demo_cm01_full_population_finds_outside_sample(demo_run_full: RunResult
     assert [t.occurrence.key for t in emergency] == ["recon-service#136"]
 
 
+AC04_FINDINGS = {
+    ("B", "AWS user:d.whitfield"),           # approved the morning after creation
+    ("C", "AWS user:e.morrison"),            # approved by a peer
+    ("D", "AWS user:n.patel"),               # DataEngineering granted, not requested
+    ("A", "GitHub member:dwhitfield-data"),  # no request
+    ("B", "GitHub member:dwhitfield-data"),
+}
+
+
+def test_demo_ac04(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "AC-04")
+    assert not cr.ipe_exceptions
+    assert {o.key for o in cr.occurrences} == {
+        "AWS user:d.whitfield", "AWS user:e.morrison", "AWS user:ext.vendor-dba",
+        "AWS user:n.patel", "AWS user:svc-recon-batch", "GitHub member:dwhitfield-data",
+        "GitHub member:npatel-kl"}
+    assert cr.sample is not None and len(cr.sample.items) == 7  # population <= 25
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == AC04_FINDINGS
+    created = next(r for r in cr.ipe_results if r.check_id == "IPE-AC04-01")
+    assert [(d.key, d.explained) for d in created.differences] == [("ext.vendor-dba", True)]
+
+
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:
     paths = [e.raw_path for e in demo_run.ctx.store.records]
     assert len(paths) == len(set(paths))
     users = next(e for e in demo_run.ctx.store.records if e.raw_path.endswith("ListUsers.json"))
-    assert users.controls == ["AC-01", "AC-02", "AC-03"]
+    assert users.controls == ["AC-01", "AC-02", "AC-03", "AC-04"]
 
 
 def test_cli_demo_and_verify(tmp_path: Path) -> None:

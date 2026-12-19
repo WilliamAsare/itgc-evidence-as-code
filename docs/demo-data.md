@@ -24,6 +24,7 @@ control never changes another control's sample.
 | AC-01 | `20261219:AC-01` | 4 reviews | UAR-FY26-Q3, UAR-FY26-Q4 | Self-review (Q3), unactioned revokes (Q3, Q4) |
 | AC-02 | n/a | 9 terminations | All 9 (population does not exceed 25) | All |
 | AC-03 | n/a | 11 privileged principals | All 11 (tested in full) | All |
+| AC-04 | n/a | 7 new accounts | All 7 (population does not exceed 25) | All |
 | CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
@@ -50,7 +51,7 @@ pin both outcomes.
 | Identity correlation register | 43 rows |
 | Access reviews | 4 quarterly campaigns, 220 line items |
 | Payroll headcount roll-forward | 1 row (FY2026) |
-| CloudTrail IAM change events | 25 (`LookupEvents` EventSource=iam), plus one activity query per terminated IAM user |
+| CloudTrail IAM change events | 35 (`LookupEvents` EventSource=iam: creations, deletions, provisioning grants), plus one activity query per terminated IAM user |
 | GitHub org members | 24 (3 owners, none with 2FA disabled) |
 | Privileged access register | 8 entries |
 | Root usage log | 1 entry |
@@ -59,6 +60,8 @@ pin both outcomes.
 | Closed pull requests into `main` | 60 (52 merged in the period, 6 merged outside it, 2 closed without merging) |
 | Commits on `main` in the period | 53 (52 squash merges + 1 direct push) |
 | Change tickets | 60 |
+| GitHub org audit log | 8 events in the period (2 member additions, 4 removals, 2 other) |
+| Access requests | 8 |
 
 The CloudTrail fixture assumes event history from 2025-09-01. That stands in
 for an organization trail queried through CloudTrail Lake. Live
@@ -129,6 +132,41 @@ These cases should pass:
 - Root has MFA and no access keys.
 - `OrganizationAccountAccessRole` and `break-glass-admin` require MFA in their trust policies.
 - No GitHub owner has 2FA disabled.
+
+### AC-04 New user provisioning
+
+The population is every account created in the period. It is built from the
+systems, not from the request log, so an account created without a request is
+still found:
+
+- IAM users with a create date in the period, plus users created and since
+  deleted, which are found through CloudTrail `CreateUser`;
+- GitHub members added in the period, per the organization audit log.
+
+That gives 7 accounts, all tested.
+
+| Account | Condition | Attribute |
+|---|---|---|
+| AWS `d.whitfield` | Created 2026-08-03 16:21; request AR-3130 approved 2026-08-04 10:05 | B |
+| AWS `e.morrison` | Request AR-3115 approved by Hannah Kim, a peer. The line manager is Grace Lee, and Hannah Kim is not a system owner. | C |
+| AWS `n.patel` | Request AR-3101 approved `group:Engineering`, but provisioning also added `DataEngineering`. It was removed on 2026-03-02, so current IAM doesn't show it; only CloudTrail does. | D |
+| GitHub `dwhitfield-data` | Added to the organization 2026-08-04 with no access request | A, B |
+
+These cases should not be flagged:
+
+- `ext.vendor-dba` is an external account created 2026-01-05 and deleted
+  2026-02-20. It is absent from `ListUsers` and enters the population through
+  CloudTrail; IPE-AC04-01 records it as an explained difference. A system owner
+  approved it before creation.
+- `svc-recon-batch` is a service account approved by a system owner.
+- `npatel-kl` was approved by the line manager before being added.
+- `y.tanaka` (created 2026-11-02) is outside the period. Rejected request
+  AR-3121 is listed for information only.
+
+The GitHub fixture assumes audit log history from 2025-06-01. That stands in
+for audit log streaming. The live API keeps about 180 days, so a live run over
+a full year raises IPE-AC04-03, the same way CloudTrail `LookupEvents` raises
+IPE-AC02-06.
 
 ### CM-01 Change authorization and testing
 

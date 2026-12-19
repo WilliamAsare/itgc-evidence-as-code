@@ -17,6 +17,25 @@
         "Username": "l.fischer"
       },
       {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"999a8d64-765e-7688-f81e-987038684f87\",\"eventName\":\"AddUserToGroup\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-11-02T15:17:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"groupName\":\"Engineering\",\"userName\":\"y.tanaka\"},\"sourceIPAddress\":\"203.0.113.154\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "999a8d64-765e-7688-f81e-987038684f87",
+        "EventName": "AddUserToGroup",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-11-02T15:17:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "Engineering",
+            "ResourceType": "AWS::IAM::Group"
+          },
+          {
+            "ResourceName": "y.tanaka",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
         "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"70941577-65fc-03b5-c2be-b84e06a0ef5e\",\"eventName\":\"CreateUser\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-11-02T15:15:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"y.tanaka\"},\"sourceIPAddress\":\"203.0.113.113\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
         "EventId": "70941577-65fc-03b5-c2be-b84e06a0ef5e",
         "EventName": "CreateUser",
@@ -42,6 +61,25 @@
           {
             "ResourceName": "legacy-etl-role",
             "ResourceType": "AWS::IAM::Role"
+          }
+        ],
+        "Username": "svc-terraform"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"f3723b25-b285-5dd3-46c0-e11c0ded3563\",\"eventName\":\"AttachUserPolicy\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-09-15T18:04:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"policyArn\":\"arn:aws:iam::210987654321:policy/ReconBatchRuntime\",\"userName\":\"svc-recon-batch\"},\"sourceIPAddress\":\"203.0.113.244\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/svc-terraform\",\"type\":\"IAMUser\",\"userName\":\"svc-terraform\"}}",
+        "EventId": "f3723b25-b285-5dd3-46c0-e11c0ded3563",
+        "EventName": "AttachUserPolicy",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-09-15T18:04:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "arn:aws:iam::210987654321:policy/ReconBatchRuntime",
+            "ResourceType": "AWS::IAM::Policy"
+          },
+          {
+            "ResourceName": "svc-recon-batch",
+            "ResourceType": "AWS::IAM::User"
           }
         ],
         "Username": "svc-terraform"
@@ -122,6 +160,25 @@
         "Username": "m.okafor"
       },
       {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"3c577ecd-ba92-6b97-11f0-b5b30ee55394\",\"eventName\":\"AddUserToGroup\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-08-03T16:23:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"groupName\":\"DataEngineering\",\"userName\":\"d.whitfield\"},\"sourceIPAddress\":\"203.0.113.61\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "3c577ecd-ba92-6b97-11f0-b5b30ee55394",
+        "EventName": "AddUserToGroup",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-08-03T16:23:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "DataEngineering",
+            "ResourceType": "AWS::IAM::Group"
+          },
+          {
+            "ResourceName": "d.whitfield",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
         "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"df218b31-ca83-fbbd-1c15-316148079136\",\"eventName\":\"CreateUser\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-08-03T16:21:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"d.whitfield\"},\"sourceIPAddress\":\"203.0.113.224\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
         "EventId": "df218b31-ca83-fbbd-1c15-316148079136",
         "EventName": "CreateUser",
@@ -165,6 +222,25 @@
           }
         ],
         "Username": "o.reyes"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"b6c363c9-cf6b-d7c6-9e5f-a32083949e91\",\"eventName\":\"AddUserToGroup\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-05-18T13:32:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"groupName\":\"FinanceReporting\",\"userName\":\"e.morrison\"},\"sourceIPAddress\":\"203.0.113.183\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "b6c363c9-cf6b-d7c6-9e5f-a32083949e91",
+        "EventName": "AddUserToGroup",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-05-18T13:32:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "FinanceReporting",
+            "ResourceType": "AWS::IAM::Group"
+          },
+          {
+            "ResourceName": "e.morrison",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
       },
       {
         "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"8f4735af-eedb-9176-e201-87f4a5cd6d89\",\"eventName\":\"CreateUser\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-05-18T13:30:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"e.morrison\"},\"sourceIPAddress\":\"203.0.113.144\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
@@ -272,6 +348,78 @@
         "Username": "m.okafor"
       },
       {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"cd265e9e-692d-233d-2251-7d3c6add4ef0\",\"eventName\":\"RemoveUserFromGroup\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-03-02T11:40:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"groupName\":\"DataEngineering\",\"userName\":\"n.patel\"},\"sourceIPAddress\":\"203.0.113.206\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "cd265e9e-692d-233d-2251-7d3c6add4ef0",
+        "EventName": "RemoveUserFromGroup",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-03-02T11:40:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "DataEngineering",
+            "ResourceType": "AWS::IAM::Group"
+          },
+          {
+            "ResourceName": "n.patel",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"72b31a47-6b9a-b22d-e762-99e252d744de\",\"eventName\":\"DeleteUser\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-02-20T17:30:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"ext.vendor-dba\"},\"sourceIPAddress\":\"203.0.113.115\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "72b31a47-6b9a-b22d-e762-99e252d744de",
+        "EventName": "DeleteUser",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-02-20T17:30:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "ext.vendor-dba",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"8dc2e57b-4613-2a14-49e8-198e828b7b74\",\"eventName\":\"AddUserToGroup\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-02-09T14:05:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"groupName\":\"DataEngineering\",\"userName\":\"n.patel\"},\"sourceIPAddress\":\"203.0.113.142\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "8dc2e57b-4613-2a14-49e8-198e828b7b74",
+        "EventName": "AddUserToGroup",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-02-09T14:05:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "DataEngineering",
+            "ResourceType": "AWS::IAM::Group"
+          },
+          {
+            "ResourceName": "n.patel",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"ee56ba7c-5c1a-0cf0-7b36-832a764d2f0f\",\"eventName\":\"AddUserToGroup\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-02-09T14:04:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"groupName\":\"Engineering\",\"userName\":\"n.patel\"},\"sourceIPAddress\":\"203.0.113.239\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "ee56ba7c-5c1a-0cf0-7b36-832a764d2f0f",
+        "EventName": "AddUserToGroup",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-02-09T14:04:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "Engineering",
+            "ResourceType": "AWS::IAM::Group"
+          },
+          {
+            "ResourceName": "n.patel",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
         "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"f91ed9f9-27eb-a87e-f9fb-e6f07400d45e\",\"eventName\":\"CreateUser\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-02-09T14:02:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"n.patel\"},\"sourceIPAddress\":\"203.0.113.250\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
         "EventId": "f91ed9f9-27eb-a87e-f9fb-e6f07400d45e",
         "EventName": "CreateUser",
@@ -341,6 +489,40 @@
         "Resources": [
           {
             "ResourceName": "k.brennan",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"ba3ec2bf-531c-97f2-660a-88cb87828c70\",\"eventName\":\"AttachUserPolicy\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-01-05T13:12:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"policyArn\":\"arn:aws:iam::aws:policy/ReadOnlyAccess\",\"userName\":\"ext.vendor-dba\"},\"sourceIPAddress\":\"203.0.113.187\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "ba3ec2bf-531c-97f2-660a-88cb87828c70",
+        "EventName": "AttachUserPolicy",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-01-05T13:12:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "arn:aws:iam::aws:policy/ReadOnlyAccess",
+            "ResourceType": "AWS::IAM::Policy"
+          },
+          {
+            "ResourceName": "ext.vendor-dba",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"013292e2-c03f-c4ce-f3d6-21e903cbf6c9\",\"eventName\":\"CreateUser\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-01-05T13:10:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"path\":\"/external/\",\"userName\":\"ext.vendor-dba\"},\"sourceIPAddress\":\"203.0.113.2\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "013292e2-c03f-c4ce-f3d6-21e903cbf6c9",
+        "EventName": "CreateUser",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-01-05T13:10:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "ext.vendor-dba",
             "ResourceType": "AWS::IAM::User"
           }
         ],

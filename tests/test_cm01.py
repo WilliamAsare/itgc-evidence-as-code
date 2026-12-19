@@ -259,7 +259,7 @@ def test_ipe_ticket_window_and_consistency(demo_cfg: RunConfig, ctx: RunContext)
               tickets=[ticket("CHG-1"), ticket("CHG-1"), ticket("CHG-2", approved=None)])
     r = _ipe(p, ctx)["IPE-CM01-03"]
     assert {d.side for d in r.unexplained} == {
-        "Window does not cover the audit period", "Duplicate ticket ID", "Approval incomplete"}
+        "Window does not cover the audit period", "Duplicate ID", "Approval incomplete"}
 
 
 # ---------------------------------------------------------------- adapters

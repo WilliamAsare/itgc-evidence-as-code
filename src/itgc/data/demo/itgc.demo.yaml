@@ -19,6 +19,12 @@ sla:
   access_review_removal_business_days: 5
   termination_removal_business_days: 1
 
+provisioning:
+  authorized_approvers:
+    - marcus.okafor@kestrelledger.example
+    - lena.fischer@kestrelledger.example
+  grant_window_days: 7
+
 holidays:
   - 2025-11-27
   - 2025-11-28
@@ -50,3 +56,4 @@ sources:
   privileged_access_register: client/privileged_access_register.csv
   root_usage_log: client/root_usage_log.csv
   change_tickets: client/change_tickets.csv
+  access_requests: client/access_requests.csv

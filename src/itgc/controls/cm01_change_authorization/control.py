@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import re
-from collections import Counter
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time
+from datetime import UTC, datetime, time
 from functools import cached_property
 from typing import TYPE_CHECKING
 
@@ -18,11 +17,12 @@ from itgc.adapters.capabilities import (
     PullRequest,
     Repository,
 )
+from itgc.controls._shared.ipe_common import ticket_export_integrity
 from itgc.controls.base import Control
 from itgc.engine.models import AttributeResult, Occurrence, Result, Table
 from itgc.engine.registry import register_control
 from itgc.ipe.checks import reconcile_keys
-from itgc.ipe.models import CheckType, Difference, IPECheckResult, Sourced
+from itgc.ipe.models import IPECheckResult, Sourced
 
 if TYPE_CHECKING:
     from itgc.adapters.sources import SourceBundle
@@ -233,41 +233,10 @@ class CM01ChangeAuthorization(Control[CM01Populations]):
         )
 
     def _ipe_ticket_extract(self, pops: CM01Populations) -> IPECheckResult:
-        ev = pops.tickets.evidence
-        tickets = pops.tickets.value
-        diffs: list[Difference] = []
-        params = ev.parameters or {}
-        frm, to = params.get("created_from"), params.get("created_to")
-        if frm is None or to is None:
-            diffs.append(Difference(key="Extract parameters", side="Window not documented",
-                                    detail="created_from / created_to not provided"))
-        else:
-            f, t = date.fromisoformat(str(frm)), date.fromisoformat(str(to))
-            if f > pops.period.start or t < pops.period.end:
-                diffs.append(Difference(
-                    key="Extract parameters", side="Window does not cover the audit period",
-                    detail=f"extract {f} to {t}; period {pops.period.start} to "
-                           f"{pops.period.end}"))
-        diffs += [Difference(key=k, side="Duplicate ticket ID", detail=f"{n} rows")
-                  for k, n in Counter(t.ticket_id.upper() for t in tickets).items() if n > 1]
-        for tk in tickets:
-            if bool(tk.approved_by_email) != bool(tk.approved_at):
-                diffs.append(Difference(key=tk.ticket_id, side="Approval incomplete",
-                                        detail="approver without time, or time without approver"))
-        bad = {d.key for d in diffs if d.key != "Extract parameters"}
-        return IPECheckResult(
-            check_id="IPE-CM01-03",
-            population="Change ticket export",
-            check_type=CheckType.INTEGRITY,
-            description=self.definition.ipe_checks[2].description,
-            source_a=f"Change ticket export rows ({ev.evidence_id})",
-            source_b=f"Report parameters and field rules ({ev.evidence_id})",
-            count_a=len(tickets),
-            count_b=len(tickets),
-            matched=len(tickets) - len(bad),
-            differences=diffs,
-            evidence_refs=[ev.evidence_id],
-        )
+        return ticket_export_integrity(
+            "IPE-CM01-03", "Change ticket export", self.definition.ipe_checks[2].description,
+            pops.tickets, lambda t: t.ticket_id, lambda t: t.approved_by_email,
+            lambda t: t.approved_at, pops.period.start, pops.period.end)
 
     # -------------------------------------------------------------- population
     def occurrences(self, pops: CM01Populations, ctx: RunContext) -> list[Occurrence]:

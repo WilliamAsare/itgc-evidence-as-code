@@ -1,0 +1,125 @@
+control_id: AC-04
+title: New user provisioning
+domain: Access to programs and data
+objective: >-
+  New access to the in-scope AWS production account and GitHub organization is requested,
+  approved by an appropriate approver before it is granted, and matches what was approved.
+risk: >-
+  Access is granted without authorization, or beyond what was authorized, allowing
+  unauthorized changes to financial data, infrastructure or source code.
+frequency: recurring
+nature: IT-dependent manual
+control_type: Preventive
+key_control: true
+control_owner: IT Manager
+tested_in_full: false
+
+population:
+  description: >-
+    Every account created during the audit period: AWS IAM users created in the period
+    (per ListUsers, plus users created and since deleted, per CloudTrail CreateUser
+    events) and GitHub organization members added in the period (per the organization
+    audit log). The population is built from the systems, not from the request log, so
+    accounts created without a request are included.
+  sources:
+    - "AWS IAM: ListUsers (create dates)"
+    - "AWS CloudTrail: LookupEvents EventSource=iam.amazonaws.com (CreateUser, DeleteUser, grants)"
+    - "GitHub: GET /orgs/{org}/audit-log (org.add_member, org.remove_member), /orgs/{org}/members"
+    - "Access request export (client-provided)"
+    - "HR worker roster and identity correlation register (client-provided)"
+  sampling_unit: Account created in the period
+  scope_exclusions:
+    - >-
+      IAM roles are not accounts and are not provisioned to individuals; changes to roles
+      are covered by the change controls. Access added to existing accounts after the
+      provisioning window is covered by the user access review (AC-01).
+    - >-
+      Access granted is the set of groups and managed policies granted to the account in
+      CloudTrail within the provisioning window after creation (configurable, default 7
+      days). For GitHub it is the member's organization role (member or owner) at extraction.
+
+test_procedures:
+  - >-
+    Built the population of new accounts from ListUsers create dates, CloudTrail CreateUser
+    events and the GitHub organization audit log, and validated it (see IPE Validation).
+  - >-
+    For each selected account, agreed the account to an approved request in the access
+    request export.
+  - Compared the approval timestamp to the account creation timestamp.
+  - >-
+    Compared the approver to the requester's line manager per the HR roster and to the
+    configured system owners; for service and external accounts, required a system owner.
+  - >-
+    Compared the access granted during provisioning (CloudTrail grants; GitHub role) to the
+    access approved on the request.
+
+attributes:
+  - id: A
+    name: Approved request exists
+    description: The account was requested through the access request process.
+    criteria: >-
+      A request for the same system and account name exists in the export with an approver
+      and approval time, and it was not rejected or cancelled.
+    procedure: Agree the account to the access request export.
+    automated: true
+  - id: B
+    name: Approved before creation
+    description: Approval was obtained before the account was created.
+    criteria: The request approval timestamp is earlier than the account creation timestamp.
+    procedure: Compare approval time to the CreateUser / org.add_member time.
+    automated: true
+  - id: C
+    name: Approver is appropriate
+    description: The approver has authority to approve the access.
+    criteria: >-
+      For people, the approver is the requester's line manager per the HR roster or a
+      configured system owner, and is not the requester. For service and external accounts,
+      the approver is a configured system owner.
+    procedure: Compare the approver to the HR roster and the configured system owners.
+    automated: true
+  - id: D
+    name: Access granted matches access approved
+    description: The account received only the access that was approved.
+    criteria: Every group, policy or role granted at provisioning appears on the approved request.
+    procedure: Compare provisioning grants (CloudTrail; GitHub role) to the requested access.
+    automated: true
+
+ipe_checks:
+  - id: IPE-AC04-01
+    type: Completeness
+    description: >-
+      IAM users created in the period per ListUsers reconcile to CloudTrail CreateUser
+      events in the period; accounts created and since deleted are added to the population.
+    alternative_procedures:
+      - Obtain CloudTrail log files from the trail's S3 bucket for the period and reperform; inquire about any account without a CreateUser event.
+  - id: IPE-AC04-02
+    type: Completeness
+    description: The CloudTrail event history used covers the full audit period.
+    alternative_procedures:
+      - Obtain CloudTrail log files for the period from the trail's S3 bucket (or CloudTrail Lake) and reperform.
+  - id: IPE-AC04-03
+    type: Completeness
+    description: The GitHub organization audit log used covers the full audit period.
+    alternative_procedures:
+      - Obtain the organization's streamed audit log (SIEM or storage export) for the period and reperform.
+  - id: IPE-AC04-04
+    type: Integrity
+    description: >-
+      Members added in the period per the audit log and not later removed are current
+      organization members, so the audit log and the member list agree.
+    alternative_procedures:
+      - Re-extract the audit log and member list in the same session and reperform; inquire about unexplained differences.
+  - id: IPE-AC04-05
+    type: Integrity
+    description: >-
+      The access request export is complete and internally consistent: the extract window
+      covers the audit period, request IDs are unique, and every approval has both an
+      approver and a time.
+    alternative_procedures:
+      - Re-run the request report with parameters covering the audit period and observe the extraction; agree a sample of requests to the ticketing system screens.
+
+deviation_effect: >-
+  Access may have been granted without authorization or beyond what was authorized,
+  increasing the risk of unauthorized access to financial data and systems.
+
+framework_mappings: {}

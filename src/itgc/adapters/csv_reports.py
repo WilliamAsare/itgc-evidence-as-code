@@ -20,6 +20,7 @@ import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
 
 from itgc.adapters.capabilities import (
+    AccessRequest,
     ChangeTicket,
     Employee,
     HeadcountRollforward,
@@ -137,6 +138,19 @@ class ChangeTicketRow(_Row):
     approved_by_email: OptStr = None
     approved_at: OptUtcDatetime = None
     status: Literal["Open", "Approved", "Implemented", "Closed", "Rejected", "Cancelled"]
+
+
+class AccessRequestRow(_Row):
+    request_id: str
+    system: Literal["AWS", "GitHub"]
+    account_name: str
+    account_type: Literal["human", "service", "external"]
+    requested_for_email: str
+    access_requested: str  # semicolon-separated entitlements
+    requested_at: UtcDatetime
+    approved_by_email: OptStr = None
+    approved_at: OptUtcDatetime = None
+    status: Literal["Open", "Approved", "Fulfilled", "Closed", "Rejected", "Cancelled"]
 
 
 class ReportFormatError(ValueError):
@@ -274,6 +288,19 @@ class ChangeTicketCsv:
     def tickets(self) -> Sourced[list[ChangeTicket]]:
         return _convert(self.report.load(ChangeTicketRow),
                         lambda r: ChangeTicket(**r.model_dump()))
+
+
+@dataclass
+class AccessRequestCsv:
+    report: CsvReport
+
+    def requests(self) -> Sourced[list[AccessRequest]]:
+        def conv(r: AccessRequestRow) -> AccessRequest:
+            d = r.model_dump()
+            d["access_requested"] = tuple(
+                x.strip() for x in r.access_requested.split(";") if x.strip())
+            return AccessRequest(**d)
+        return _convert(self.report.load(AccessRequestRow), conv)
 
 
 @dataclass

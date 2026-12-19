@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -19,12 +19,22 @@ import httpx
 import yaml
 
 from itgc.adapters.aws_iam import RawResponse, _dt
-from itgc.adapters.capabilities import CheckRun, Commit, OrgMember, PullRequest, Repository
+from itgc.adapters.capabilities import (
+    AuditEvent,
+    AuditLog,
+    CheckRun,
+    Commit,
+    OrgMember,
+    PullRequest,
+    Repository,
+)
 from itgc.ipe.evidence_store import EvidenceStore, json_bytes
 from itgc.ipe.models import Sourced
 
 API = "https://api.github.com"
 API_VERSION = "2022-11-28"
+AUDIT_LOG_RETENTION_DAYS = 180
+"""GitHub retains organization audit log events (web) for 180 days."""
 
 
 class ReadOnlyViolation(RuntimeError):
@@ -35,6 +45,7 @@ class GitHubTransport(Protocol):
     mode: str
 
     def token_owner(self) -> str: ...
+    def audit_log_history_start(self) -> datetime: ...
     def get_paginated(self, path: str, params: dict[str, Any]) -> RawResponse: ...
 
 
@@ -72,6 +83,9 @@ class LiveGitHubTransport:
 
     def token_owner(self) -> str:
         return str(self.client.get("/user").json()["login"])
+
+    def audit_log_history_start(self) -> datetime:
+        return datetime.now(UTC) - timedelta(days=AUDIT_LOG_RETENTION_DAYS)
 
     def get_paginated(self, path: str, params: dict[str, Any]) -> RawResponse:
         started = datetime.now(UTC)
@@ -130,9 +144,16 @@ class FixtureGitHubTransport:
         meta = yaml.safe_load((fixture_dir / "fixture.yaml").read_text(encoding="utf-8"))
         self._owner: str = meta["token_owner"]
         self._captured_at = _dt(meta["captured_at"])
+        self._audit_start = _dt(meta.get("audit_log_history_start"))
+        self.audit_log_note: str = meta.get("audit_log_history_note", "")
 
     def token_owner(self) -> str:
         return self._owner
+
+    def audit_log_history_start(self) -> datetime:
+        if self._audit_start is None:
+            raise RuntimeError("fixture.yaml has no audit_log_history_start")
+        return self._audit_start
 
     def get_paginated(self, path: str, params: dict[str, Any]) -> RawResponse:
         fname = fixture_name(path, params)
@@ -300,3 +321,39 @@ class GitHubOrg:
             return [int(p["number"]) for page in pages for p in page]
         return self._per_commit(repo, shas, "pulls", "pull requests associated with commit",
                                 parse)
+
+    def org_audit_log(self, start: datetime, end: datetime) -> Sourced[AuditLog]:
+        """Organization audit log (web events) for the window, oldest first.
+
+        GET /orgs/{org}/audit-log needs GitHub Enterprise Cloud and an owner token with
+        read:audit_log. Each event's affected user is recorded as a GitHub::User resource.
+        """
+        path = f"/orgs/{self.org_name}/audit-log"
+        params = {"phrase": f"created:{start:%Y-%m-%d}..{end:%Y-%m-%d}", "include": "web",
+                  "order": "asc"}
+        key = fixture_name(path, params)
+        if key in self._cache:
+            hit = self._cache[key]
+            self.store.tag_active(hit.evidence)
+            return hit
+        resp = self.transport.get_paginated(path, params)
+        events = []
+        for page in json.loads(resp.raw):
+            for e in page:
+                when = datetime.fromtimestamp(int(e["@timestamp"]) / 1000, tz=UTC)
+                if not (start <= when <= end):
+                    continue
+                res = tuple(("GitHub::User", str(e[k])) for k in ("user",) if e.get(k))
+                events.append(AuditEvent(
+                    event_id=str(e.get("_document_id", "")), event_time=when,
+                    event_name=str(e["action"]), event_source="github.com",
+                    actor=str(e.get("actor", "")), read_only=False, resources=res))
+        events.sort(key=lambda ev: ev.event_time)
+        log = AuditLog(query=params["phrase"], events=events, query_start=start, query_end=end,
+                       coverage_start=self.transport.audit_log_history_start())
+        ev = self._capture(f"github/{key}", resp.raw, resp.call, resp.parameters,
+                           resp.started_at, resp.completed_at, resp.source_as_of, len(events),
+                           resp.notes)
+        sourced: Sourced[AuditLog] = Sourced(log, ev)
+        self._cache[key] = sourced
+        return sourced
