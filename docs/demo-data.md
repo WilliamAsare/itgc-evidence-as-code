@@ -28,6 +28,7 @@ control never changes another control's sample.
 | AC-05 | n/a | 8 non-human IAM users | All 8 (tested in full) | All |
 | AC-06 | n/a | 2 system configurations | Both (tested in full) | All |
 | AC-07 | n/a | 10 principals with production database write access | All 10 (tested in full) | All |
+| AC-08 | `20261219:AC-08` | 4 reviews | UAR-FY26-Q4, UAR-FY26-Q3 | Q4 omissions (A), Q3 stale entry (B) |
 | CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
 | CM-02 | `20261219:CM-02` | 53 changes (same as CM-01) | 25 | 3 of 4 planted CM-02 conditions: `ledger-api#421` (A), `recon-service#128` (B), `ledger-api#442` (C) |
 
@@ -40,6 +41,7 @@ also shows what `--full-population` adds:
 - AC-01: the Q2 exceptions.
 - CM-01: the self-approved ticket on `ledger-api#439`.
 - CM-02: `ledger-api#435`, merged by its author.
+- AC-08: the stale `r.castillo` entry in the Q2 listing.
 
 The planted CM-01 changes were placed at positions that fall inside or outside
 the sample with this seed. The golden tests in `tests/test_demo_end_to_end.py`
@@ -54,7 +56,7 @@ pin both outcomes.
 | Credential report | 43 (42 users + `<root_account>`) |
 | HR roster | 60 employees, 9 terminated in the period |
 | Identity correlation register | 43 rows |
-| Access reviews | 4 quarterly campaigns, 220 line items |
+| Access reviews | 4 quarterly campaigns, 222 line items |
 | Payroll headcount roll-forward | 1 row (FY2026) |
 | CloudTrail IAM change events | 35 (`LookupEvents` EventSource=iam: creations, deletions, provisioning grants), plus one activity query per terminated IAM user |
 | GitHub org members | 24 (3 owners, none with 2FA disabled) |
@@ -313,3 +315,39 @@ These cases should not be flagged:
   which is tested as its own item.
 - `ReportingExtract` is scoped to `ledger-prod`, so `svc-reporting-etl` is not
   affected by the `recon-prod` logging gap.
+
+### AC-08 Periodic access recertification completeness
+
+AC-08 rebuilds the IAM user and role list as it stood on each listing's extract
+date:
+
+1. It starts from current IAM.
+2. It removes principals created after the extract date.
+3. It adds back principals deleted since, using CloudTrail `CreateUser`,
+   `DeleteUser`, `CreateRole` and `DeleteRole` events.
+
+It then compares that list with the review listing in both directions. AC-01
+compares listings only with current IAM, so it can't tell when a listing
+contains an account that had already been deleted.
+
+| Review | Condition | Attribute | In sample |
+|---|---|---|---|
+| UAR-FY26-Q4 | `d.whitfield` and `svc-recon-batch` existed on 2026-10-05 but are not on the listing. This is the same gap AC-01 raises as an IPE exception; here it is the finding. | A | Yes |
+| UAR-FY26-Q3 | The listing (stated extract 2026-07-06) includes `g.ferreira`, deleted 2026-06-30 | B | Yes |
+| UAR-FY26-Q2 | The listing (stated extract 2026-04-06) includes `r.castillo`, deleted 2026-03-04 | B | No: found with `--full-population` |
+
+AC-01 treats `g.ferreira` and `r.castillo` as explained differences because
+both employees were terminated and their accounts removed. Only AC-08's
+date-aware rebuild shows the listings could not have been produced on the
+stated dates.
+
+These cases should not be flagged:
+
+- `ext.vendor-dba` was created on 2026-01-05, the Q1 extract date. It is not on
+  the Q1 listing. Listings record only the extract date, not the time, so this
+  is reported as a timing difference.
+- `legacy-etl-role` was deleted on 2026-10-14, after the Q4 extract, and is
+  correctly on the Q4 listing.
+- `IPE-AC08-02` matches every principal created since 2025-10-01 to its
+  CloudTrail creation event. `ext.vendor-dba`'s event is explained by its later
+  deletion.

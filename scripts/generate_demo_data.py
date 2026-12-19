@@ -424,13 +424,18 @@ class Review:
     extract: date
     signoff: date
     omit: tuple[str, ...] = ()
+    stale: tuple[str, ...] = ()  # listed although already deleted at the extract date
 
 
 REVIEWS = [
     Review("UAR-FY26-Q1", "FY2026 Q1", date(2025, 12, 31), date(2026, 1, 5), date(2026, 1, 23)),
     # AC-01 attribute A: signed off 52 days after quarter end (policy 30).
-    Review("UAR-FY26-Q2", "FY2026 Q2", date(2026, 3, 31), date(2026, 4, 6), date(2026, 5, 22)),
-    Review("UAR-FY26-Q3", "FY2026 Q3", date(2026, 6, 30), date(2026, 7, 6), date(2026, 7, 24)),
+    # AC-08 B: listing still carries r.castillo, deleted 2026-03-04 (stale extract).
+    Review("UAR-FY26-Q2", "FY2026 Q2", date(2026, 3, 31), date(2026, 4, 6), date(2026, 5, 22),
+           stale=("r.castillo",)),
+    # AC-08 B: listing still carries g.ferreira, deleted 2026-06-30 (stale extract).
+    Review("UAR-FY26-Q3", "FY2026 Q3", date(2026, 6, 30), date(2026, 7, 6), date(2026, 7, 24),
+           stale=("g.ferreira",)),
     # AC-01 IPE: listing omits two accounts that existed in IAM at the extract date.
     Review("UAR-FY26-Q4", "FY2026 Q4", date(2026, 9, 30), date(2026, 10, 5), date(2026, 10, 21),
            omit=("d.whitfield", "svc-recon-batch")),
@@ -751,7 +756,8 @@ def generate(out: Path | None = None) -> None:
 
     headers, lines = [], []
     for rv in REVIEWS:
-        listed = [x for x in principals if x.exists_at(rv.extract) and x.name not in rv.omit]
+        listed = [x for x in principals
+                  if (x.exists_at(rv.extract) or x.name in rv.stale) and x.name not in rv.omit]
         for i, x in enumerate(listed):
             reviewer = REVIEWER
             if x.name == REVIEWER and rv.review_id != SELF_REVIEW_PLANTED:

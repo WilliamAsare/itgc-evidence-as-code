@@ -33,8 +33,8 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
-    assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "CM-01",
-            "CM-02"} <= set(controls)
+    assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
+            "CM-01", "CM-02"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -288,12 +288,34 @@ def test_demo_ac07(demo_run: RunResult) -> None:
     assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == AC07_FINDINGS
 
 
+AC08_SAMPLE_FINDINGS = {
+    ("A", "UAR-FY26-Q4", "user:d.whitfield"),    # omitted from the listing (AC-01 IPE)
+    ("A", "UAR-FY26-Q4", "user:svc-recon-batch"),
+    ("B", "UAR-FY26-Q3", "user:g.ferreira"),     # deleted 2026-06-30, listed on 07-06 extract
+}
+
+
+def test_demo_ac08(demo_run: RunResult, demo_run_full: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "AC-08")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None and cr.sample.seed_material == "20261219:AC-08"
+    assert {(d.attribute_id, d.occurrence_key, d.sub_item)
+            for d in cr.deviations} == AC08_SAMPLE_FINDINGS
+    full = next(c for c in demo_run_full.controls if c.control_id == "AC-08")
+    outside = {(d.attribute_id, d.occurrence_key, d.sub_item)
+               for d in full.deviations if not d.in_sample}
+    assert outside == {("B", "UAR-FY26-Q2", "user:r.castillo")}
+    trail = [e for e in demo_run.ctx.store.records
+             if e.raw_path.endswith("LookupEvents_EventSource_iam.amazonaws.com.json")]
+    assert len(trail) == 1 and {"AC-02", "AC-04", "AC-06", "AC-08"} <= set(trail[0].controls)
+
+
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:
     paths = [e.raw_path for e in demo_run.ctx.store.records]
     assert len(paths) == len(set(paths))
     users = next(e for e in demo_run.ctx.store.records if e.raw_path.endswith("ListUsers.json"))
     assert users.controls == ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06",
-                              "AC-07"]
+                              "AC-07", "AC-08"]
 
 
 def test_cli_demo_and_verify(tmp_path: Path) -> None:
