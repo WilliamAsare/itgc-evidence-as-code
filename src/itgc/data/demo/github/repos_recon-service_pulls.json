@@ -1,0 +1,556 @@
+[
+  [
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2057",
+      "closed_at": "2026-10-06T15:00:00Z",
+      "created_at": "2026-10-04T15:00:00Z",
+      "head": {
+        "ref": "feature/chg-2057",
+        "sha": "5800ded7ccb599d8fc4dc5c9a495804b86a3d813"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/143",
+      "merge_commit_sha": "507171d48c08b183afcd167bd409749e2f874445",
+      "merged_at": "2026-10-06T15:00:00Z",
+      "number": 143,
+      "state": "closed",
+      "title": "CHG-2057: Fix accrual reversal date handling",
+      "user": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2056\n\nTesting: CI suites.",
+      "closed_at": "2026-09-11T17:23:00Z",
+      "created_at": "2026-09-09T17:23:00Z",
+      "head": {
+        "ref": "feature/chg-2056",
+        "sha": "afd4b686e0dff8dc4532b4db5167c97df567022f"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/142",
+      "merge_commit_sha": "bb61b29c1bcba689548242432ffcc0eeec8fd676",
+      "merged_at": "2026-09-11T17:23:00Z",
+      "number": 142,
+      "state": "closed",
+      "title": "CHG-2056: Add period lock check to manual journals",
+      "user": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2055\n\nTesting: CI suites.",
+      "closed_at": "2026-08-24T16:06:00Z",
+      "created_at": "2026-08-22T16:06:00Z",
+      "head": {
+        "ref": "feature/chg-2055",
+        "sha": "de9a96bf58167a7b40e194dc9eb354c4026e7d28"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/141",
+      "merge_commit_sha": "63b5c318355fb7961dd52c8954d2b2758a0286c0",
+      "merged_at": "2026-08-24T16:06:00Z",
+      "number": 141,
+      "state": "closed",
+      "title": "CHG-2055: Retry bank feed download on 503",
+      "user": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2054\n\nTesting: CI suites.",
+      "closed_at": "2026-08-06T15:49:00Z",
+      "created_at": "2026-08-04T15:49:00Z",
+      "head": {
+        "ref": "feature/chg-2054",
+        "sha": "df867e0f6e5fff699b37dd86a7041ef16dcb0d4e"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/140",
+      "merge_commit_sha": "0a1caaaedd6609724815099e522a73ba73bc577a",
+      "merged_at": "2026-08-06T15:49:00Z",
+      "number": 140,
+      "state": "closed",
+      "title": "CHG-2054: Round FX revaluation to 2 dp",
+      "user": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2053\n\nTesting: CI suites.",
+      "closed_at": "2026-07-19T14:32:00Z",
+      "created_at": "2026-07-17T14:32:00Z",
+      "head": {
+        "ref": "feature/chg-2053",
+        "sha": "a2d8e1383a41e8a53e725a3be52c9a00689b3a69"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/139",
+      "merge_commit_sha": "eab8166f3ab7cd41b8e8d632062cc5133a592589",
+      "merged_at": "2026-07-19T14:32:00Z",
+      "number": 139,
+      "state": "closed",
+      "title": "CHG-2053: Add audit fields to vendor master",
+      "user": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2052\n\nTesting: CI suites.",
+      "closed_at": "2026-07-01T17:15:00Z",
+      "created_at": "2026-06-29T17:15:00Z",
+      "head": {
+        "ref": "feature/chg-2052",
+        "sha": "e9dfcc06288c39bfeeac274e4407b60bef8b22ee"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/138",
+      "merge_commit_sha": "ce4596b69ba98f1bb589433f4a1211800d804f0e",
+      "merged_at": "2026-07-01T17:15:00Z",
+      "number": 138,
+      "state": "closed",
+      "title": "CHG-2052: Upgrade PostgreSQL driver",
+      "user": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2051\n\nTesting: CI suites.",
+      "closed_at": "2026-06-13T16:58:00Z",
+      "created_at": "2026-06-11T16:58:00Z",
+      "head": {
+        "ref": "feature/chg-2051",
+        "sha": "6aa3cbaf1d9002357f72d6d93877b63d13029218"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/137",
+      "merge_commit_sha": "feb12801b0653e25bb89af6054a87bfe695995bf",
+      "merged_at": "2026-06-13T16:58:00Z",
+      "number": 137,
+      "state": "closed",
+      "title": "CHG-2051: Fix accrual reversal date handling",
+      "user": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2050\n\nTesting: CI suites.",
+      "closed_at": "2026-05-26T15:41:00Z",
+      "created_at": "2026-05-24T15:41:00Z",
+      "head": {
+        "ref": "feature/chg-2050",
+        "sha": "47d2a8a9248b733ea9b64ae528abde16d95cd244"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/136",
+      "merge_commit_sha": "918f40a826e4594766ab19cbfa0dbb18258f777f",
+      "merged_at": "2026-05-26T15:41:00Z",
+      "number": 136,
+      "state": "closed",
+      "title": "CHG-2050: Paginate trial balance export",
+      "user": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2049\n\nTesting: CI suites.",
+      "closed_at": "2026-05-08T14:24:00Z",
+      "created_at": "2026-05-06T14:24:00Z",
+      "head": {
+        "ref": "feature/chg-2049",
+        "sha": "7dce8c7729da90014ae367f57ebb11608290dec2"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/135",
+      "merge_commit_sha": "b9ef164a548f7a255ed2abb41fb3b9b5acd720dc",
+      "merged_at": "2026-05-08T14:24:00Z",
+      "number": 135,
+      "state": "closed",
+      "title": "CHG-2049: Validate currency codes on import",
+      "user": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2048\n\nTesting: CI suites.",
+      "closed_at": "2026-04-20T17:07:00Z",
+      "created_at": "2026-04-18T17:07:00Z",
+      "head": {
+        "ref": "feature/chg-2048",
+        "sha": "0f5509cb9eb4335b87669279d862b6e8cee6f3bc"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/134",
+      "merge_commit_sha": "01e1ab9236a5764462d8b6210f22e1b09e43572a",
+      "merged_at": "2026-04-20T17:07:00Z",
+      "number": 134,
+      "state": "closed",
+      "title": "CHG-2048: Add idempotency key to journal posting",
+      "user": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "",
+      "closed_at": "2026-03-29T16:50:00Z",
+      "created_at": "2026-03-27T16:50:00Z",
+      "head": {
+        "ref": "spike/try-out",
+        "sha": "49229bfc2f77dbd065fb7badf3721d3019d06213"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/133",
+      "merge_commit_sha": null,
+      "merged_at": null,
+      "number": 133,
+      "state": "closed",
+      "title": "Spike: harden csv parser against bom",
+      "user": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2047\n\nTesting: CI suites.",
+      "closed_at": "2026-04-02T16:50:00Z",
+      "created_at": "2026-03-31T16:50:00Z",
+      "head": {
+        "ref": "feature/chg-2047",
+        "sha": "f33d3b3663fb7a955aebea89b2125a989e0af327"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/132",
+      "merge_commit_sha": "238325aa3caff972cdb18158942739dc3ea86209",
+      "merged_at": "2026-04-02T16:50:00Z",
+      "number": 132,
+      "state": "closed",
+      "title": "CHG-2047: Add metrics for posting latency",
+      "user": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Testing: CI unit and integration suites.",
+      "closed_at": "2026-03-15T15:33:00Z",
+      "created_at": "2026-03-13T15:33:00Z",
+      "head": {
+        "ref": "feature/chg-2046-harden",
+        "sha": "6fcf45f57c580490c9cf07f6bb75568c8b3eb072"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/131",
+      "merge_commit_sha": "5a9eab091ecee688de26b9dad11c3838fba49c4e",
+      "merged_at": "2026-03-15T15:33:00Z",
+      "number": 131,
+      "state": "closed",
+      "title": "Harden CSV parser against BOM",
+      "user": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2045\n\nTesting: CI suites.",
+      "closed_at": "2026-02-25T14:16:00Z",
+      "created_at": "2026-02-23T14:16:00Z",
+      "head": {
+        "ref": "feature/chg-2045",
+        "sha": "3639467c6d697c8925934e516d13deda3a456cb3"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/130",
+      "merge_commit_sha": "5c9dda3c9ed93e3dbf4618ab213be3e28b4f1fee",
+      "merged_at": "2026-02-25T14:16:00Z",
+      "number": 130,
+      "state": "closed",
+      "title": "CHG-2045: Cache chart of accounts lookups",
+      "user": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2044\n\nTesting: CI suites.",
+      "closed_at": "2026-02-07T17:59:00Z",
+      "created_at": "2026-02-05T17:59:00Z",
+      "head": {
+        "ref": "feature/chg-2044",
+        "sha": "1b39103418772f0588632532bf47702b328a9d8b"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/129",
+      "merge_commit_sha": "a4a8fc28fb0b3c3f11b75922374fcd0f22396022",
+      "merged_at": "2026-02-07T17:59:00Z",
+      "number": 129,
+      "state": "closed",
+      "title": "CHG-2044: Add period lock check to manual journals",
+      "user": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2043\n\nTesting: CI suites.",
+      "closed_at": "2026-01-20T16:42:00Z",
+      "created_at": "2026-01-18T16:42:00Z",
+      "head": {
+        "ref": "feature/chg-2043",
+        "sha": "d311bdd8f90e6fd7de5d3f5aefbd5e0d1702a852"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/128",
+      "merge_commit_sha": "59d4ff6aaf6818789bedbca50aaf1cc44c12a260",
+      "merged_at": "2026-01-20T16:42:00Z",
+      "number": 128,
+      "state": "closed",
+      "title": "CHG-2043: Retry bank feed download on 503",
+      "user": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2042\n\nTesting: CI suites.",
+      "closed_at": "2026-01-02T15:25:00Z",
+      "created_at": "2025-12-31T15:25:00Z",
+      "head": {
+        "ref": "feature/chg-2042",
+        "sha": "04024323c4576d557b6cad81a4332f1f4598afe3"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/127",
+      "merge_commit_sha": "0c337636166dc02a3f3d1c96ea85ea27574976df",
+      "merged_at": "2026-01-02T15:25:00Z",
+      "number": 127,
+      "state": "closed",
+      "title": "CHG-2042: Round FX revaluation to 2 dp",
+      "user": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2041\n\nTesting: CI suites.",
+      "closed_at": "2025-12-15T14:08:00Z",
+      "created_at": "2025-12-13T14:08:00Z",
+      "head": {
+        "ref": "feature/chg-2041",
+        "sha": "b8abcefaab087feb7f3eb10a8cb62fa7845c2d89"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/126",
+      "merge_commit_sha": "94041ce771767fd4ffc64aab123eef3f226ac029",
+      "merged_at": "2025-12-15T14:08:00Z",
+      "number": 126,
+      "state": "closed",
+      "title": "CHG-2041: Add audit fields to vendor master",
+      "user": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2040\n\nTesting: CI suites.",
+      "closed_at": "2025-11-27T17:51:00Z",
+      "created_at": "2025-11-25T17:51:00Z",
+      "head": {
+        "ref": "feature/chg-2040",
+        "sha": "6dd005647e890b9b44586442f7e7f727bf6cd224"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/125",
+      "merge_commit_sha": "d4d2ed474a25b6287be54e1cfe7e0d233998ad30",
+      "merged_at": "2025-11-27T17:51:00Z",
+      "number": 125,
+      "state": "closed",
+      "title": "CHG-2040: Upgrade PostgreSQL driver",
+      "user": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2039\n\nTesting: CI suites.",
+      "closed_at": "2025-11-09T16:34:00Z",
+      "created_at": "2025-11-07T16:34:00Z",
+      "head": {
+        "ref": "feature/chg-2039",
+        "sha": "b8896503e72febb5f19291c83245bda708a83a0d"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/124",
+      "merge_commit_sha": "5d3d555804afa42b2b869c9f930fc47033274ae6",
+      "merged_at": "2025-11-09T16:34:00Z",
+      "number": 124,
+      "state": "closed",
+      "title": "CHG-2039: Fix accrual reversal date handling",
+      "user": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2038\n\nTesting: CI suites.",
+      "closed_at": "2025-10-22T15:17:00Z",
+      "created_at": "2025-10-20T15:17:00Z",
+      "head": {
+        "ref": "feature/chg-2038",
+        "sha": "92f27de90d7d69e025fc57d9b7293035451182e5"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/123",
+      "merge_commit_sha": "507adc69ed0828211785e04308ef06afbfecbc27",
+      "merged_at": "2025-10-22T15:17:00Z",
+      "number": 123,
+      "state": "closed",
+      "title": "CHG-2038: Paginate trial balance export",
+      "user": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2037\n\nTesting: CI suites.",
+      "closed_at": "2025-10-04T14:00:00Z",
+      "created_at": "2025-10-02T14:00:00Z",
+      "head": {
+        "ref": "feature/chg-2037",
+        "sha": "7197dab2bad3aea6c9d9e8e2656ed53e18abfcb6"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/122",
+      "merge_commit_sha": "6c44ffe264860a7e6997b8a10dbd9c1834866567",
+      "merged_at": "2025-10-04T14:00:00Z",
+      "number": 122,
+      "state": "closed",
+      "title": "CHG-2037: Validate currency codes on import",
+      "user": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2036",
+      "closed_at": "2025-09-20T15:00:00Z",
+      "created_at": "2025-09-17T15:00:00Z",
+      "head": {
+        "ref": "feature/chg-2036",
+        "sha": "3342dc6c98d69c1e1c07576dc7585775280c1b18"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/121",
+      "merge_commit_sha": "4a32265d91bbbd995874acf3e5226aabfd651e07",
+      "merged_at": "2025-09-20T15:00:00Z",
+      "number": 121,
+      "state": "closed",
+      "title": "CHG-2036: Validate currency codes on import",
+      "user": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      }
+    },
+    {
+      "base": {
+        "ref": "main"
+      },
+      "body": "Change ticket: CHG-2035",
+      "closed_at": "2025-09-15T15:00:00Z",
+      "created_at": "2025-09-12T15:00:00Z",
+      "head": {
+        "ref": "feature/chg-2035",
+        "sha": "94e28cc0737367c437f80c81bf3c633fa0f16469"
+      },
+      "html_url": "https://github.com/kestrel-ledger/recon-service/pull/120",
+      "merge_commit_sha": "ae710c7e5caa1428e4466985e15a9588e96cd197",
+      "merged_at": "2025-09-15T15:00:00Z",
+      "number": 120,
+      "state": "closed",
+      "title": "CHG-2035: Add idempotency key to journal posting",
+      "user": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      }
+    }
+  ]
+]

@@ -226,6 +226,49 @@ class OrgMember:
     account_type: str
 
 
+@dataclass(frozen=True)
+class Repository:
+    name: str
+    archived: bool
+    default_branch: str
+    topics: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class PullRequest:
+    repo: str
+    number: int
+    title: str
+    body: str
+    author: str
+    head_ref: str
+    head_sha: str
+    base_ref: str
+    created_at: datetime
+    merged_at: datetime | None
+    merge_commit_sha: str | None
+
+
+@dataclass(frozen=True)
+class Commit:
+    repo: str
+    sha: str
+    message: str
+    author_login: str | None
+    committer_login: str | None
+    committed_at: datetime
+    parent_count: int
+
+
+@dataclass(frozen=True)
+class CheckRun:
+    name: str
+    status: str  # queued, in_progress, completed
+    conclusion: str | None  # success, failure, neutral, skipped, cancelled, ...
+    completed_at: datetime | None
+    app: str
+
+
 class CodeHost(Protocol):
     @property
     def org(self) -> str: ...
@@ -233,6 +276,36 @@ class CodeHost(Protocol):
     def org_members(self) -> Sourced[list[OrgMember]]: ...
     def org_owners(self) -> Sourced[list[OrgMember]]: ...
     def members_without_2fa(self) -> Sourced[list[OrgMember]]: ...
+    def repositories(self) -> Sourced[list[Repository]]: ...
+    def closed_pulls(self, repo: str, base: str) -> Sourced[list[PullRequest]]: ...
+    def branch_commits(self, repo: str, branch: str, since: datetime,
+                       until: datetime) -> Sourced[list[Commit]]: ...
+    def check_runs(self, repo: str, shas: list[str]) -> Sourced[dict[str, list[CheckRun]]]: ...
+    def commit_pulls(self, repo: str, shas: list[str]) -> Sourced[dict[str, list[int]]]:
+        """Pull request numbers associated with each commit (empty: pushed directly)."""
+        ...
+
+
+# --------------------------------------------------------------------------
+# Change management (client-provided ticketing export)
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ChangeTicket:
+    ticket_id: str
+    summary: str
+    change_type: str  # Standard, Normal, Emergency
+    repository: str | None
+    requested_by_email: str
+    created_at: datetime
+    approved_by_email: str | None
+    approved_at: datetime | None
+    status: str
+
+
+class ChangeTicketSource(Protocol):
+    def tickets(self) -> Sourced[list[ChangeTicket]]: ...
 
 
 # --------------------------------------------------------------------------

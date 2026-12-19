@@ -33,7 +33,7 @@ def _ac01(run: RunResult):  # type: ignore[no-untyped-def]
 
 def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
-    assert {"AC-01", "AC-02", "AC-03"} <= set(controls)
+    assert {"AC-01", "AC-02", "AC-03", "CM-01"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -151,6 +151,40 @@ def test_demo_ac03(demo_run: RunResult) -> None:
     root = next(t for t in cr.sample_tests if t.occurrence.key == "AWS root")
     assert root.summary("B").value == "Pass" and root.summary("D").value == "Pass"
     assert any(r.sub_item == "2026-02-10" and r.result.value == "Pass" for r in root.results)
+
+
+CM01_SAMPLE_FINDINGS = {
+    ("A", "recon-service@37081c0"),  # direct push to main, no ticket
+    ("C", "recon-service@37081c0"),
+    ("B", "recon-service#126"),      # merged with failing unit-tests
+    ("A", "ledger-api#419"),         # no change ticket referenced
+    ("C", "ledger-api#419"),
+    ("C", "ledger-api#432"),         # ticket approved the day after merge
+}
+CM01_OUTSIDE_FINDINGS = {("C", "ledger-api#439")}  # ticket approved by the change author
+
+
+def test_demo_cm01_seed_puts_planted_exceptions_in_sample(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "CM-01")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None
+    assert cr.sample.seed_material == "20261219:CM-01"
+    assert (cr.sample.population_size, len(cr.sample.items)) == (53, 25)
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == CM01_SAMPLE_FINDINGS
+    assert cr.conclusion.value.startswith("Exceptions")
+    push = next(r for r in cr.ipe_results if r.check_id == "IPE-CM01-02/recon-service")
+    assert [d.explained for d in push.differences] == [True]
+
+
+def test_demo_cm01_full_population_finds_outside_sample(demo_run_full: RunResult) -> None:
+    cr = next(c for c in demo_run_full.controls if c.control_id == "CM-01")
+    in_sample = {(d.attribute_id, d.occurrence_key) for d in cr.deviations if d.in_sample}
+    outside = {(d.attribute_id, d.occurrence_key) for d in cr.deviations if not d.in_sample}
+    assert in_sample == CM01_SAMPLE_FINDINGS
+    assert outside == CM01_OUTSIDE_FINDINGS
+    emergency = [t for t in [*cr.sample_tests, *cr.outside_tests]
+                 if t.summary("C").value == "N/A"]
+    assert [t.occurrence.key for t in emergency] == ["recon-service#136"]
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

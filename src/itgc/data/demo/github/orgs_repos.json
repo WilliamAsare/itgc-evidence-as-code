@@ -1,0 +1,47 @@
+[
+  [
+    {
+      "archived": false,
+      "default_branch": "main",
+      "full_name": "kestrel-ledger/docs-site",
+      "html_url": "https://github.com/kestrel-ledger/docs-site",
+      "name": "docs-site",
+      "private": true,
+      "topics": [
+        "docs"
+      ]
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "full_name": "kestrel-ledger/ledger-api",
+      "html_url": "https://github.com/kestrel-ledger/ledger-api",
+      "name": "ledger-api",
+      "private": true,
+      "topics": [
+        "production",
+        "sox"
+      ]
+    },
+    {
+      "archived": true,
+      "default_branch": "main",
+      "full_name": "kestrel-ledger/ml-sandbox",
+      "html_url": "https://github.com/kestrel-ledger/ml-sandbox",
+      "name": "ml-sandbox",
+      "private": true,
+      "topics": []
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "full_name": "kestrel-ledger/recon-service",
+      "html_url": "https://github.com/kestrel-ledger/recon-service",
+      "name": "recon-service",
+      "private": true,
+      "topics": [
+        "production"
+      ]
+    }
+  ]
+]

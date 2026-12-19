@@ -40,7 +40,7 @@ def select_sample(
         return Sample(
             population_size=n,
             required_size=n,
-            method="Not sampled: configuration control tested in full.",
+            method="Not sampled: the whole population is tested (tested in full).",
             seed_material=None,
             selected_at=now,
             items=[SampleItem(i + 1, o) for i, o in enumerate(population)],

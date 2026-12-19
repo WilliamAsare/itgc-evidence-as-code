@@ -1,0 +1,43 @@
+[
+  {
+    "check_runs": [
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2025-10-04T12:00:00Z",
+        "conclusion": "success",
+        "head_sha": "7197dab2bad3aea6c9d9e8e2656ed53e18abfcb6",
+        "id": 45384733488,
+        "name": "build",
+        "started_at": "2025-10-04T11:54:00Z",
+        "status": "completed"
+      },
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2025-10-04T11:55:00Z",
+        "conclusion": "success",
+        "head_sha": "7197dab2bad3aea6c9d9e8e2656ed53e18abfcb6",
+        "id": 26565791013,
+        "name": "unit-tests",
+        "started_at": "2025-10-04T11:49:00Z",
+        "status": "completed"
+      },
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2025-10-04T12:00:00Z",
+        "conclusion": "skipped",
+        "head_sha": "7197dab2bad3aea6c9d9e8e2656ed53e18abfcb6",
+        "id": 39317602762,
+        "name": "codeql",
+        "started_at": "2025-10-04T11:54:00Z",
+        "status": "completed"
+      }
+    ],
+    "total_count": 3
+  }
+]

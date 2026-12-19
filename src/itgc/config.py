@@ -73,6 +73,10 @@ class GitHubConfig(_Strict):
     org: str | None = None
     production_repos: list[str] = Field(default_factory=list)
     production_branch: str = "main"
+    production_topic: str = Field(
+        "production",
+        description="Repository topic marking production code; used to check repository scope",
+    )
 
 
 class SourceFiles(_Strict):
@@ -85,6 +89,7 @@ class SourceFiles(_Strict):
     access_review_lines: Path | None = None
     privileged_access_register: Path | None = None
     root_usage_log: Path | None = None
+    change_tickets: Path | None = None
 
 
 class EngagementInfo(_Strict):

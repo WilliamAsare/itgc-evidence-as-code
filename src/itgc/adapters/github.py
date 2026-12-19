@@ -19,7 +19,7 @@ import httpx
 import yaml
 
 from itgc.adapters.aws_iam import RawResponse, _dt
-from itgc.adapters.capabilities import OrgMember
+from itgc.adapters.capabilities import CheckRun, Commit, OrgMember, PullRequest, Repository
 from itgc.ipe.evidence_store import EvidenceStore, json_bytes
 from itgc.ipe.models import Sourced
 
@@ -97,12 +97,27 @@ class LiveGitHubTransport:
         )
 
 
+def _ts(value: Any) -> datetime:
+    d = _dt(value)
+    if d is None:
+        raise ValueError(f"expected a timestamp, got {value!r}")
+    return d
+
+
+FIXTURE_PARAMS = {"role", "filter"}
+"""Parameters that select a different result set and so a different fixture file.
+Others (state, base, since, until, ...) are recorded in the evidence; the bundled
+fixture is the response for the parameters a demo run uses."""
+
+
 def fixture_name(path: str, params: dict[str, Any]) -> str:
-    """/orgs/<org>/members {role: admin} -> orgs_members_role_admin.json"""
+    """/orgs/<org>/members {role: admin} -> orgs_members_role_admin.json
+    /repos/<org>/<repo>/commits/<sha>/check-runs -> repos_<repo>_commits_<sha>_check-runs.json
+    """
     parts = path.strip("/").split("/")
     stem = "_".join([parts[0], *parts[2:]])
     for k, v in sorted(params.items()):
-        if (k, v) != ("role", "all"):
+        if k in FIXTURE_PARAMS and (k, v) != ("role", "all"):
             stem += f"_{k}_{v}"
     return f"{stem}.json"
 
@@ -185,3 +200,103 @@ class GitHubOrg:
         sourced: Sourced[list[OrgMember]] = Sourced(members, ev)
         self._cache[key] = sourced
         return sourced
+
+    # ------------------------------------------------------------ change data
+    def _capture(self, relpath: str, raw: bytes, call: str, params: dict[str, Any],
+                 started: datetime, completed: datetime, as_of: datetime | None, count: int,
+                 notes: str) -> Any:
+        ev = self.store.capture(
+            relpath=relpath, raw=raw, source_system=f"GitHub organization {self.org_name}",
+            adapter="github", call=call, parameters=params, started_at=started,
+            completed_at=completed, record_count=count, source_as_of=as_of,
+            caller_identity=self.transport.token_owner(), notes=notes)
+        self.store.tag_active(ev)
+        return ev
+
+    def _list(self, path: str, params: dict[str, Any], parse: Any) -> Sourced[Any]:
+        key = fixture_name(path, params)
+        if key in self._cache:
+            hit = self._cache[key]
+            self.store.tag_active(hit.evidence)
+            return hit
+        resp = self.transport.get_paginated(path, params)
+        items = [parse(x) for page in json.loads(resp.raw) for x in page]
+        ev = self._capture(f"github/{key}", resp.raw, resp.call, resp.parameters,
+                           resp.started_at, resp.completed_at, resp.source_as_of, len(items),
+                           resp.notes)
+        sourced: Sourced[Any] = Sourced(items, ev)
+        self._cache[key] = sourced
+        return sourced
+
+    def repositories(self) -> Sourced[list[Repository]]:
+        return self._list(f"/orgs/{self.org_name}/repos", {"type": "all"}, lambda r: Repository(
+            name=r["name"], archived=bool(r.get("archived")),
+            default_branch=r.get("default_branch", "main"), topics=tuple(r.get("topics", []))))
+
+    def closed_pulls(self, repo: str, base: str) -> Sourced[list[PullRequest]]:
+        def parse(p: dict[str, Any]) -> PullRequest:
+            return PullRequest(
+                repo=repo, number=int(p["number"]), title=p["title"], body=p.get("body") or "",
+                author=p["user"]["login"], head_ref=p["head"]["ref"], head_sha=p["head"]["sha"],
+                base_ref=p["base"]["ref"], created_at=_ts(p["created_at"]),
+                merged_at=_ts(p["merged_at"]) if p.get("merged_at") else None,
+                merge_commit_sha=p.get("merge_commit_sha"))
+        return self._list(f"/repos/{self.org_name}/{repo}/pulls",
+                          {"state": "closed", "base": base}, parse)
+
+    def branch_commits(self, repo: str, branch: str, since: datetime,
+                       until: datetime) -> Sourced[list[Commit]]:
+        def parse(c: dict[str, Any]) -> Commit:
+            return Commit(
+                repo=repo, sha=c["sha"], message=c["commit"]["message"],
+                author_login=(c.get("author") or {}).get("login"),
+                committer_login=(c.get("committer") or {}).get("login"),
+                committed_at=_ts(c["commit"]["committer"]["date"]),
+                parent_count=len(c.get("parents", [])))
+        return self._list(f"/repos/{self.org_name}/{repo}/commits", {
+            "sha": branch, "since": since.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "until": until.strftime("%Y-%m-%dT%H:%M:%SZ")}, parse)
+
+    def _per_commit(self, repo: str, shas: list[str], suffix: str, label: str,
+                    parse: Any) -> Sourced[Any]:
+        """One API call per commit, captured as a single evidence file {sha: pages}."""
+        relpath = f"github/repos_{repo}_commits_{suffix}.json"
+        if relpath in self._cache:
+            hit = self._cache[relpath]
+            self.store.tag_active(hit.evidence)
+            return hit
+        bundle: dict[str, Any] = {}
+        started = completed = datetime.now(UTC)
+        as_of: datetime | None = None
+        notes = ""
+        for i, sha in enumerate(sorted(set(shas))):
+            resp = self.transport.get_paginated(
+                f"/repos/{self.org_name}/{repo}/commits/{sha}/{suffix}", {})
+            bundle[sha] = json.loads(resp.raw)
+            started = resp.started_at if i == 0 else min(started, resp.started_at)
+            completed = max(completed, resp.completed_at)
+            as_of, notes = resp.source_as_of, resp.notes
+        parsed = {sha: parse(pages) for sha, pages in bundle.items()}
+        ev = self._capture(
+            relpath, json_bytes(bundle),
+            f"GET /repos/{self.org_name}/{repo}/commits/{{sha}}/{suffix} for {len(bundle)} "
+            f"commit(s); responses keyed by sha ({label})",
+            {"commits": len(bundle)}, started, completed, as_of,
+            sum(len(v) for v in parsed.values()), notes)
+        sourced: Sourced[Any] = Sourced(parsed, ev)
+        self._cache[relpath] = sourced
+        return sourced
+
+    def check_runs(self, repo: str, shas: list[str]) -> Sourced[dict[str, list[CheckRun]]]:
+        def parse(pages: list[dict[str, Any]]) -> list[CheckRun]:
+            return [CheckRun(name=r["name"], status=r["status"], conclusion=r.get("conclusion"),
+                             completed_at=_dt(r["completed_at"]) if r.get("completed_at")
+                             else None, app=(r.get("app") or {}).get("slug", ""))
+                    for page in pages for r in page.get("check_runs", [])]
+        return self._per_commit(repo, shas, "check-runs", "CI check runs", parse)
+
+    def commit_pulls(self, repo: str, shas: list[str]) -> Sourced[dict[str, list[int]]]:
+        def parse(pages: list[list[dict[str, Any]]]) -> list[int]:
+            return [int(p["number"]) for page in pages for p in page]
+        return self._per_commit(repo, shas, "pulls", "pull requests associated with commit",
+                                parse)

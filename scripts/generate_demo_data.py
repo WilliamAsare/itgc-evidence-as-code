@@ -749,6 +749,7 @@ def generate(out: Path | None = None) -> None:
     generate_github(people)
     generate_headcount(people)
     generate_ac03(people)
+    generate_cm01(people)
 
     print(f"wrote demo data to {OUT}")
     print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
@@ -989,6 +990,222 @@ def generate_ac03(people: list[Person]) -> None:
     evs.sort(key=lambda e: e["EventTime"], reverse=True)
     write("aws/cloudtrail/LookupEvents_Username_root.json",
           json_bytes([page("Events", evs, "LookupEvents-root")]))
+
+
+# ---------------------------------------------------------------------------
+# CM-01 sources: repositories, pull requests, commits, CI check runs, tickets
+# ---------------------------------------------------------------------------
+
+REPOS = [  # (name, topics, archived)
+    ("docs-site", ["docs"], False),
+    ("ledger-api", ["production", "sox"], False),
+    ("ml-sandbox", [], True),
+    ("recon-service", ["production"], False),
+]
+# (repo, first PR number, in-period merges, authors, ticket approver handle, checks)
+CM_REPOS = [
+    ("ledger-api", 410, 32,
+     ["abrooks-kl", "bchoi", "cward-kl", "dibrahim", "fnakamura", "irossi", "kwalsh-dev",
+      "mhaddad", "nberg-kl", "snovak", "ueze-kl"],
+     "w.chen", ["build", "unit-tests", "integration-tests"]),
+    ("recon-service", 120, 20, ["esantos-data", "jmurphy-kl", "cward-kl", "mhaddad"],
+     "q.zhang", ["build", "unit-tests"]),
+]
+# Planted CM-01 conditions, keyed by (repo, index of the in-period merge, 0-based).
+# Positions were chosen so that, with seed 20261219, some fall inside the CM-01 sample
+# and some outside it (see docs/demo-data.md).
+CM_NO_TICKET = {("ledger-api", 7)}          # A + C: no change ticket referenced
+CM_LATE_APPROVAL = {("ledger-api", 19)}     # C: ticket approved the day after merge
+CM_SELF_APPROVED = {("ledger-api", 26)}     # C: ticket approved by the change author
+CM_FAILED_CHECK = {("recon-service", 4)}    # B: merged with a failing unit-tests run
+CM_EMERGENCY = {("recon-service", 13)}      # not a CM-01 exception: Emergency -> CM-04
+CM_BRANCH_REF_ONLY = {("ledger-api", 3), ("recon-service", 9)}  # ticket in branch name only
+# A + C: direct push to main without a pull request (CI still ran on push).
+CM_DIRECT_PUSH = ("recon-service", ts(2026, 6, 18, 22, 41), "posei-ops",
+                  "Increase reconciliation batch timeout to 900s")
+
+CM_TITLES = [
+    "Add idempotency key to journal posting", "Validate currency codes on import",
+    "Paginate trial balance export", "Fix accrual reversal date handling",
+    "Upgrade PostgreSQL driver", "Add audit fields to vendor master",
+    "Round FX revaluation to 2 dp", "Retry bank feed download on 503",
+    "Add period lock check to manual journals", "Cache chart of accounts lookups",
+    "Harden CSV parser against BOM", "Add metrics for posting latency",
+]
+
+
+def _sha(*parts: Any) -> str:
+    return hashlib.sha1(":".join(map(str, parts)).encode()).hexdigest()
+
+
+def _gh_time(d: datetime) -> str:
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def generate_cm01(people: list[Person]) -> None:
+    by_login = {p.github: p for p in people if p.github}
+    by_handle = {p.handle: p for p in people}
+    write("github/orgs_repos.json", json_bytes([[
+        {"name": n, "full_name": f"{GITHUB_ORG}/{n}", "private": True, "archived": a,
+         "default_branch": "main", "topics": t,
+         "html_url": f"https://github.com/{GITHUB_ORG}/{n}"} for n, t, a in REPOS]]))
+
+    tickets: list[list[Any]] = []
+    tno = 2001
+
+    def ticket(summary: str, ctype: str, repo: str | None, requester: str, created: datetime,
+               approver: str | None, approved: datetime | None, status: str) -> str:
+        nonlocal tno
+        tid = f"CHG-{tno}"
+        tno += 1
+        tickets.append([tid, summary, ctype, repo or "", requester, iso(created),
+                        approver or "", iso(approved) if approved else "", status])
+        return tid
+
+    def check_run(name: str, conclusion: str, at: datetime, sha: str) -> dict[str, Any]:
+        rid = int(_sha("run", sha, name)[:9], 16)
+        return {"id": rid, "name": name, "head_sha": sha, "status": "completed",
+                "conclusion": conclusion, "started_at": _gh_time(at - timedelta(minutes=6)),
+                "completed_at": _gh_time(at), "app": {"slug": "github-actions"}}
+
+    def user(login: str) -> dict[str, Any]:
+        return {"login": login, "id": int(_sha(login)[:7], 16), "type": "User"}
+
+    for repo, first_no, n, authors, approver, checks in CM_REPOS:
+        pulls: list[dict[str, Any]] = []
+        commits: list[dict[str, Any]] = []
+        number = first_no
+
+        def pr(title: str, body: str, branch: str, author: str, created: datetime,
+               merged: datetime | None, repo: str = repo,
+               pulls: list[dict[str, Any]] = pulls) -> dict[str, Any]:
+            nonlocal number
+            num, number = number, number + 1
+            head = _sha(repo, num, "head")
+            merge = _sha(repo, num, "merge") if merged else None
+            obj = {
+                "number": num, "state": "closed", "title": title, "body": body,
+                "user": user(author), "created_at": _gh_time(created),
+                "closed_at": _gh_time(merged or created + timedelta(days=2)),
+                "merged_at": _gh_time(merged) if merged else None, "merge_commit_sha": merge,
+                "head": {"ref": branch, "sha": head}, "base": {"ref": "main"},
+                "html_url": f"https://github.com/{GITHUB_ORG}/{repo}/pull/{num}",
+            }
+            pulls.append(obj)
+            return obj
+
+        # Before the period (excluded by the merge date).
+        for k in range(2):
+            m = ts(2025, 9, 15 + 5 * k, 15)
+            t = ticket(f"{CM_TITLES[k]} ({repo})", "Normal", repo,
+                       by_login[authors[k]].email, m - timedelta(days=4),
+                       by_handle[approver].email, m - timedelta(days=2), "Closed")
+            pr(f"{t}: {CM_TITLES[k]}", f"Change ticket: {t}", f"feature/{t.lower()}",
+               authors[k], m - timedelta(days=3), m)
+
+        step = 360 // n
+        for i in range(n):
+            key = (repo, i)
+            merged = ts(2025, 10, 1, 14 + i % 4, (i * 17) % 60) + timedelta(days=3 + i * step)
+            author = authors[i % len(authors)]
+            title = CM_TITLES[(i + len(repo)) % len(CM_TITLES)]
+            requester = by_login[author].email
+            ctype = "Emergency" if key in CM_EMERGENCY else "Normal" if i % 3 else "Standard"
+            approved = merged - timedelta(days=1, hours=3 + i % 5)
+            appr = by_handle[approver].email
+            if key in CM_LATE_APPROVAL or key in CM_EMERGENCY:
+                approved = merged + timedelta(hours=26)
+            if key in CM_SELF_APPROVED:
+                appr = requester
+            if key in CM_NO_TICKET:
+                p = pr(f"Hotfix: {title.lower()}", "Urgent fix, see Slack thread.",
+                       f"fix/{title.lower().replace(' ', '-')[:24]}", author,
+                       merged - timedelta(hours=5), merged)
+            else:
+                t = ticket(f"{title} ({repo})", ctype, repo, requester,
+                           merged - timedelta(days=4), appr, approved, "Closed")
+                if key in CM_BRANCH_REF_ONLY:
+                    p = pr(title, "Testing: CI unit and integration suites.",
+                           f"feature/{t.lower()}-{title.lower().split()[0]}", author,
+                           merged - timedelta(days=2), merged)
+                else:
+                    p = pr(f"{t}: {title}", f"Change ticket: {t}\n\nTesting: CI suites.",
+                           f"feature/{t.lower()}", author, merged - timedelta(days=2), merged)
+            if i == n // 2:  # closed without merging: not a change
+                pr(f"Spike: {CM_TITLES[i % 12].lower()}", "", "spike/try-out", author,
+                   merged - timedelta(days=6), None)
+            runs = [check_run(c, "success", merged - timedelta(hours=2, minutes=5 * j),
+                              p["head"]["sha"]) for j, c in enumerate(checks)]
+            if key in CM_FAILED_CHECK:
+                runs[1]["conclusion"] = "failure"
+            if i % 5 == 0:
+                runs.append(check_run("codeql", "skipped", merged - timedelta(hours=2),
+                                      p["head"]["sha"]))
+            write(f"github/repos_{repo}_commits_{p['head']['sha']}_check-runs.json",
+                  json_bytes([{"total_count": len(runs), "check_runs": runs}]))
+            commits.append({
+                "sha": p["merge_commit_sha"], "author": user(author),
+                "committer": {"login": "web-flow", "id": 19864447, "type": "User"},
+                "commit": {"message": f"{p['title']} (#{p['number']})",
+                           "author": {"name": author, "date": _gh_time(merged)},
+                           "committer": {"name": "GitHub", "date": _gh_time(merged)}},
+                "parents": [{"sha": "?"}],
+            })
+
+        # After the period (excluded by the merge date).
+        m = ts(2026, 10, 6, 15)
+        t = ticket(f"{CM_TITLES[3]} ({repo})", "Normal", repo, by_login[authors[0]].email,
+                   m - timedelta(days=4), by_handle[approver].email, m - timedelta(days=2),
+                   "Closed")
+        pr(f"{t}: {CM_TITLES[3]}", f"Change ticket: {t}", f"feature/{t.lower()}", authors[0],
+           m - timedelta(days=2), m)
+
+        if repo == CM_DIRECT_PUSH[0]:
+            _r, at, login, msg = CM_DIRECT_PUSH
+            sha = _sha(repo, "direct-push")
+            commits.append({
+                "sha": sha, "author": user(login), "committer": user(login),
+                "commit": {"message": msg, "author": {"name": login, "date": _gh_time(at)},
+                           "committer": {"name": login, "date": _gh_time(at)}},
+                "parents": [{"sha": "?"}],
+            })
+            write(f"github/repos_{repo}_commits_{sha}_pulls.json", json_bytes([[]]))
+            runs = [check_run(c, "success", at + timedelta(minutes=9 + j), sha)
+                    for j, c in enumerate(checks)]
+            write(f"github/repos_{repo}_commits_{sha}_check-runs.json",
+                  json_bytes([{"total_count": len(runs), "check_runs": runs}]))
+
+        commits.sort(key=lambda c: c["commit"]["committer"]["date"])
+        prev = _sha(repo, "base")
+        for c in commits:
+            c["parents"] = [{"sha": prev}]
+            prev = c["sha"]
+        commits.reverse()  # the commits API lists newest first
+        write(f"github/repos_{repo}_commits.json", json_bytes([commits]))
+        pulls.sort(key=lambda p: p["number"], reverse=True)
+        write(f"github/repos_{repo}_pulls.json", json_bytes([pulls]))
+
+    # Tickets that are not code changes, and one rejected request.
+    ticket("Rotate TLS certificate on reporting load balancer", "Standard", None,
+           by_handle["p.osei"].email, ts(2026, 1, 20), by_handle["m.okafor"].email,
+           ts(2026, 1, 21), "Closed")
+    ticket("Increase RDS storage for ledger database", "Normal", None, by_handle["p.osei"].email,
+           ts(2026, 4, 2), by_handle["m.okafor"].email, ts(2026, 4, 3), "Closed")
+    ticket("Disable legacy SFTP endpoint", "Normal", None, by_handle["r.dubois"].email,
+           ts(2026, 8, 5), None, None, "Rejected")
+    tickets.sort(key=lambda r: r[0])
+    write("client/change_tickets.csv", csv_bytes(
+        ["ticket_id", "summary", "change_type", "repository", "requested_by_email",
+         "created_at", "approved_by_email", "approved_at", "status"], tickets))
+    write("client/change_tickets.csv.meta.yaml", yaml_bytes({
+        "report_name": "Change requests, all statuses",
+        "source_system": "IT service management tool, CHG project (synthetic)",
+        "parameters": {"project": "CHG", "created_from": "2025-07-01",
+                       "created_to": "2026-12-18", "statuses": "all", "timezone": "UTC"},
+        "generated_by": f"marcus.okafor@{DOMAIN}",
+        "generated_at": "2026-12-18T20:10:00+00:00",
+        "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }))
 
 
 if __name__ == "__main__":

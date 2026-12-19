@@ -45,3 +45,4 @@ sources:                    # client-provided reports; paths relative to this fi
   access_review_lines: client/access_review_lines.csv
   privileged_access_register: client/privileged_access_register.csv
   root_usage_log: client/root_usage_log.csv
+  change_tickets: client/change_tickets.csv

@@ -20,6 +20,7 @@ import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
 
 from itgc.adapters.capabilities import (
+    ChangeTicket,
     Employee,
     HeadcountRollforward,
     IdentityLink,
@@ -111,6 +112,31 @@ class RootUseRow(_Row):
     ticket: OptStr = None
     approved_by_email: OptStr = None
     approved_on: OptDate = None
+
+
+def _utc(v: Any) -> Any:
+    v = _blank_to_none(v)
+    if isinstance(v, str):
+        v = datetime.fromisoformat(v.replace("Z", "+00:00"))
+    if isinstance(v, datetime) and v.tzinfo is None:
+        v = v.replace(tzinfo=UTC)  # ticketing exports are documented as UTC
+    return v
+
+
+UtcDatetime = Annotated[datetime, BeforeValidator(_utc)]
+OptUtcDatetime = Annotated[datetime | None, BeforeValidator(_utc)]
+
+
+class ChangeTicketRow(_Row):
+    ticket_id: str
+    summary: str
+    change_type: Literal["Standard", "Normal", "Emergency"]
+    repository: OptStr = None
+    requested_by_email: str
+    created_at: UtcDatetime
+    approved_by_email: OptStr = None
+    approved_at: OptUtcDatetime = None
+    status: Literal["Open", "Approved", "Implemented", "Closed", "Rejected", "Cancelled"]
 
 
 class ReportFormatError(ValueError):
@@ -239,6 +265,15 @@ class PrivilegedRegisterCsv:
         return _convert(
             self.report.load(PrivilegedGrantRow), lambda r: PrivilegedGrant(**r.model_dump())
         )
+
+
+@dataclass
+class ChangeTicketCsv:
+    report: CsvReport
+
+    def tickets(self) -> Sourced[list[ChangeTicket]]:
+        return _convert(self.report.load(ChangeTicketRow),
+                        lambda r: ChangeTicket(**r.model_dump()))
 
 
 @dataclass

@@ -10,6 +10,7 @@ from itgc.adapters.aws_iam import AwsIamDirectory, FixtureAwsTransport, LiveAwsT
 from itgc.adapters.capabilities import (
     AccessReviewSource,
     AuditLogSource,
+    ChangeTicketSource,
     CodeHost,
     HeadcountSource,
     HRSystem,
@@ -20,6 +21,7 @@ from itgc.adapters.capabilities import (
 )
 from itgc.adapters.csv_reports import (
     AccessReviewCsv,
+    ChangeTicketCsv,
     CsvReport,
     HeadcountCsv,
     HrCsv,
@@ -47,6 +49,7 @@ class SourceBundle:
     access_reviews: AccessReviewSource | None = None
     privileged_register: PrivilegedRegisterSource | None = None
     root_usage_log: RootUsageLogSource | None = None
+    change_tickets: ChangeTicketSource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -81,6 +84,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
     rl = _csv(cfg, s.access_review_lines, store, "client/access_review_lines.csv")
     pr = _csv(cfg, s.privileged_access_register, store, "client/privileged_access_register.csv")
     ru = _csv(cfg, s.root_usage_log, store, "client/root_usage_log.csv")
+    ct = _csv(cfg, s.change_tickets, store, "client/change_tickets.csv")
     directory = AwsIamDirectory(aws, store)
     return SourceBundle(
         identity=directory,
@@ -92,4 +96,5 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         access_reviews=AccessReviewCsv(rh, rl) if rh and rl else None,
         privileged_register=PrivilegedRegisterCsv(pr) if pr else None,
         root_usage_log=RootUsageLogCsv(ru) if ru else None,
+        change_tickets=ChangeTicketCsv(ct) if ct else None,
     )

@@ -23,12 +23,21 @@ control never changes another control's sample.
 |---|---|---:|---|---|
 | AC-01 | `20261219:AC-01` | 4 reviews | UAR-FY26-Q3, UAR-FY26-Q4 | Self-review (Q3), unactioned revokes (Q3, Q4) |
 | AC-02 | n/a | 9 terminations | All 9 (population does not exceed 25) | All |
-| CM-01 | `20261219:CM-01` | built with CM-01 | to be confirmed | must include at least one planted CM-01 exception |
+| AC-03 | n/a | 11 privileged principals | All 11 (tested in full) | All |
+| CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
 
-The AC-01 sample deliberately leaves the Q2 exceptions out, so the demo also
-shows what `--full-population` adds. If the CM-01 requirement forces a
-different seed, AC-01's sample will change, and this table and the golden test
-will be updated in the same commit.
+Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
+sample is unchanged.
+
+Two planted exceptions are deliberately left out of the samples, so the demo
+also shows what `--full-population` adds:
+
+- AC-01: the Q2 exceptions.
+- CM-01: the self-approved ticket on `ledger-api#439`.
+
+The planted CM-01 changes were placed at positions that fall inside or outside
+the sample with this seed. The golden tests in `tests/test_demo_end_to_end.py`
+pin both outcomes.
 
 ## Population sizes
 
@@ -46,6 +55,10 @@ will be updated in the same commit.
 | Privileged access register | 8 entries |
 | Root usage log | 1 entry |
 | CloudTrail root activity | 5 events on 2 days |
+| GitHub repositories | 4 (`ledger-api` and `recon-service` tagged `production`; one docs repo, one archived sandbox) |
+| Closed pull requests into `main` | 60 (52 merged in the period, 6 merged outside it, 2 closed without merging) |
+| Commits on `main` in the period | 53 (52 squash merges + 1 direct push) |
+| Change tickets | 60 |
 
 The CloudTrail fixture assumes event history from 2025-09-01. That stands in
 for an organization trail queried through CloudTrail Lake. Live
@@ -116,6 +129,31 @@ These cases should pass:
 - Root has MFA and no access keys.
 - `OrganizationAccountAccessRole` and `break-glass-admin` require MFA in their trust policies.
 - No GitHub owner has 2FA disabled.
+
+### CM-01 Change authorization and testing
+
+The population is built from the history of `main` for the period, not from the
+pull request list. That way a change pushed without a pull request is still
+found. The result is 53 changes, sampled 25 (transactional).
+
+| Change | Condition | Attribute | In sample |
+|---|---|---|---|
+| `recon-service@37081c0` | Pushed directly to `main` by `posei-ops` with no pull request and no ticket. CI ran on the push, so B passes. | A, C | Yes |
+| `recon-service#126` | Merged with `unit-tests` failing | B | Yes |
+| `ledger-api#419` | "Hotfix" pull request with no ticket in the title, branch or description | A, C | Yes |
+| `ledger-api#432` | Ticket CHG-2021 approved about 26 hours after the merge | C | Yes |
+| `ledger-api#439` | Ticket CHG-2028 approved by the change author | C | No: found with `--full-population` |
+
+These cases should not be flagged:
+
+- `recon-service#136` is an Emergency ticket approved after the merge. C is N/A
+  here because CM-04 tests it.
+- `ledger-api#415` and `recon-service#131` reference their ticket only in the
+  branch name.
+- Some changes have a skipped `codeql` run alongside successful runs.
+- PRs merged before or after the period, and PRs closed without merging, are
+  excluded. They are listed on the Population tab with the reason.
+- Three tickets are not code changes (infrastructure work and one rejected request).
 
 ### Planted now for later controls
 

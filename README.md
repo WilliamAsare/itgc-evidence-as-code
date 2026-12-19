@@ -72,8 +72,9 @@ runs/<run id>/
 | 1 | AC-01 user access review | Done |
 | 1 | AC-02 terminated user access removal | Done |
 | 1 | AC-03 privileged access | Done |
-| 1 | CM-01 change authorization and testing | Next |
-| 2-5 | See the project spec | Planned |
+| 1 | CM-01 change authorization and testing | Done |
+| 2 | AC-04, AC-05, CM-02 | Next |
+| 3-5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
 `definition.yaml` (objective, risk, attributes, IPE checks, in audit language)

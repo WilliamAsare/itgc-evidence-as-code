@@ -1,0 +1,43 @@
+[
+  {
+    "check_runs": [
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2025-11-06T15:51:00Z",
+        "conclusion": "success",
+        "head_sha": "fe6f99c2415d7dfee303285e9365cf2c9a8b57e0",
+        "id": 53468147631,
+        "name": "build",
+        "started_at": "2025-11-06T15:45:00Z",
+        "status": "completed"
+      },
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2025-11-06T15:46:00Z",
+        "conclusion": "success",
+        "head_sha": "fe6f99c2415d7dfee303285e9365cf2c9a8b57e0",
+        "id": 22192264280,
+        "name": "unit-tests",
+        "started_at": "2025-11-06T15:40:00Z",
+        "status": "completed"
+      },
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2025-11-06T15:41:00Z",
+        "conclusion": "success",
+        "head_sha": "fe6f99c2415d7dfee303285e9365cf2c9a8b57e0",
+        "id": 33650761714,
+        "name": "integration-tests",
+        "started_at": "2025-11-06T15:35:00Z",
+        "status": "completed"
+      }
+    ],
+    "total_count": 3
+  }
+]

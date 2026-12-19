@@ -1,0 +1,31 @@
+[
+  {
+    "check_runs": [
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2026-06-13T14:58:00Z",
+        "conclusion": "success",
+        "head_sha": "6aa3cbaf1d9002357f72d6d93877b63d13029218",
+        "id": 29540511450,
+        "name": "build",
+        "started_at": "2026-06-13T14:52:00Z",
+        "status": "completed"
+      },
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2026-06-13T14:53:00Z",
+        "conclusion": "success",
+        "head_sha": "6aa3cbaf1d9002357f72d6d93877b63d13029218",
+        "id": 6237822862,
+        "name": "unit-tests",
+        "started_at": "2026-06-13T14:47:00Z",
+        "status": "completed"
+      }
+    ],
+    "total_count": 2
+  }
+]
