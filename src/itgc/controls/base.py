@@ -69,7 +69,6 @@ class ControlDefinition(_Def):
     attributes: list[AttributeDef]
     ipe_checks: list[IPECheckDef]
     deviation_effect: str
-    framework_mappings: dict[str, list[str]] = Field(default_factory=dict)
 
     def attribute(self, attribute_id: str) -> AttributeDef:
         for a in self.attributes:

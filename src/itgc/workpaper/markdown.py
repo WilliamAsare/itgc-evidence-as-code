@@ -59,6 +59,19 @@ def write_markdown(run: RunResult, path: Path) -> Path:
         for n in cr.conclusion_notes:
             lines.append(f"- _{n}_")
 
+    fw = run.ctx.frameworks
+    if fw.loaded:
+        lines += ["", "## Framework mappings", "",
+                  "| Control | " + " | ".join(f.spec.framework for f in fw.loaded) + " |",
+                  "|---|" + "---|" * len(fw.loaded)]
+        for cr in run.controls:
+            cells = []
+            for f in fw.loaded:
+                ms = [m for m in fw.for_control(cr.control_id) if m.framework == f.spec.framework]
+                cells.append(", ".join(m.item_id + ("" if m.strength == "Direct" else " (partial)")
+                                       for m in ms) or "not mapped")
+            lines.append(f"| {cr.control_id} | " + " | ".join(cells) + " |")
+
     lines += ["", "Workpapers: " + ", ".join(f"`{p.name}`" for p in run.outputs.values()), ""]
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     return path

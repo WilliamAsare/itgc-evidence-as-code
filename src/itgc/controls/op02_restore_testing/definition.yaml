@@ -101,5 +101,3 @@ ipe_checks:
 deviation_effect: >-
   The ability to restore the resource's backups was not demonstrated for the window, so a
   backup that cannot be restored could go undetected.
-
-framework_mappings: {}

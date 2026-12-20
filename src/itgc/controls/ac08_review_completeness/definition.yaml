@@ -92,5 +92,3 @@ ipe_checks:
 deviation_effect: >-
   Accounts may have gone unreviewed, or the reviewer certified a population that did not
   match the system, so inappropriate access may not have been detected.
-
-framework_mappings: {}

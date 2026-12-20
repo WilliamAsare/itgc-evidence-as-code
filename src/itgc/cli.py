@@ -13,6 +13,7 @@ from itgc.config import load_config, load_demo_config
 from itgc.engine import registry
 from itgc.engine.models import Conclusion, RunOptions
 from itgc.engine.runner import run as run_engine
+from itgc.frameworks import load_frameworks
 from itgc.ipe.verify import verify_run
 from itgc.workpaper import write_outputs
 
@@ -76,6 +77,31 @@ def list_controls() -> None:
         t.add_row(cid, d.title, d.domain, d.frequency, str(len(d.attributes)),
                   str(len(d.ipe_checks)))
     console.print(t)
+
+
+@app.command("mappings")
+def mappings(
+    control: Annotated[list[str] | None, typer.Option(help="Control ID; repeatable.")] = None,
+    config: Annotated[Path | None, typer.Option(
+        help="Run config, to include its extra framework mapping files.")] = None,
+) -> None:
+    """Show how each control maps to COBIT 2019, NIST SP 800-53 Rev. 5 and any added framework."""
+    extra = []
+    if config is not None:
+        cfg = load_config(config)
+        extra = [p for p in map(cfg.resolve, cfg.framework_mappings) if p]
+    fw = load_frameworks(extra)
+    controls = registry.discover()
+    ids = [c.upper() for c in control] if control else list(controls)
+    t = Table()
+    for col in ("Control", "Framework", "Reference", "Title", "Coverage"):
+        t.add_column(col)
+    for cid in ids:
+        for m in fw.for_control(cid) or []:
+            t.add_row(cid, m.short_name, m.item_id, m.title, m.strength)
+    console.print(t)
+    for name, missing in fw.unmapped(list(controls)).items():
+        console.print(f"[yellow]{name}: no mapping for {', '.join(missing)}[/yellow]")
 
 
 @app.command()

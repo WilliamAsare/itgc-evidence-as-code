@@ -105,5 +105,3 @@ ipe_checks:
 deviation_effect: >-
   A job schedule was changed without approval, or approved by the person making it, so an
   unauthorized change to financial processing could go undetected.
-
-framework_mappings: {}

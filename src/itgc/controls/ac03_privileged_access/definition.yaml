@@ -129,5 +129,3 @@ deviation_effect: >-
   Privileged access may be held without justification or adequate protection, or root may
   be used outside approved break-glass procedures, increasing the risk of unauthorized
   changes that bypass other controls.
-
-framework_mappings: {}

@@ -120,5 +120,3 @@ ipe_checks:
 deviation_effect: >-
   A scheduled job failed or did not run, and the failure was not identified or not resolved
   in time, so the data it processes may be incomplete or late in the financial records.
-
-framework_mappings: {}

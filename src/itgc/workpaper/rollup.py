@@ -51,24 +51,48 @@ def write_rollup(run: RunResult, out_dir: Path) -> Path:
                "Deficiency Listing (for evaluation)")
     dl.note("Every IPE exception and deviation from this run. Classification and management "
             "response are completed by the engagement team.")
+
+    def refs(control_id: str) -> str:
+        return "; ".join(f"{m.short_name} {m.item_id}"
+                         for m in run.ctx.frameworks.for_control(control_id))
+
     items = []
     for cr in run.controls:
         for r in cr.ipe_exceptions:
             items.append([cr.control_id, r.check_id, "IPE exception",
                           r.population,
                           "; ".join(f"{d.key} ({d.side.lower()})" for d in r.unexplained),
-                          CAUSE_TBD, ", ".join(r.evidence_refs), CLASSIFICATION_TBD, ""])
+                          CAUSE_TBD, ", ".join(r.evidence_refs), refs(cr.control_id),
+                          CLASSIFICATION_TBD, ""])
         for d in cr.deviations:
             items.append([cr.control_id, d.deviation_id,
                           "Deviation (sample)" if d.in_sample else "Deviation (outside sample)",
                           f"{d.attribute_id}: {d.attribute_name}; {d.occurrence_key}"
                           + (f" / {d.sub_item}" if d.sub_item else ""),
                           d.condition, CAUSE_TBD, ", ".join(d.evidence_refs),
-                          CLASSIFICATION_TBD, ""])
+                          refs(cr.control_id), CLASSIFICATION_TBD, ""])
     dl.table(["Control", "Ref", "Type", "Attribute / item", "Condition", "Cause", "Evidence",
-              "Preliminary classification", "Management response"], items, autofilter=True,
-             empty="No exceptions or deviations.")
+              "Framework references", "Preliminary classification", "Management response"],
+             items, autofilter=True, empty="No exceptions or deviations.")
     dl.finish()
+
+    fw = run.ctx.frameworks
+    fm = Sheet(wb.create_sheet("Framework Mappings"), "ROLLUP.3", _header(run), demo,
+               "Framework Mappings")
+    fm.note("Each control tested, mapped to " + " and ".join(
+        f"{f.spec.framework} ({f.spec.level.lower()}s)" for f in fw.loaded) +
+        ". Mappings are maintained in data files; the file hashes are in the run manifest.")
+    fm.table(["Control", "Title", "Conclusion", "Framework", "Reference", "Title of reference",
+              "Coverage", "Rationale"],
+             [[cr.control_id, cr.definition.title, cr.conclusion.value, m.framework, m.item_id,
+               m.title, m.strength, m.rationale]
+              for cr in run.controls for m in fw.for_control(cr.control_id)],
+             autofilter=True, empty="No framework mappings loaded.")
+    fm.section("Framework sources")
+    fm.table(["Framework", "Publisher", "Reference", "Mapping file", "SHA-256"],
+             [[f.spec.framework, f.spec.publisher, f.spec.reference, f.source, f.sha256]
+              for f in fw.loaded])
+    fm.finish()
 
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "ITGC_Rollup.xlsx"

@@ -199,6 +199,12 @@ def write_summary(wb: Workbook, cr: ControlResult, run: RunResult) -> None:
     ]:
         sh.kv(label, value)
 
+    sh.section("Framework mappings")
+    maps = run.ctx.frameworks.for_control(cr.control_id)
+    sh.table(["Framework", "Reference", "Title", "Coverage", "Rationale"],
+             [[m.framework, m.item_id, m.title, m.strength, m.rationale] for m in maps],
+             empty="Not mapped to any framework.")
+
     sh.section("Testing approach")
     sh.kv("Test procedures", "\n".join(f"{i}. {t}" for i, t in enumerate(d.test_procedures, 1)))
     sh.kv("Population", d.population.description)

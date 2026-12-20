@@ -39,6 +39,7 @@ from itgc.engine.models import (
     Table,
 )
 from itgc.engine.sampling import select_sample
+from itgc.frameworks import load_frameworks
 from itgc.ipe.evidence_store import EvidenceStore, sha256_bytes
 from itgc.ipe.models import EvidenceRecord, IPECheckResult, IPEResult
 
@@ -247,6 +248,7 @@ def write_manifest(ctx: RunContext, control_ids: list[str]) -> str:
         },
         "sampling_seed": cfg.sampling.seed,
         "controls": control_ids,
+        "framework_mappings": ctx.frameworks.manifest(),
         "evidence": [r.to_dict() for r in ctx.store.records],
     }
     raw = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
@@ -283,6 +285,7 @@ def run(
         store=store,
         calendar=BusinessCalendar(cfg.holidays),
         started_at=started,
+        frameworks=load_frameworks([p for p in map(cfg.resolve, cfg.framework_mappings) if p]),
     )
     sources = (
         sources_factory(cfg, store) if sources_factory else build_sources(cfg, store, demo=demo)

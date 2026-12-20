@@ -104,7 +104,7 @@ def test_demo_outputs_and_integrity(demo_run_full: RunResult) -> None:
     assert "3. Deviations identified outside the sample" in exc
     assert "AC-01.OOS-01" in exc and "AC-01.DEV-01" in exc
     rollup = openpyxl.load_workbook(run.outputs["ROLLUP"])
-    assert rollup.sheetnames == ["Control Summary", "Deficiency Listing"]
+    assert rollup.sheetnames == ["Control Summary", "Deficiency Listing", "Framework Mappings"]
     md = run.outputs["SUMMARY"].read_text(encoding="utf-8")
     assert "IPE-AC01-05/UAR-FY26-Q4" in md and "Demo run" in md
 

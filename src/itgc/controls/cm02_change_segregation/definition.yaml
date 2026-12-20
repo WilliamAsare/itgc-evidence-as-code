@@ -102,5 +102,3 @@ ipe_checks:
 deviation_effect: >-
   A change may have been approved or deployed by its own author, so it reached production
   without independent review.
-
-framework_mappings: {}

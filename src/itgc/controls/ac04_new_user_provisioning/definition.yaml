@@ -121,5 +121,3 @@ ipe_checks:
 deviation_effect: >-
   Access may have been granted without authorization or beyond what was authorized,
   increasing the risk of unauthorized access to financial data and systems.
-
-framework_mappings: {}

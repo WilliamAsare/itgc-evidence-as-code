@@ -39,6 +39,7 @@ removals. See [docs/demo-data.md](docs/demo-data.md) for every planted exception
 ```bash
 itgc verify runs/<run id>     # recompute every evidence hash and the manifest hash
 itgc list-controls
+itgc mappings --control AC-02   # COBIT 2019 and NIST SP 800-53 Rev. 5 references
 ```
 
 ## Options that matter to an auditor
@@ -89,8 +90,26 @@ runs/<run id>/
 | 4 | OP-05 incident and problem management | Done |
 | 5 | SD-01 new system implementation | Done |
 | 5 | SD-02 data migration and conversion | Done |
-| 5 | Framework mappings | Next |
-| 5 | See the project spec | Planned |
+| 5 | Framework mappings (COBIT 2019, NIST SP 800-53 Rev. 5) | Done |
+
+## Framework mappings
+
+Every control maps to COBIT 2019 management practices and NIST SP 800-53
+Rev. 5 controls. Each link has a coverage rating (Direct or Partial) and a
+one-line rationale. The mappings are data, not code: they are in
+`src/itgc/data/frameworks/*.yaml`. To add a framework such as ISO 27001, list
+your own file under `framework_mappings` in the config. The mappings appear in
+these places:
+
+- the Summary tab of each workpaper;
+- a Framework Mappings sheet in the roll-up;
+- the deficiency listing, so findings can be reported by framework;
+- `summary.md`;
+- the run manifest, with each mapping file's SHA-256.
+
+The loader rejects a reference that is not in the framework's catalog, and
+the tests fail if any control is unmapped. See
+[docs/framework-mappings.md](docs/framework-mappings.md) for the full matrix.
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
 `definition.yaml` (objective, risk, attributes, IPE checks, in audit language)

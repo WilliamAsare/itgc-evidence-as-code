@@ -111,5 +111,3 @@ ipe_checks:
 deviation_effect: >-
   Changes may have reached production without documentation, testing or approval,
   increasing the risk that unauthorized or erroneous changes affect financial processing.
-
-framework_mappings: {}

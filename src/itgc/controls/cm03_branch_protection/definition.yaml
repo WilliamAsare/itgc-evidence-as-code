@@ -115,5 +115,3 @@ ipe_checks:
 deviation_effect: >-
   The change process was not enforced by the system, so changes could have reached
   production without approval, review or passing checks, or history could have been altered.
-
-framework_mappings: {}

@@ -111,5 +111,3 @@ ipe_checks:
 deviation_effect: >-
   A new system or major release went live without business acceptance, approval or
   validated data, so errors in financial processing may not have been prevented.
-
-framework_mappings: {}

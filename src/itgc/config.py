@@ -235,6 +235,9 @@ class RunConfig(_Strict):
     aws: AwsConfig = Field(default_factory=AwsConfig)
     github: GitHubConfig = Field(default_factory=GitHubConfig)
     sources: SourceFiles = Field(default_factory=SourceFiles)
+    framework_mappings: list[Path] = Field(
+        default_factory=list, description="Extra framework mapping files, in addition to the "
+                                          "built-in COBIT 2019 and NIST SP 800-53 Rev. 5")
     # Set by the loader, not by the YAML author.
     base_dir: Path = Field(default=Path("."), exclude=True)
     source_sha256: str = Field(default="", exclude=True)

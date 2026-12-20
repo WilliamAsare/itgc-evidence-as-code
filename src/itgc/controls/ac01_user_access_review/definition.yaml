@@ -139,5 +139,3 @@ ipe_checks:
 deviation_effect: >-
   Inappropriate access may not be identified or removed timely, increasing the risk of
   unauthorized access to financial data and production infrastructure.
-
-framework_mappings: {}

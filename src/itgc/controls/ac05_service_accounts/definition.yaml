@@ -107,5 +107,3 @@ ipe_checks:
 deviation_effect: >-
   Non-human credentials may be unowned, long-lived, unused but active, or used
   interactively, increasing the risk of undetected unauthorized access.
-
-framework_mappings: {}

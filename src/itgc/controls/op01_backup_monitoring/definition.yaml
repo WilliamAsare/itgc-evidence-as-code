@@ -110,5 +110,3 @@ ipe_checks:
 deviation_effect: >-
   A backup failed or did not run, and the failure was not identified or not resolved in
   time, so production data could not have been restored to that point.
-
-framework_mappings: {}

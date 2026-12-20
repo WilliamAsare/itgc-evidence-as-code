@@ -95,5 +95,3 @@ ipe_checks:
 deviation_effect: >-
   A change reached production without approval and was not authorized or justified
   afterwards, so an unauthorized change could go undetected.
-
-framework_mappings: {}

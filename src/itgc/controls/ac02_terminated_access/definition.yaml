@@ -139,5 +139,3 @@ ipe_checks:
 deviation_effect: >-
   Former employees may retain or use access to production systems after leaving,
   increasing the risk of unauthorized changes to financial data, infrastructure or code.
-
-framework_mappings: {}

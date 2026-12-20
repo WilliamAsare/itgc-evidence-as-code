@@ -120,5 +120,3 @@ ipe_checks:
 deviation_effect: >-
   Credentials that do not meet the standard could be guessed, reused or stolen and used to
   access the system without a second factor.
-
-framework_mappings: {}

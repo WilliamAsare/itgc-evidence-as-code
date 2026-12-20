@@ -110,5 +110,3 @@ ipe_checks:
 deviation_effect: >-
   Security-relevant activity may not have been recorded, or its record may not be reliable
   or available when needed, so other access controls cannot be monitored or investigated.
-
-framework_mappings: {}

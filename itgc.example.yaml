@@ -105,3 +105,7 @@ sources:                    # client-provided reports; paths relative to this fi
   job_execution_history: client/job_execution_history.csv  # Step Functions executions for the period (OP-03)
   release_register: client/release_register.csv  # project and release register (SD-01)
   migration_log: client/migration_log.csv  # migration reconciliations; extract files beside it (SD-02)
+
+# Built-in mappings to COBIT 2019 and NIST SP 800-53 Rev. 5 are always loaded. Add your own
+# framework (same format as src/itgc/data/frameworks/*.yaml); paths relative to this file.
+framework_mappings: []   # e.g. [frameworks/iso27001_2022.yaml]

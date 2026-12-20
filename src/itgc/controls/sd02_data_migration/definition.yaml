@@ -102,5 +102,3 @@ ipe_checks:
 deviation_effect: >-
   Migrated data did not reconcile, or the reconciliation was not independently signed off,
   so the opening data in a financial system may be incomplete or inaccurate.
-
-framework_mappings: {}

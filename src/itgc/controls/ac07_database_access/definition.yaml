@@ -115,5 +115,3 @@ ipe_checks:
 deviation_effect: >-
   Financial data could be changed directly in a production database without an approved
   need, without accountability to an individual, or without a record of the change.
-
-framework_mappings: {}
