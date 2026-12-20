@@ -120,6 +120,23 @@ class RestoreTestPolicy(_Strict):
         10, description="Business days after the test by which the result must be reviewed")
 
 
+class IncidentPolicy(_Strict):
+    resolution_business_days: dict[str, int] = Field(
+        default_factory=lambda: {"P1": 1, "P2": 3, "P3": 5, "P4": 10},
+        description="Business days from opening by which an incident of each priority must "
+                    "be resolved (OP-05)")
+    root_cause_priorities: list[str] = Field(
+        default_factory=lambda: ["P1", "P2"],
+        description="Priorities that need a documented root cause (OP-05)")
+    financial_systems: list[str] = Field(
+        default_factory=list,
+        description="Systems whose incidents are in scope (OP-05). Empty: every incident is "
+                    "in scope")
+    other_systems: list[str] = Field(
+        default_factory=list,
+        description="Systems agreed with management as not affecting financial reporting")
+
+
 class LoggingPolicy(_Strict):
     """The entity's audit logging standard (AC-09)."""
 
@@ -188,6 +205,8 @@ class RunConfig(_Strict):
         default_factory=lambda: AuthenticationPolicy.model_validate({}))
     restore_testing: RestoreTestPolicy = Field(
         default_factory=lambda: RestoreTestPolicy.model_validate({}))
+    incident_management: IncidentPolicy = Field(
+        default_factory=lambda: IncidentPolicy.model_validate({}))
     audit_logging: LoggingPolicy = Field(
         default_factory=lambda: LoggingPolicy.model_validate({}))
     holidays: list[date] = Field(default_factory=list)

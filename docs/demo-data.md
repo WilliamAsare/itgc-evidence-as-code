@@ -38,6 +38,7 @@ control never changes another control's sample.
 | OP-02 | `20261219:OP-02` | 10 required restore tests | 2 (quarterly) | 1 of 3: no restore test (`ledger-prod` Q2) |
 | OP-03 | `20261219:OP-03` | 2,426 job runs | 25 (recurring) | 1 of 2: failure with no incident (`ar-invoice-sync 2025-10-20 12:00`) |
 | OP-04 | `20261219:OP-04` | 6 schedule rule changes | All 6 (population below 25) | 3 of 3 |
+| OP-05 | `20261219:OP-05` | 51 incidents | 25 (recurring) | 2 of 4: no root cause (`INC-3057`), resolved late (`INC-3062`) |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -82,7 +83,7 @@ pin both outcomes.
 | `ListAccessKeys` | 8 service users, 9 active keys |
 | Backup runs | 971 in the period: daily 05:00 UTC for `ledger-prod` and `recon-prod`, `kestrel-finance-exports` from 2026-02-03, 1 on-demand |
 | Backup job history | 1,208 jobs, 2025-10-01 to 2026-12-18; `ListBackupJobs` returns 90 (last 30 days) |
-| Incidents | 10 (4 backup, 4 batch job, 2 application) |
+| Incidents | 91, numbered INC-3040 to INC-3130 without gaps; 63 opened in the period (51 on financial systems, 10 on other systems, 2 cancelled) |
 | Job execution history | 2,967 executions, 2025-10-01 to 2026-12-18; `ListExecutions` returns 613 (closed in the last 90 days) |
 | Restore tests | 11 logged (10 in the period), 12 AWS restore jobs |
 
@@ -570,3 +571,21 @@ tested.
 
 CHG-2064 ("Move nightly GL batch to 01:30") was cancelled and never made.
 `IPE-OP04-03` explains it.
+
+### OP-05 Incident and problem management
+
+The population is the 51 incidents opened in the period on systems the demo
+config classifies as financial. These are `ledger-api`, `recon-service`,
+Billing platform, Bank feed, AWS Backup, Step Functions and EventBridge. It
+includes the incidents raised for OP-01 to OP-03. Incidents on corporate email,
+laptops, the office network and the marketing site are out of scope. Two
+cancelled incidents (INC-3077, a duplicate; INC-3109, a false alarm) are
+explained in `IPE-OP05-03`. Resolution times are P1 1, P2 3, P3 5 and P4 10
+business days, and P1 and P2 incidents need a root cause.
+
+| Incident | Condition | Attribute | In sample |
+|---|---|---|---|
+| INC-3057 | P1 with no root cause documented | C | Yes |
+| INC-3062 | P2 resolved in 6 business days (SLA 3) | B | Yes |
+| INC-3063 | P3 still in progress at extraction | B | No: found with `--full-population` |
+| INC-3108 | No priority and no assignee | A | No: found with `--full-population` |

@@ -825,6 +825,7 @@ def generate(out: Path | None = None) -> None:
     backup_jobs, incidents = generate_op01(by_handle)
     incidents += generate_op02(by_handle, backup_jobs)
     incidents += generate_op03(by_handle)
+    incidents += generate_op05(by_handle, incidents)
     write_incidents(incidents)
 
     print(f"wrote demo data to {OUT}")
@@ -2418,6 +2419,105 @@ def generate_op03(by_handle: dict[str, Person]) -> list[list[Any]]:
     print(f"  OP-03 sample {len(sampled)} of {len(keys)} runs; planted: no ticket {no_ticket}, "
           f"resolved {resolved_ok}, missed {missed}, late {late}, timed out {timed_out}")
     return incidents
+
+
+# ---------------------------------------------------------------------------
+# OP-05 incident and problem management
+# ---------------------------------------------------------------------------
+# Fills every unused number from INC-3040 to INC-3130 around the incidents the OP-01 to
+# OP-03 generators wrote, so the numbering has no gaps (IPE-OP05-02). Fillers carry no
+# related_ref, so they never link to a backup or job failure. The generator computes the
+# seed 20261219 sample (recurring: 25) and plants conditions inside or outside it.
+
+INCIDENT_TEMPLATES = [  # (title, category, system)
+    ("Journal import rejected a file with an unknown account", "Application", "ledger-api"),
+    ("Ledger API response time above 2 seconds", "Application", "ledger-api"),
+    ("Trial balance report missing a cost centre", "Application", "ledger-api"),
+    ("Reconciliation match rule skipped intercompany lines", "Application", "recon-service"),
+    ("Reconciliation dashboard not loading", "Application", "recon-service"),
+    ("Invoices delayed in the billing platform export", "Interface", "Billing platform"),
+    ("Credit notes missing customer reference", "Application", "Billing platform"),
+    ("Bank statement file arrived late", "Interface", "Bank feed"),
+    ("Bank feed rejected a file with a duplicate sequence number", "Interface", "Bank feed"),
+    ("Shared mailbox not receiving mail", "End user", "Corporate email"),
+    ("Laptop encryption agent not reporting", "End user", "Laptop fleet"),
+    ("Office Wi-Fi intermittent on floor 3", "Infrastructure", "Office network"),
+    ("Marketing site contact form failing", "Application", "Marketing site"),
+]
+INCIDENT_RCA = {
+    "ledger-api": "Validation rule deployed without the new account range; rule corrected.",
+    "recon-service": "Match rule configuration drifted from the approved version; restored.",
+    "Billing platform": "Vendor API rate limit reached during month-end volume.",
+    "Bank feed": "Bank changed its file delivery window without notice.",
+}
+INCIDENT_CANCELLED = {3077: "Duplicate of an existing incident",
+                      3109: "False alarm: monitoring threshold misconfigured"}
+
+
+def generate_op05(by_handle: dict[str, Person], existing: list[list[Any]]) -> list[list[Any]]:
+    from itgc.engine.models import Occurrence
+    from itgc.engine.sampling import select_sample
+
+    first, last = ts(2025, 7, 3, 9), ts(2026, 12, 14, 9)
+    taken = {r[0] for r in existing}
+    staff = ["p.osei", "r.dubois", "q.zhang", "w.chen"]
+    financial = {"ledger-api", "recon-service", "Billing platform", "Bank feed"}
+    rows: dict[str, list[Any]] = {}
+    for n in range(3040, 3131):
+        iid = f"INC-{n}"
+        if iid in taken:
+            continue
+        h = int(_sha("incident", n)[:8], 16)
+        opened = first + (last - first) * ((n - 3040) / 90) + timedelta(hours=h % 8,
+                                                                        minutes=h % 60)
+        while opened.weekday() >= 5:
+            opened += timedelta(days=1)
+        title, category, system = INCIDENT_TEMPLATES[h % len(INCIDENT_TEMPLATES)]
+        prio = ["P1", "P2", "P2", "P3", "P3", "P3", "P4", "P4", "P4", "P3"][(h >> 8) % 10]
+        if system not in financial and prio in ("P1", "P2"):
+            prio = "P3"
+        hours = {"P1": 3, "P2": 20, "P3": 44, "P4": 70}[prio]
+        resolved = opened + timedelta(hours=hours)
+        while resolved.weekday() >= 5:
+            resolved += timedelta(days=1)
+        rca = INCIDENT_RCA.get(system, "") if prio in ("P1", "P2") or h % 3 == 0 else ""
+        reporter, assignee = staff[h % 4], staff[(h >> 4) % 4]
+        status = "Closed"
+        if n in INCIDENT_CANCELLED:
+            title, status, resolved, rca = INCIDENT_CANCELLED[n], "Cancelled", None, ""
+        rows[iid] = [iid, title, category, prio, system, "", iso(opened),
+                     iso(resolved) if resolved else "", status, rca, by_handle[reporter].email,
+                     by_handle[assignee].email]
+
+    # Population: opened in the period, financial system, not cancelled (OP-05 scope).
+    in_scope = financial | {"AWS Backup", "Step Functions", "EventBridge"}
+    p_start, p_end = ts(2025, 10, 1, 0), ts(2026, 9, 30, 23, 59)
+    keys = [r[0] for r in [*existing, *rows.values()]
+            if r[4] in in_scope and r[8] != "Cancelled"
+            and p_start <= datetime.fromisoformat(r[6]) <= p_end]
+    sample = select_sample([Occurrence(k, k) for k in keys], required_size=25,
+                           seed=20261219, control_id="OP-05")
+    sampled = sorted(i.occurrence.key for i in sample.items)
+    fillers_in = [k for k in sampled if k in rows]
+    fillers_out = [k for k in sorted(keys) if k in rows and k not in sampled]
+    no_rca, late = fillers_in[0], fillers_in[1]
+    still_open, unprioritized = fillers_out[3], fillers_out[-4]
+
+    r = rows[no_rca]  # OP-05 C: P1 with no root cause
+    r[3], r[9] = "P1", ""
+    r[7] = iso(datetime.fromisoformat(r[6]) + timedelta(hours=5))
+    r = rows[late]  # OP-05 B: P2 resolved after 6 business days (SLA 3)
+    r[3] = "P2"
+    opened = datetime.fromisoformat(r[6])
+    r[7] = iso(opened + timedelta(days=8 if opened.weekday() < 2 else 9, hours=2))
+    r[9] = INCIDENT_RCA.get(r[4], "Configuration error; corrected.")
+    r = rows[still_open]  # OP-05 B: still open at extraction
+    r[3], r[7], r[8] = "P3", "", "In Progress"
+    r = rows[unprioritized]  # OP-05 A: no priority and no assignee
+    r[3], r[11] = "", ""
+    print(f"  OP-05 sample {len(sampled)} of {len(keys)} incidents; planted: no root cause "
+          f"{no_rca}, late {late}, open {still_open}, unprioritized {unprioritized}")
+    return list(rows.values())
 
 def write_incidents(incidents: list[list[Any]]) -> None:
     incidents.sort(key=lambda r: r[0])

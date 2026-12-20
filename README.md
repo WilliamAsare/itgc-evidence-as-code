@@ -86,7 +86,8 @@ runs/<run id>/
 | 4 | OP-02 backup restore testing | Done |
 | 4 | OP-03 job and batch monitoring | Done |
 | 4 | OP-04 job scheduling changes | Done |
-| 4 | OP-05 incident and problem management | Next |
+| 4 | OP-05 incident and problem management | Done |
+| 5 | SD-01, SD-02, framework mappings | Next |
 | 5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a

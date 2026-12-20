@@ -46,6 +46,7 @@ def _blank_to_none(v: Any) -> Any:
 Opt = Annotated[Any, BeforeValidator(_blank_to_none)]
 OptStr = Annotated[str | None, BeforeValidator(_blank_to_none)]
 OptDate = Annotated[date | None, BeforeValidator(_blank_to_none)]
+OptPriority = Annotated[Literal["P1", "P2", "P3", "P4"] | None, BeforeValidator(_blank_to_none)]
 
 
 class _Row(BaseModel):
@@ -205,7 +206,7 @@ class IncidentRow(_Row):
     incident_id: str
     title: str
     category: str
-    priority: Literal["P1", "P2", "P3", "P4"]
+    priority: OptPriority = None
     system: OptStr = None
     related_ref: OptStr = None
     opened_at: UtcDatetime

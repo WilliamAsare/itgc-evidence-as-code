@@ -50,6 +50,13 @@ restore_testing:
   frequency_months: 3        # a restore test per backed-up resource each quarter (OP-02)
   review_business_days: 10
 
+incident_management:
+  resolution_business_days: {P1: 1, P2: 3, P3: 5, P4: 10}
+  root_cause_priorities: [P1, P2]   # high priority: root cause must be documented (OP-05)
+  financial_systems: [ledger-api, recon-service, Billing platform, Bank feed, AWS Backup,
+                      Step Functions, EventBridge]
+  other_systems: [Corporate email, Laptop fleet, Office network, Marketing site]
+
 audit_logging:
   # Company logging standard. AC-09 compares CloudTrail and its log bucket to it.
   log_retention_days: 365        # keep CloudTrail log files at least this long

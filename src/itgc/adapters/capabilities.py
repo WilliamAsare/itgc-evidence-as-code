@@ -726,7 +726,7 @@ class Incident:
     incident_id: str
     title: str
     category: str
-    priority: str  # P1 (highest) to P4
+    priority: str | None  # P1 (highest) to P4; None if not assigned
     system: str | None
     related_ref: str | None  # job ID, resource, execution ARN ...
     opened_at: datetime

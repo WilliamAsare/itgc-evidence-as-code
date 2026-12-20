@@ -62,7 +62,8 @@ def identified(case: FailureCase, inc: Incident | None,
         return AttributeResult("A", Result.EXCEPTION, f"{case.description}; no incident was "
                                "raised.", evidence_refs=refs)
     return AttributeResult("A", Result.PASS, f"{case.description}; identified in "
-                           f"{inc.incident_id} ({inc.priority}) opened {fmt_utc(inc.opened_at)}.",
+                           f"{inc.incident_id} ({inc.priority or 'no priority'}) opened "
+                           f"{fmt_utc(inc.opened_at)}.",
                            evidence_refs=refs)
 
 

@@ -35,7 +35,7 @@ def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
             "AC-09", "CM-01", "CM-02", "CM-03",
-            "CM-04", "OP-01", "OP-02", "OP-03", "OP-04"} <= set(controls)
+            "CM-04", "OP-01", "OP-02", "OP-03", "OP-04", "OP-05"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -438,6 +438,25 @@ def test_demo_op04(demo_run: RunResult) -> None:
     assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == OP04_FINDINGS
     tickets = next(r for r in cr.ipe_results if r.check_id == "IPE-OP04-03")
     assert [d.key for d in tickets.explained] == ["CHG-2064"]  # cancelled, never made
+
+
+OP05_SAMPLE_FINDINGS = {("C", "INC-3057"),  # P1 with no root cause
+                        ("B", "INC-3062")}  # P2 resolved in 6 business days (SLA 3)
+OP05_OUTSIDE_FINDINGS = {("B", "INC-3063"),  # still in progress at extraction
+                         ("A", "INC-3108")}  # no priority and no assignee
+
+
+def test_demo_op05(demo_run: RunResult, demo_run_full: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "OP-05")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None
+    assert (cr.sample.population_size, len(cr.sample.items)) == (51, 25)
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == OP05_SAMPLE_FINDINGS
+    scope = next(r for r in cr.ipe_results if r.check_id == "IPE-OP05-03")
+    assert [d.key for d in scope.explained] == ["INC-3077", "INC-3109"]  # cancelled
+    full = next(c for c in demo_run_full.controls if c.control_id == "OP-05")
+    outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
+    assert outside == OP05_OUTSIDE_FINDINGS
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:
