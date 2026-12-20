@@ -9,6 +9,11 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+### Added
+
+- `LICENSE` file with the MIT license text, matching the license
+  declared in `pyproject.toml`.
+
 ## [1.0.0] - 2026-12-20
 
 First release. Collects ITGC evidence from AWS, GitHub and client-provided
