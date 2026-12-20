@@ -40,12 +40,14 @@ def test_read_only_allow_list() -> None:
                "GetAccountAuthorizationDetails", "LookupEvents", "DescribeTrails",
                "GetTrailStatus", "GetEventSelectors", "ListTrails", "GetBucketPolicy",
                "GetObjectLockConfiguration", "DescribeDBInstances", "DescribeDBParameters",
-               "ListBackupJobs", "GetBackupPlan", "GetBackupSelection"):
+               "ListBackupJobs", "GetBackupPlan", "GetBackupSelection", "ListRestoreJobs",
+               "DescribeRestoreJob"):
         assert is_read_only(op), op
     for op in ("DeleteUser", "CreateUser", "UpdateLoginProfile", "PutUserPolicy",
                "AttachRolePolicy", "TagUser", "StopLogging", "DeleteTrail",
                "PutBucketPolicy", "DeleteObject", "ModifyDBInstance", "StartBackupJob",
-               "UpdateBackupPlan", "DeleteBackupVault"):
+               "UpdateBackupPlan", "DeleteBackupVault", "StartRestoreJob",
+               "PutRestoreValidationResult"):
         assert not is_read_only(op), op
 
 

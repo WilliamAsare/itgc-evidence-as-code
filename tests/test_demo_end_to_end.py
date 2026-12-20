@@ -35,7 +35,7 @@ def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
             "AC-09", "CM-01", "CM-02", "CM-03",
-            "CM-04", "OP-01"} <= set(controls)
+            "CM-04", "OP-01", "OP-02"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -378,6 +378,29 @@ def test_demo_op01(demo_run: RunResult, demo_run_full: RunResult) -> None:
     full = next(c for c in demo_run_full.controls if c.control_id == "OP-01")
     outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
     assert outside == OP01_OUTSIDE_FINDINGS
+
+
+OP02_SAMPLE_FINDINGS = {("A", "ledger-prod 2026-01-01 to 2026-03-31")}  # no restore test
+OP02_OUTSIDE_FINDINGS = {
+    ("B", "recon-prod 2026-01-01 to 2026-03-31"),   # log says Pass, restore job FAILED
+    ("B", "ledger-prod 2025-10-01 to 2025-12-31"),  # tester reviewed their own test
+}
+
+
+def test_demo_op02(demo_run: RunResult, demo_run_full: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "OP-02")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None
+    assert (cr.sample.population_size, len(cr.sample.items)) == (10, 2)
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == OP02_SAMPLE_FINDINGS
+    retest = next(t for t in cr.sample_tests
+                  if t.occurrence.key == "recon-prod 2025-10-01 to 2025-12-31")
+    assert retest.summary("B").value == "Pass"  # failed, ticketed (INC-3112), retested
+    restores = next(r for r in cr.ipe_results if r.check_id == "IPE-OP02-02")
+    assert len(restores.explained) == 1  # operational restore under INC-3118
+    full = next(c for c in demo_run_full.controls if c.control_id == "OP-02")
+    outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
+    assert outside == OP02_OUTSIDE_FINDINGS
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

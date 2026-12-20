@@ -1,0 +1,156 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "2800cada63760ebed42ef481b98612ed",
+      "RetryAttempts": 0
+    },
+    "RestoreJobs": [
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2026-11-12T14:41:00+00:00",
+        "CreatedResourceArn": "arn:aws:rds:us-east-1:210987654321:db:ledger-prod-rt-20261112",
+        "CreationDate": "2026-11-12T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:rds:us-east-1:210987654321:snapshot:awsbackup:job-038fea2b-e231-efc2-0239-5587cbb762f1",
+        "ResourceType": "RDS",
+        "RestoreJobId": "26F33B55-0738-585A-BF45-F77786775E45",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2026-08-17T14:41:00+00:00",
+        "CreatedResourceArn": "arn:aws:rds:us-east-1:210987654321:db:ledger-prod-rt-20260817",
+        "CreationDate": "2026-08-17T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:rds:us-east-1:210987654321:snapshot:awsbackup:job-55885ad0-fbb1-a158-05bc-079855ef329b",
+        "ResourceType": "RDS",
+        "RestoreJobId": "B02C2309-35F8-3B70-7DB2-6ABDA6427EB6",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2026-08-17T14:41:00+00:00",
+        "CreatedResourceArn": "arn:aws:rds:us-east-1:210987654321:db:recon-prod-rt-20260817",
+        "CreationDate": "2026-08-17T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:rds:us-east-1:210987654321:snapshot:awsbackup:job-419354eb-cb83-5a48-aac5-49b410a7d096",
+        "ResourceType": "RDS",
+        "RestoreJobId": "EA357820-6E21-2B2F-8903-9412EB678B64",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2026-08-17T14:15:00+00:00",
+        "CreatedResourceArn": "arn:aws:s3:::kestrel-finance-exports-restore-test",
+        "CreationDate": "2026-08-17T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:backup:us-east-1:210987654321:recovery-point:kestrel-finance-exports-202608160508",
+        "ResourceType": "S3",
+        "RestoreJobId": "AB33AEF7-DC44-FD2B-2D75-ED1EBA3E9422",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2026-07-22T14:15:00+00:00",
+        "CreatedResourceArn": "arn:aws:s3:::kestrel-finance-exports-restore-test",
+        "CreationDate": "2026-07-22T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:backup:us-east-1:210987654321:recovery-point:kestrel-finance-exports-202607210502",
+        "ResourceType": "S3",
+        "RestoreJobId": "A6595A0B-571A-BC15-96C5-3ECD499015DE",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2026-05-18T14:41:00+00:00",
+        "CreatedResourceArn": "arn:aws:rds:us-east-1:210987654321:db:ledger-prod-rt-20260518",
+        "CreationDate": "2026-05-18T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:rds:us-east-1:210987654321:snapshot:awsbackup:job-537faf91-b554-c8ac-2d9c-7eb36c2b012c",
+        "ResourceType": "RDS",
+        "RestoreJobId": "5FD605C6-52FC-A02B-1FAA-26870D1104B4",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2026-05-18T14:41:00+00:00",
+        "CreatedResourceArn": "arn:aws:rds:us-east-1:210987654321:db:recon-prod-rt-20260518",
+        "CreationDate": "2026-05-18T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:rds:us-east-1:210987654321:snapshot:awsbackup:job-d6e07a73-5ae1-d2f0-1cc6-1fae592d71cb",
+        "ResourceType": "RDS",
+        "RestoreJobId": "FCC2B1D1-1E00-5153-2B2A-845D60228B0B",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2026-05-18T14:15:00+00:00",
+        "CreatedResourceArn": "arn:aws:s3:::kestrel-finance-exports-restore-test",
+        "CreationDate": "2026-05-18T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:backup:us-east-1:210987654321:recovery-point:kestrel-finance-exports-202605170503",
+        "ResourceType": "S3",
+        "RestoreJobId": "A33AD1A3-6560-D57D-3538-EF66FEE7A0E6",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2026-02-16T14:41:00+00:00",
+        "CreationDate": "2026-02-16T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "0.00%",
+        "RecoveryPointArn": "arn:aws:rds:us-east-1:210987654321:snapshot:awsbackup:job-0aa86aba-83ba-7533-807a-7b7673e4f597",
+        "ResourceType": "RDS",
+        "RestoreJobId": "CE3B4ADD-B58B-F0D2-4BB1-B45DD6D164F3",
+        "Status": "FAILED",
+        "StatusMessage": "Restore failed: insufficient storage in the target subnet group."
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2025-11-24T14:41:00+00:00",
+        "CreatedResourceArn": "arn:aws:rds:us-east-1:210987654321:db:recon-prod-rt-20251124",
+        "CreationDate": "2025-11-24T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:rds:us-east-1:210987654321:snapshot:awsbackup:job-fd91add3-b9e2-9604-06a2-224dd1a9d964",
+        "ResourceType": "RDS",
+        "RestoreJobId": "C4769153-CFF9-CE70-F371-DF3781D24A94",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2025-11-17T14:41:00+00:00",
+        "CreatedResourceArn": "arn:aws:rds:us-east-1:210987654321:db:ledger-prod-rt-20251117",
+        "CreationDate": "2025-11-17T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "100.00%",
+        "RecoveryPointArn": "arn:aws:rds:us-east-1:210987654321:snapshot:awsbackup:job-bd3c4d1c-2b51-ca71-0af5-da88964f5bd5",
+        "ResourceType": "RDS",
+        "RestoreJobId": "54F8B138-1774-BFFF-4C29-A16688A874FE",
+        "Status": "COMPLETED"
+      },
+      {
+        "AccountId": "210987654321",
+        "CompletionDate": "2025-11-17T14:41:00+00:00",
+        "CreationDate": "2025-11-17T14:00:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "PercentDone": "0.00%",
+        "RecoveryPointArn": "arn:aws:rds:us-east-1:210987654321:snapshot:awsbackup:job-65eac298-4bcb-9a6d-79da-cd124f33aec1",
+        "ResourceType": "RDS",
+        "RestoreJobId": "9789E1D1-4F82-280A-9807-2C4D710A01B3",
+        "Status": "FAILED",
+        "StatusMessage": "The DB parameter group recon-prod-pg15-custom does not exist in the target account."
+      }
+    ]
+  }
+]

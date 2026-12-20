@@ -1,0 +1,8 @@
+report_name: Backup restore test log
+source_system: IT Operations restore test register (synthetic)
+parameters:
+  tested_from: '2025-10-01'
+  tested_to: '2026-12-18'
+generated_by: marcus.okafor@kestrelledger.example
+generated_at: '2026-12-18T20:20:00+00:00'
+provided_by: Marcus Okafor, IT Manager (marcus.okafor@kestrelledger.example)

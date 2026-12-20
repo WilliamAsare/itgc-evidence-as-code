@@ -108,6 +108,14 @@ class AuthenticationPolicy(_Strict):
     require_github_2fa: bool = Field(True, description="GitHub organization requires 2FA")
 
 
+class RestoreTestPolicy(_Strict):
+    frequency_months: int = Field(
+        3, description="Each backed-up resource must have a restore test in every window of "
+                       "this many months, counted from the period start (OP-02)")
+    review_business_days: int = Field(
+        10, description="Business days after the test by which the result must be reviewed")
+
+
 class LoggingPolicy(_Strict):
     """The entity's audit logging standard (AC-09)."""
 
@@ -154,6 +162,7 @@ class SourceFiles(_Strict):
     db_accounts: Path | None = None
     backup_job_report: Path | None = None
     incidents: Path | None = None
+    restore_test_log: Path | None = None
 
 
 class EngagementInfo(_Strict):
@@ -172,6 +181,8 @@ class RunConfig(_Strict):
         default_factory=lambda: CredentialPolicy.model_validate({}))
     authentication: AuthenticationPolicy = Field(
         default_factory=lambda: AuthenticationPolicy.model_validate({}))
+    restore_testing: RestoreTestPolicy = Field(
+        default_factory=lambda: RestoreTestPolicy.model_validate({}))
     audit_logging: LoggingPolicy = Field(
         default_factory=lambda: LoggingPolicy.model_validate({}))
     holidays: list[date] = Field(default_factory=list)

@@ -83,7 +83,8 @@ runs/<run id>/
 | 3 | CM-03 branch protection and deployment configuration | Done |
 | 3 | CM-04 emergency changes | Done |
 | 4 | OP-01 backup monitoring | Done |
-| 4 | OP-02 to OP-05 | Next |
+| 4 | OP-02 backup restore testing | Done |
+| 4 | OP-03 to OP-05 | Next |
 | 5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a

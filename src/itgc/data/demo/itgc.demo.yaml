@@ -45,6 +45,10 @@ authentication:
   require_mfa: true
   require_github_2fa: true
 
+restore_testing:
+  frequency_months: 3        # a restore test per backed-up resource each quarter (OP-02)
+  review_business_days: 10
+
 audit_logging:
   # Company logging standard. AC-09 compares CloudTrail and its log bucket to it.
   log_retention_days: 365        # keep CloudTrail log files at least this long
@@ -88,3 +92,4 @@ sources:
   db_accounts: client/db_accounts.csv
   backup_job_report: client/backup_job_report.csv
   incidents: client/incidents.csv
+  restore_test_log: client/restore_test_log.csv

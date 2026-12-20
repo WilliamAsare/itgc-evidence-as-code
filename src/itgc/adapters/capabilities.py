@@ -585,6 +585,7 @@ class BackupJob:
     rule_id: str | None
     created_at: datetime
     completed_at: datetime | None
+    recovery_point_arn: str | None = None
 
     @property
     def failed(self) -> bool:
@@ -614,10 +615,37 @@ class BackupSelection:
     conditional: bool  # tags, conditions, NotResources or wildcards: not resolvable to ARNs
 
 
+@dataclass(frozen=True)
+class RestoreJob:
+    job_id: str
+    status: str  # PENDING, RUNNING, COMPLETED, ABORTED, FAILED
+    status_message: str
+    recovery_point_arn: str
+    created_resource_arn: str | None
+    resource_type: str
+    created_at: datetime
+    completed_at: datetime | None
+    testing_plan_arn: str | None  # created by an AWS Backup restore testing plan
+    validation_status: str | None  # SUCCESSFUL, FAILED, TIMED_OUT, VALIDATING
+
+
+@dataclass(frozen=True)
+class RestoreJobs:
+    """Restore jobs listed by the API, plus logged jobs fetched one by one."""
+
+    listed: list[RestoreJob]
+    described: dict[str, RestoreJob | None]  # job ID -> job, None when AWS cannot find it
+
+    def get(self, job_id: str) -> RestoreJob | None:
+        hit = next((j for j in self.listed if j.job_id == job_id), None)
+        return hit or self.described.get(job_id)
+
+
 class BackupService(Protocol):
     """AWS Backup API (read-only). Job history is limited to the last 30 days."""
 
     def recent_jobs(self) -> Sourced[list[BackupJob]]: ...
+    def restore_jobs(self, also: list[str]) -> Sourced[RestoreJobs]: ...
     def rules(self) -> Sourced[list[BackupRule]]: ...
     def selections(self, plan_ids: list[str]) -> Sourced[list[BackupSelection]]: ...
 
@@ -647,3 +675,22 @@ class Incident:
 
 class IncidentSource(Protocol):
     def incidents(self) -> Sourced[list[Incident]]: ...
+
+
+@dataclass(frozen=True)
+class RestoreTest:
+    test_id: str
+    resource_arn: str
+    recovery_point_arn: str | None
+    restore_job_id: str | None
+    test_date: date
+    performed_by_email: str
+    result: str  # Pass, Fail
+    validation_performed: str | None
+    reviewed_by_email: str | None
+    reviewed_at: date | None
+    issue_ref: str | None
+
+
+class RestoreTestLogSource(Protocol):
+    def tests(self) -> Sourced[list[RestoreTest]]: ...

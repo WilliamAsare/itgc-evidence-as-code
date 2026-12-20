@@ -29,6 +29,7 @@ from itgc.adapters.capabilities import (
     IdentityLink,
     Incident,
     PrivilegedGrant,
+    RestoreTest,
     ReviewHeader,
     ReviewLine,
     RootUseRecord,
@@ -169,6 +170,21 @@ class BackupJobRow(_Row):
     backup_rule_id: OptStr = None
     creation_date: UtcDatetime
     completion_date: OptUtcDatetime = None
+    recovery_point_arn: OptStr = None  # optional column
+
+
+class RestoreTestRow(_Row):
+    test_id: str
+    resource_arn: str
+    recovery_point_arn: OptStr = None
+    restore_job_id: OptStr = None
+    test_date: date
+    performed_by_email: str
+    result: Literal["Pass", "Fail"]
+    validation_performed: OptStr = None
+    reviewed_by_email: OptStr = None
+    reviewed_at: OptDate = None
+    issue_ref: OptStr = None
 
 
 class IncidentRow(_Row):
@@ -192,7 +208,7 @@ class ReportFormatError(ValueError):
 
 R = TypeVar("R", bound=_Row)
 
-OPTIONAL_COLUMNS = {"emergency_reason"}
+OPTIONAL_COLUMNS = {"emergency_reason", "recovery_point_arn"}
 """Columns a client export may omit; every other column must be present."""
 
 
@@ -409,7 +425,8 @@ class BackupJobReportCsv:
                 job_id=r.backup_job_id, state=r.state, status_message=r.status_message or "",
                 resource_arn=r.resource_arn, resource_type=r.resource_type,
                 vault=r.backup_vault_name, plan_id=r.backup_plan_id, rule_id=r.backup_rule_id,
-                created_at=r.creation_date, completed_at=r.completion_date)
+                created_at=r.creation_date, completed_at=r.completion_date,
+                recovery_point_arn=r.recovery_point_arn)
         return _convert(self.report.load(BackupJobRow), conv)
 
 
@@ -419,3 +436,12 @@ class IncidentCsv:
 
     def incidents(self) -> Sourced[list[Incident]]:
         return _convert(self.report.load(IncidentRow), lambda r: Incident(**r.model_dump()))
+
+
+@dataclass
+class RestoreTestLogCsv:
+    report: CsvReport
+
+    def tests(self) -> Sourced[list[RestoreTest]]:
+        return _convert(self.report.load(RestoreTestRow),
+                        lambda r: RestoreTest(**r.model_dump()))

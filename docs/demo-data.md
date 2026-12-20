@@ -35,6 +35,7 @@ control never changes another control's sample.
 | CM-03 | n/a | 2 production branches | Tested in full | All |
 | CM-04 | `20261219:CM-04` | 5 changes | All 5 (population below the sample size of 25) | All |
 | OP-01 | `20261219:OP-01` | 971 backup runs | 20 (daily) | 2 of 3: failure with no incident (`recon-prod 2025-11-06`), missed run (`ledger-prod 2026-04-14`) |
+| OP-02 | `20261219:OP-02` | 10 required restore tests | 2 (quarterly) | 1 of 3: no restore test (`ledger-prod` Q2) |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -79,7 +80,8 @@ pin both outcomes.
 | `ListAccessKeys` | 8 service users, 9 active keys |
 | Backup runs | 971 in the period: daily 05:00 UTC for `ledger-prod` and `recon-prod`, `kestrel-finance-exports` from 2026-02-03, 1 on-demand |
 | Backup job history | 1,208 jobs, 2025-10-01 to 2026-12-18; `ListBackupJobs` returns 90 (last 30 days) |
-| Incidents | 4 (2 backup, 2 application) |
+| Incidents | 6 (4 backup, 2 application) |
+| Restore tests | 11 logged (10 in the period), 12 AWS restore jobs |
 
 The CloudTrail fixture assumes event history from 2025-09-01. That stands in
 for an organization trail queried through CloudTrail Lake. Live
@@ -474,3 +476,31 @@ These cases should not be flagged:
   history, which ends 2026-12-18. They are explained.
 - `IPE-OP01-03`: the `CreateBackupSelection` for `finance-exports` on
   2026-02-02 is the assignment the expected runs already start from.
+
+### OP-02 Backup restore testing
+
+The policy requires one restore test per backed-up resource each quarter. The
+population is built from the backup plan assignments, so a quarter with no test
+is still an item:
+
+- `ledger-prod` and `recon-prod`: all four quarters.
+- `kestrel-finance-exports`: assigned on 2026-02-02, so required from Q3.
+
+That makes 10 required tests. Each logged test is agreed to an AWS Backup
+restore job, and its recovery point is traced through the OP-01 job history to
+a backup of the same resource.
+
+| Required test | Condition | Attribute | In sample |
+|---|---|---|---|
+| `ledger-prod` 2026-01-01 to 2026-03-31 | No restore test logged | A | Yes |
+| `recon-prod` 2026-01-01 to 2026-03-31 | RT-106 is logged as Pass, but the restore job FAILED (insufficient storage) | B | No: found with `--full-population` |
+| `ledger-prod` 2025-10-01 to 2025-12-31 | RT-101 was reviewed by the tester | B | No: found with `--full-population` |
+
+These cases should not be flagged:
+
+- `recon-prod` 2025-10-01 to 2025-12-31 is in the sample. RT-104 failed (a
+  missing DB parameter group), INC-3112 was raised, and RT-105 passed a week
+  later, within the same quarter.
+- The 2026-07-22 restore of `kestrel-finance-exports` is an operational
+  restore under INC-3118, not a test. `IPE-OP02-02` explains it.
+- RT-111 on 2026-11-12 falls after the period and is not in the population.

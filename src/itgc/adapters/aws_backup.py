@@ -9,7 +9,13 @@ from datetime import UTC, datetime
 from typing import Any
 
 from itgc.adapters.aws_iam import AwsTransport, RawResponse, _dt
-from itgc.adapters.capabilities import BackupJob, BackupRule, BackupSelection
+from itgc.adapters.capabilities import (
+    BackupJob,
+    BackupRule,
+    BackupSelection,
+    RestoreJob,
+    RestoreJobs,
+)
 from itgc.ipe.evidence_store import EvidenceStore, json_bytes
 from itgc.ipe.models import Sourced
 
@@ -32,6 +38,19 @@ def parse_job(j: dict[str, Any]) -> BackupJob:
         resource_type=j.get("ResourceType", ""), vault=j.get("BackupVaultName", ""),
         plan_id=by.get("BackupPlanId") or None, rule_id=by.get("BackupRuleId") or None,
         created_at=created, completed_at=_dt(j.get("CompletionDate")))
+
+
+def parse_restore_job(j: dict[str, Any]) -> RestoreJob:
+    created = _dt(j.get("CreationDate"))
+    assert created is not None
+    return RestoreJob(
+        job_id=j["RestoreJobId"], status=j.get("Status", ""),
+        status_message=j.get("StatusMessage", "") or "",
+        recovery_point_arn=j.get("RecoveryPointArn", ""),
+        created_resource_arn=j.get("CreatedResourceArn"), resource_type=j.get("ResourceType", ""),
+        created_at=created, completed_at=_dt(j.get("CompletionDate")),
+        testing_plan_arn=(j.get("CreatedBy") or {}).get("RestoreTestingPlanArn"),
+        validation_status=j.get("ValidationStatus"))
 
 
 def parse_selection(body: dict[str, Any]) -> BackupSelection:
@@ -150,3 +169,33 @@ class AwsBackup:
                    if k.startswith("GetBackupSelection ")]
             return out, len(out)
         return self._sourced("selections", "aws/backup/BackupSelections.json", fetch, parse)
+
+    def restore_jobs(self, also: list[str]) -> Sourced[RestoreJobs]:
+        """ListRestoreJobs, plus DescribeRestoreJob for each ID in `also` that the listing
+        does not return (history the listing no longer covers). A job AWS cannot find is
+        kept as evidence (ResourceNotFoundException)."""
+        def fetch() -> RawResponse:
+            listing = self.transport.read("backup", "ListRestoreJobs", {})
+            listed = {j["RestoreJobId"] for page in _pages(listing.raw)
+                      for j in page.get("RestoreJobs", [])}
+            calls: list[tuple[str, Callable[[], RawResponse]]] = [
+                ("ListRestoreJobs", lambda: listing)]
+            calls += [(f"DescribeRestoreJob {i}",
+                       lambda i=i: self.transport.read(
+                           "backup", "DescribeRestoreJob", {"RestoreJobId": i},
+                           ("ResourceNotFoundException",)))
+                      for i in sorted(set(also) - listed)]
+            return self._bundle(calls, "backup:ListRestoreJobs and DescribeRestoreJob")
+
+        def parse(resp: RawResponse) -> tuple[RestoreJobs, int]:
+            body = json.loads(resp.raw)
+            listed = [parse_restore_job(j) for page in _pages(json.dumps(
+                body["ListRestoreJobs"]).encode()) for j in page.get("RestoreJobs", [])]
+            described: dict[str, RestoreJob | None] = {}
+            for key, b in body.items():
+                if key.startswith("DescribeRestoreJob "):
+                    described[key.split(" ", 1)[1]] = None if "Error" in b else \
+                        parse_restore_job(b)
+            return RestoreJobs(listed, described), len(listed) + len(described)
+        return self._sourced(f"restore:{','.join(sorted(set(also)))}",
+                             "aws/backup/RestoreJobs.json", fetch, parse)

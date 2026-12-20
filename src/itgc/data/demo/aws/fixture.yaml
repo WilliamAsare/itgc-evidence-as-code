@@ -21,6 +21,8 @@ call_times:
   GetBackupPlan: '2026-12-19T15:30:31+00:00'
   ListBackupSelections: '2026-12-19T15:30:32+00:00'
   GetBackupSelection: '2026-12-19T15:30:32+00:00'
+  ListRestoreJobs: '2026-12-19T15:30:33+00:00'
+  DescribeRestoreJob: '2026-12-19T15:30:33+00:00'
 event_history_start: '2025-09-01T00:00:00+00:00'
 event_history_note: 'Synthetic assumption: CloudTrail management-event history is
   available from 2025-09-01 (e.g. an organization trail queried through CloudTrail

@@ -26,6 +26,7 @@ from itgc.adapters.capabilities import (
     IdentityMapSource,
     IncidentSource,
     PrivilegedRegisterSource,
+    RestoreTestLogSource,
     RootUsageLogSource,
     TrailConfigSource,
 )
@@ -41,6 +42,7 @@ from itgc.adapters.csv_reports import (
     IdentityMapCsv,
     IncidentCsv,
     PrivilegedRegisterCsv,
+    RestoreTestLogCsv,
     RootUsageLogCsv,
 )
 from itgc.adapters.github import FixtureGitHubTransport, GitHubOrg, LiveGitHubTransport
@@ -71,6 +73,7 @@ class SourceBundle:
     backup: BackupService | None = None
     backup_report: BackupReportSource | None = None
     incidents: IncidentSource | None = None
+    restore_tests: RestoreTestLogSource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -110,6 +113,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
     db = _csv(cfg, s.db_accounts, store, "client/db_accounts.csv")
     bj = _csv(cfg, s.backup_job_report, store, "client/backup_job_report.csv")
     inc = _csv(cfg, s.incidents, store, "client/incidents.csv")
+    rt = _csv(cfg, s.restore_test_log, store, "client/restore_test_log.csv")
     directory = AwsIamDirectory(aws, store)
     return SourceBundle(
         identity=directory,
@@ -129,4 +133,5 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         backup=AwsBackup(aws, store, directory.caller, cfg.aws.region),
         backup_report=BackupJobReportCsv(bj) if bj else None,
         incidents=IncidentCsv(inc) if inc else None,
+        restore_tests=RestoreTestLogCsv(rt) if rt else None,
     )

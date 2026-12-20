@@ -696,6 +696,8 @@ def generate(out: Path | None = None) -> None:
             "GetBackupPlan": (CAPTURED_AT + timedelta(seconds=17)).isoformat(),
             "ListBackupSelections": (CAPTURED_AT + timedelta(seconds=18)).isoformat(),
             "GetBackupSelection": (CAPTURED_AT + timedelta(seconds=18)).isoformat(),
+            "ListRestoreJobs": (CAPTURED_AT + timedelta(seconds=19)).isoformat(),
+            "DescribeRestoreJob": (CAPTURED_AT + timedelta(seconds=19)).isoformat(),
         },
         "event_history_start": EVENT_HISTORY_START.isoformat(),
         "event_history_note": (
@@ -816,7 +818,9 @@ def generate(out: Path | None = None) -> None:
     generate_ac07(people)
     generate_ac09()
     generate_cm03()
-    generate_op01(by_handle)
+    backup_jobs, incidents = generate_op01(by_handle)
+    incidents += generate_op02(by_handle, backup_jobs)
+    write_incidents(incidents)
 
     print(f"wrote demo data to {OUT}")
     print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
@@ -1817,7 +1821,7 @@ def _job_id(*parts: Any) -> str:
     return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}"
 
 
-def generate_op01(by_handle: dict[str, Person]) -> None:
+def generate_op01(by_handle: dict[str, Person]) -> tuple[list[dict[str, Any]], list[list[Any]]]:
     from itgc.controls.op01_backup_monitoring.control import run_key
     from itgc.engine.models import Occurrence
     from itgc.engine.sampling import select_sample
@@ -1884,6 +1888,12 @@ def generate_op01(by_handle: dict[str, Person]) -> None:
         }
         if state not in ("RUNNING", "CREATED"):
             j["CompletionDate"] = created + timedelta(minutes=minutes)
+        if state == "COMPLETED":
+            jid = j["BackupJobId"].lower()
+            j["RecoveryPointArn"] = (
+                f"arn:aws:rds:us-east-1:{ACCOUNT}:snapshot:awsbackup:job-{jid}"
+                if rtype == "RDS" else
+                f"arn:aws:backup:us-east-1:{ACCOUNT}:recovery-point:{name}-{created:%Y%m%d%H%M}")
         if message:
             j["StatusMessage"] = message
         if scheduled:
@@ -1926,12 +1936,13 @@ def generate_op01(by_handle: dict[str, Person]) -> None:
         by = j.get("CreatedBy") or {}
         return [j["BackupJobId"], j["State"], j.get("StatusMessage", ""), j["ResourceArn"],
                 j["ResourceType"], j["BackupVaultName"], by.get("BackupPlanId", ""),
-                by.get("BackupRuleId", ""), iso(j["CreationDate"]), iso(j.get("CompletionDate"))]
+                by.get("BackupRuleId", ""), iso(j["CreationDate"]), iso(j.get("CompletionDate")),
+                j.get("RecoveryPointArn", "")]
 
     write("client/backup_job_report.csv", csv_bytes(
         ["backup_job_id", "state", "status_message", "resource_arn", "resource_type",
          "backup_vault_name", "backup_plan_id", "backup_rule_id", "creation_date",
-         "completion_date"],
+         "completion_date", "recovery_point_arn"],
         [report_row(j) for j in jobs if j["CreationDate"] <= history_end]))
     write("client/backup_job_report.csv.meta.yaml", yaml_bytes({
         "report_name": "Backup job history (AWS Backup Audit Manager daily backup job reports, "
@@ -2019,6 +2030,150 @@ def generate_op01(by_handle: dict[str, Person]) -> None:
          "Closed", "Unpaginated query exceeded the gateway timeout; export paginated.",
          mail("q.zhang"), mail("q.zhang")],
     ]
+    print(f"  OP-01 sample {len(sampled)} of {len(keys)} runs; planted: no ticket "
+          f"{fail_no_ticket}, resolved {fail_resolved}, missed {missed}, retried {retried}, "
+          f"late {late}")
+    return jobs, incidents
+
+
+
+# ---------------------------------------------------------------------------
+# OP-02 backup restore testing
+# ---------------------------------------------------------------------------
+# Policy: one restore test per backed-up resource per quarter. Required tests are keyed
+# "<resource> <window start> to <window end>"; the generator computes the seed 20261219
+# sample (quarterly: 2) and places the planted conditions inside or outside it.
+
+
+def generate_op02(by_handle: dict[str, Person], backup_jobs: list[dict[str, Any]]
+                  ) -> list[list[Any]]:
+    from itgc.config import AuditPeriod
+    from itgc.controls.op02_restore_testing.control import window_key, windows
+    from itgc.engine.models import Occurrence
+    from itgc.engine.sampling import select_sample
+
+    period = AuditPeriod.model_validate({"start": "2025-10-01", "end": "2026-09-30",
+                                         "label": "FY2026"})
+    required: list[tuple[str, str, tuple[date, date]]] = []  # (key, name, window)
+    for _sid, _n, created, names in BACKUP_SELECTIONS:
+        for name in names:
+            for w in windows(period, 3):
+                if w[0] >= created.date():
+                    required.append((window_key(BACKUP_RESOURCES[name][0], w), name, w))
+    sample = select_sample([Occurrence(k, k) for k, _n, _w in required], required_size=2,
+                           seed=20261219, control_id="OP-02")
+    sampled = sorted(i.occurrence.key for i in sample.items)
+    outside = [k for k, _n, _w in sorted(required) if k not in sampled]
+    untested, retested = sampled[0], sampled[1]           # A exception; pass after retest
+    contradicted = next(k for k in outside if k.startswith("recon-prod"))  # B
+    self_reviewed = next(k for k in outside if k.startswith("ledger-prod"))  # B
+
+    completed = {(j["ResourceName"], j["CreationDate"].date()): j for j in backup_jobs
+                 if j["State"] == "COMPLETED" and j.get("CreatedBy")}
+    tester, reviewer = by_handle["r.dubois"].email, by_handle["m.okafor"].email
+    restores: list[dict[str, Any]] = []
+    log: list[list[Any]] = []
+    incidents: list[list[Any]] = []
+
+    def weekday_on_or_after(d: date) -> date:
+        while d.weekday() > 3:  # Monday to Thursday, so a review fits in the same week
+            d += timedelta(days=1)
+        return d
+
+    def restore(name: str, day: date, status: str, message: str = "") -> dict[str, Any]:
+        rp = completed[(name, day - timedelta(days=1))]
+        when = datetime(day.year, day.month, day.day, 14, 0, tzinfo=UTC)
+        rtype = BACKUP_RESOURCES[name][1]
+        j: dict[str, Any] = {
+            "AccountId": ACCOUNT, "RestoreJobId": _job_id("restore", name, when.isoformat()),
+            "RecoveryPointArn": rp["RecoveryPointArn"], "CreationDate": when,
+            "CompletionDate": when + timedelta(minutes=15 if rtype == "S3" else 41),
+            "Status": status, "PercentDone": "100.00%" if status == "COMPLETED" else "0.00%",
+            "IamRoleArn": f"arn:aws:iam::{ACCOUNT}:role/service-role/"
+                          "AWSBackupDefaultServiceRole",
+            "ResourceType": rtype,
+        }
+        if status == "COMPLETED":
+            j["CreatedResourceArn"] = (
+                f"arn:aws:rds:us-east-1:{ACCOUNT}:db:{name}-rt-{day:%Y%m%d}" if rtype == "RDS"
+                else f"arn:aws:s3:::{name}-restore-test")
+        if message:
+            j["StatusMessage"] = message
+        restores.append(j)
+        return j
+
+    def entry(name: str, day: date, j: dict[str, Any], result: str, *,
+              reviewed_by: str | None = None, issue: str = "") -> None:
+        rtype = BACKUP_RESOURCES[name][1]
+        what = (f"Restored to a scratch instance; row counts of all {name} tables and the "
+                "control totals agreed to production as at the backup time"
+                if rtype == "RDS" else "Restored to a scratch bucket; object count and SHA-256 "
+                "checksums of month-end/ agreed to the source")
+        log.append([f"RT-{len(log) + 101}", BACKUP_RESOURCES[name][0], j["RecoveryPointArn"],
+                    j["RestoreJobId"], day.isoformat(), tester, result,
+                    what if result == "Pass" else "Restore did not complete; not validated",
+                    reviewed_by or reviewer, (day + timedelta(days=1)).isoformat(), issue])
+
+    for key, name, w in required:
+        day = weekday_on_or_after(w[0] + timedelta(days=44))
+        if key == untested:
+            continue  # OP-02 A: no restore test of this resource in the window
+        if key == retested:  # Not an exception: failed, ticketed, retested in the window
+            msg = (f"The DB parameter group {name}-pg15-custom does not exist in the target "
+                   "account." if BACKUP_RESOURCES[name][1] == "RDS"
+                   else "Access denied writing to the restore bucket.")
+            bad = restore(name, day, "FAILED", msg)
+            entry(name, day, bad, "Fail", issue="INC-3112")
+            when = bad["CreationDate"]
+            incidents.append([
+                "INC-3112", f"Restore test of {name} failed", "Backup", "P3", "AWS Backup",
+                bad["RestoreJobId"], iso(when + timedelta(hours=1)),
+                iso(when + timedelta(days=5, hours=2)), "Closed",
+                "Restore plan referenced a deleted parameter group; restore plan updated.",
+                tester, by_handle["p.osei"].email])
+            day = weekday_on_or_after(day + timedelta(days=6))
+            entry(name, day, restore(name, day, "COMPLETED"), "Pass")
+        elif key == contradicted:  # OP-02 B: log says Pass, AWS Backup says FAILED
+            entry(name, day, restore(name, day, "FAILED", "Restore failed: insufficient "
+                                     "storage in the target subnet group."), "Pass")
+        elif key == self_reviewed:  # OP-02 B: tester reviewed their own test
+            entry(name, day, restore(name, day, "COMPLETED"), "Pass", reviewed_by=tester)
+        else:
+            entry(name, day, restore(name, day, "COMPLETED"), "Pass")
+
+    # After the period: the FY2027 Q1 test of ledger-prod (not in the population).
+    entry("ledger-prod", date(2026, 11, 12), restore("ledger-prod", date(2026, 11, 12),
+                                                     "COMPLETED"), "Pass")
+    # An operational restore, not a test: tied to an incident (IPE-OP02-02 explains it).
+    op = restore("kestrel-finance-exports", date(2026, 7, 22), "COMPLETED")
+    incidents.append([
+        "INC-3118", "Month-end export files deleted in error; restore from backup", "Backup",
+        "P2", "AWS Backup", op["RestoreJobId"], iso(op["CreationDate"] - timedelta(hours=2)),
+        iso(op["CompletionDate"] + timedelta(hours=1)), "Closed",
+        "Cleanup script ran against the wrong prefix; script fixed and files restored.",
+        by_handle["q.zhang"].email, by_handle["p.osei"].email])
+
+    restores.sort(key=lambda j: j["CreationDate"], reverse=True)
+    write("aws/backup/ListRestoreJobs.json",
+          json_bytes([page("RestoreJobs", restores, "ListRestoreJobs")]))
+    log.sort(key=lambda r: r[0])
+    write("client/restore_test_log.csv", csv_bytes(
+        ["test_id", "resource_arn", "recovery_point_arn", "restore_job_id", "test_date",
+         "performed_by_email", "result", "validation_performed", "reviewed_by_email",
+         "reviewed_at", "issue_ref"], log))
+    write("client/restore_test_log.csv.meta.yaml", yaml_bytes({
+        "report_name": "Backup restore test log",
+        "source_system": "IT Operations restore test register (synthetic)",
+        "parameters": {"tested_from": "2025-10-01", "tested_to": "2026-12-18"},
+        "generated_by": f"marcus.okafor@{DOMAIN}",
+        "generated_at": "2026-12-18T20:20:00+00:00",
+        "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }))
+    print(f"  OP-02 sample {sampled} of {len(required)}; contradicted {contradicted}, "
+          f"self-reviewed {self_reviewed}")
+    return incidents
+
+def write_incidents(incidents: list[list[Any]]) -> None:
     incidents.sort(key=lambda r: r[0])
     write("client/incidents.csv", csv_bytes(
         ["incident_id", "title", "category", "priority", "system", "related_ref", "opened_at",
@@ -2033,9 +2188,6 @@ def generate_op01(by_handle: dict[str, Person]) -> None:
         "generated_at": "2026-12-18T20:15:00+00:00",
         "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
     }))
-    print(f"  OP-01 sample {len(sampled)} of {len(keys)} runs; planted: no ticket "
-          f"{fail_no_ticket}, resolved {fail_resolved}, missed {missed}, retried {retried}, "
-          f"late {late}")
 
 
 if __name__ == "__main__":
