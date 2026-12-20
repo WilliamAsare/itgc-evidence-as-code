@@ -166,3 +166,6 @@ to end with `itgc verify`.
 CI fails if test coverage drops below 95% (`fail_under` in `pyproject.toml`).
 On each push to `main`, it also publishes test coverage to the `badges` branch,
 which feeds the coverage badge. The exact figures are in the run summary.
+
+Dependabot (`.github/dependabot.yml`) checks the Python dependencies and GitHub
+Actions weekly and opens PRs, which must pass CI to merge.

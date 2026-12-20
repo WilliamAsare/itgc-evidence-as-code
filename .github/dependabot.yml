@@ -1,0 +1,36 @@
+# Dependabot version updates. Each PR runs the full CI (ruff, mypy, pytest on 3.11 to 3.13,
+# coverage floor, demo run and itgc verify) and needs it to pass before it can merge.
+version: 2
+
+updates:
+  # Python dependencies declared in pyproject.toml (runtime and the dev extra).
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps(dev)"
+    groups:
+      # One PR for all minor and patch updates; major updates get their own PRs.
+      python-minor-and-patch:
+        update-types: [minor, patch]
+
+  # Actions used in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]

@@ -18,6 +18,9 @@ version of the tool behind a set of workpapers can always be looked up here.
   `badges` branch for the badge.
 - Coverage floor of 95%: CI, and a local `pytest --cov`, fail if test coverage
   drops below it (`fail_under` in `pyproject.toml`).
+- Dependabot version updates for the Python dependencies in `pyproject.toml`
+  and for GitHub Actions, checked weekly. Minor and patch updates are grouped
+  into one PR per ecosystem.
 
 ## [1.0.1] - 2026-12-20
 
