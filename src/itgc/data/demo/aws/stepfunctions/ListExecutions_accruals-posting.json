@@ -1,0 +1,36 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "8b83443d1d2b7b0ddd6f32b3db7e13f1",
+      "RetryAttempts": 0
+    },
+    "executions": [
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:accruals-posting:eabdf9ae-1235-180c-5829-0ac47103d479",
+        "name": "eabdf9ae-1235-180c-5829-0ac47103d479",
+        "startDate": "2026-12-01T04:00:19+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:accruals-posting",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-01T04:10:38.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:accruals-posting:6f695973-2d55-63cc-db14-09f41a1bb488",
+        "name": "6f695973-2d55-63cc-db14-09f41a1bb488",
+        "startDate": "2026-11-01T04:00:20+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:accruals-posting",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-01T04:11:36.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:accruals-posting:b78b0969-951b-8a02-0dc7-6ed02f0d65c7",
+        "name": "b78b0969-951b-8a02-0dc7-6ed02f0d65c7",
+        "startDate": "2026-10-01T04:00:32+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:accruals-posting",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-01T04:12:10.400000+00:00"
+      }
+    ]
+  }
+]

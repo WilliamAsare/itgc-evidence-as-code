@@ -20,6 +20,7 @@ sla:
   termination_removal_business_days: 1
   emergency_change_approval_business_days: 2
   backup_failure_resolution_business_days: 2
+  job_failure_resolution_business_days: 1
 
 provisioning:
   authorized_approvers:
@@ -93,3 +94,4 @@ sources:
   backup_job_report: client/backup_job_report.csv
   incidents: client/incidents.csv
   restore_test_log: client/restore_test_log.csv
+  job_execution_history: client/job_execution_history.csv

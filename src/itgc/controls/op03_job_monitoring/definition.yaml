@@ -1,0 +1,124 @@
+control_id: OP-03
+title: Job and batch monitoring
+domain: Computer operations
+objective: >-
+  Scheduled jobs that process financial data are monitored, and every failed or missed run
+  is identified, ticketed and resolved within the defined time.
+risk: >-
+  A scheduled job (for example the nightly general ledger batch or the invoice sync) fails
+  or does not run without detection, so transactions are not processed, are processed
+  twice, or are processed late, and financial reports are incomplete.
+frequency: recurring
+nature: IT-dependent manual
+control_type: Detective
+key_control: true
+control_owner: IT Operations Manager
+tested_in_full: false
+
+population:
+  description: >-
+    Every run of a scheduled job due in the audit period: each time an EventBridge schedule
+    rule was due to start its Step Functions state machine (from the rule's cron schedule,
+    from when the state machine existed, excluding the time the rule was disabled), plus
+    executions started outside the schedule that are not reruns of a run that failed in
+    the previous 7 days. Runs are
+    built from the schedule, so a run that never started is part of the population as a
+    missed run. Executions come from the client's execution history for the period, because
+    Step Functions keeps execution history for 90 days only.
+  sources:
+    - "Execution history for the period (client-provided, e.g. exported from the Step Functions execution events)"
+    - "Amazon EventBridge: ListRules, ListTargetsByRule (default event bus)"
+    - "AWS Step Functions: ListStateMachines, ListExecutions (last 90 days, used to validate the history)"
+    - "AWS CloudTrail: LookupEvents EventSource=events.amazonaws.com (rule changes)"
+    - "Incident export (client-provided)"
+  sampling_unit: Scheduled or ad hoc job run
+  scope_exclusions:
+    - >-
+      Rules on custom event buses, EventBridge Scheduler schedules, and rules whose target
+      is not a Step Functions state machine are not tested here. They are listed in IPE
+      Validation so the scope can be agreed with the control owner.
+    - >-
+      Rate-based schedules (rate(...)) start relative to when the rule was created and
+      cannot be rebuilt; their runs are taken from the execution history only.
+    - Whether a job processed the right data is application processing, not tested here.
+
+test_procedures:
+  - >-
+    Validated the client's execution history against the executions Step Functions still
+    holds, and agreed it to the runs due under each schedule rule (see IPE Validation).
+  - >-
+    Used CloudTrail to find when each rule was disabled, so that no run is expected while a
+    rule was off, and to confirm the rules read after the period represent the period.
+  - >-
+    For each selected run, inspected the final execution status, including any retry in the
+    run's start window.
+  - >-
+    For each failed or missed run, traced it to an incident and compared the incident
+    resolution time and the next successful execution of the job to the SLA, using the
+    business calendar.
+
+attributes:
+  - id: A
+    name: Run succeeded or failure identified
+    description: The job run succeeded, or its failure was identified and ticketed.
+    criteria: >-
+      The run's final execution SUCCEEDED, or an incident refers to the failed execution,
+      or to the job within 7 days of the failure.
+    procedure: Inspect the execution status and search the incident export.
+    automated: true
+  - id: B
+    name: Failure resolved within SLA
+    description: Failures are resolved, and the job is run successfully again, in time.
+    criteria: >-
+      The incident is resolved, and the job has run successfully (a rerun or the next
+      scheduled run), within the configured number of business days of the failure
+      (default 1).
+    procedure: >-
+      Compare the incident resolution time and the next successful execution of the job to
+      the failure date.
+    automated: true
+
+ipe_checks:
+  - id: IPE-OP03-01
+    type: Accuracy
+    description: >-
+      The client's execution history covers the audit period, and agrees execution by
+      execution (state machine, status, start time) to the executions Step Functions still
+      holds (last 90 days).
+    alternative_procedures:
+      - >-
+        Obtain the execution events directly from the log destination the client archives
+        them to (CloudWatch Logs or S3), and agree them to the history provided.
+  - id: IPE-OP03-02
+    type: Completeness
+    description: >-
+      Every run due under the schedule rules in the period has an execution in the history,
+      and every execution in the history belongs to a due run, is a rerun of a failed run,
+      or is added to the population as an ad hoc run.
+    alternative_procedures:
+      - >-
+        For schedules that cannot be rebuilt, obtain the job calendar from the control owner
+        and agree the executions in the history to it.
+  - id: IPE-OP03-03
+    type: Completeness
+    description: >-
+      The schedule rules read after the period represent the period: CloudTrail covers the
+      period, and every rule change in it is reflected (rule created with its job, or
+      disabled and enabled again, with no runs expected while disabled).
+    alternative_procedures:
+      - >-
+        Rebuild the schedule in force before each change from the CloudTrail request
+        parameters and recompute the expected runs.
+  - id: IPE-OP03-04
+    type: Integrity
+    description: >-
+      The incident export covers the audit period, incident IDs are unique, and every
+      resolved incident has a resolution time after it opened.
+    alternative_procedures:
+      - Rerun the incident report with the control owner and agree it to the export provided.
+
+deviation_effect: >-
+  A scheduled job failed or did not run, and the failure was not identified or not resolved
+  in time, so the data it processes may be incomplete or late in the financial records.
+
+framework_mappings: {}

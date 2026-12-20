@@ -1,0 +1,17 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "da98258bd7c4d2ad4b1ccb7c558dcc0f",
+      "RetryAttempts": 0
+    },
+    "Targets": [
+      {
+        "Arn": "arn:aws:states:us-east-1:210987654321:stateMachine:ar-invoice-sync",
+        "Id": "ar-invoice-sync-target",
+        "RoleArn": "arn:aws:iam::210987654321:role/eventbridge-start-jobs"
+      }
+    ]
+  }
+]

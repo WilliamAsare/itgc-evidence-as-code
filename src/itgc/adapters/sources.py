@@ -8,6 +8,7 @@ from pathlib import Path
 from itgc.adapters.aws_backup import AwsBackup
 from itgc.adapters.aws_cloudtrail import CloudTrailAuditLog
 from itgc.adapters.aws_iam import AwsIamDirectory, FixtureAwsTransport, LiveAwsTransport
+from itgc.adapters.aws_jobs import AwsJobs
 from itgc.adapters.aws_logging import CloudTrailConfig
 from itgc.adapters.aws_rds import RdsInventory
 from itgc.adapters.capabilities import (
@@ -25,6 +26,8 @@ from itgc.adapters.capabilities import (
     IdentityDirectory,
     IdentityMapSource,
     IncidentSource,
+    JobHistorySource,
+    JobScheduler,
     PrivilegedRegisterSource,
     RestoreTestLogSource,
     RootUsageLogSource,
@@ -41,6 +44,7 @@ from itgc.adapters.csv_reports import (
     HrCsv,
     IdentityMapCsv,
     IncidentCsv,
+    JobHistoryCsv,
     PrivilegedRegisterCsv,
     RestoreTestLogCsv,
     RootUsageLogCsv,
@@ -74,6 +78,8 @@ class SourceBundle:
     backup_report: BackupReportSource | None = None
     incidents: IncidentSource | None = None
     restore_tests: RestoreTestLogSource | None = None
+    jobs: JobScheduler | None = None
+    job_history: JobHistorySource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -114,6 +120,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
     bj = _csv(cfg, s.backup_job_report, store, "client/backup_job_report.csv")
     inc = _csv(cfg, s.incidents, store, "client/incidents.csv")
     rt = _csv(cfg, s.restore_test_log, store, "client/restore_test_log.csv")
+    jh = _csv(cfg, s.job_execution_history, store, "client/job_execution_history.csv")
     directory = AwsIamDirectory(aws, store)
     return SourceBundle(
         identity=directory,
@@ -134,4 +141,6 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         backup_report=BackupJobReportCsv(bj) if bj else None,
         incidents=IncidentCsv(inc) if inc else None,
         restore_tests=RestoreTestLogCsv(rt) if rt else None,
+        jobs=AwsJobs(aws, store, directory.caller, cfg.aws.region),
+        job_history=JobHistoryCsv(jh) if jh else None,
     )

@@ -1,0 +1,82 @@
+[
+  {
+    "Events": [
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"a3676529-41f0-3954-beff-25a9fa0fd631\",\"eventName\":\"ListRules\",\"eventSource\":\"events.amazonaws.com\",\"eventTime\":\"2026-12-19T15:30:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{},\"sourceIPAddress\":\"203.0.113.164\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/ITGC-Audit-ReadOnly\",\"type\":\"IAMUser\",\"userName\":\"ITGC-Audit-ReadOnly\"}}",
+        "EventId": "a3676529-41f0-3954-beff-25a9fa0fd631",
+        "EventName": "ListRules",
+        "EventSource": "events.amazonaws.com",
+        "EventTime": "2026-12-19T15:30:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "ITGC-Audit-ReadOnly"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"5c84892b-3896-1697-234a-66d8d812a596\",\"eventName\":\"EnableRule\",\"eventSource\":\"events.amazonaws.com\",\"eventTime\":\"2026-08-07T17:40:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"name\":\"ar-invoice-sync\"},\"sourceIPAddress\":\"203.0.113.93\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/p.osei\",\"type\":\"IAMUser\",\"userName\":\"p.osei\"}}",
+        "EventId": "5c84892b-3896-1697-234a-66d8d812a596",
+        "EventName": "EnableRule",
+        "EventSource": "events.amazonaws.com",
+        "EventTime": "2026-08-07T17:40:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "ar-invoice-sync",
+            "ResourceType": "AWS::Events::Rule"
+          }
+        ],
+        "Username": "p.osei"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"40d7680b-8517-138c-fab1-99e8be27fa3d\",\"eventName\":\"DisableRule\",\"eventSource\":\"events.amazonaws.com\",\"eventTime\":\"2026-08-03T09:12:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"name\":\"ar-invoice-sync\"},\"sourceIPAddress\":\"203.0.113.65\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/p.osei\",\"type\":\"IAMUser\",\"userName\":\"p.osei\"}}",
+        "EventId": "40d7680b-8517-138c-fab1-99e8be27fa3d",
+        "EventName": "DisableRule",
+        "EventSource": "events.amazonaws.com",
+        "EventTime": "2026-08-03T09:12:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "ar-invoice-sync",
+            "ResourceType": "AWS::Events::Rule"
+          }
+        ],
+        "Username": "p.osei"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"3247005e-f444-6f40-7444-fb498f75b6be\",\"eventName\":\"PutTargets\",\"eventSource\":\"events.amazonaws.com\",\"eventTime\":\"2026-01-15T10:10:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"rule\":\"month-end-accruals\",\"targets\":[{\"arn\":\"arn:aws:states:us-east-1:210987654321:stateMachine:accruals-posting\",\"id\":\"accruals-posting-target\"}]},\"sourceIPAddress\":\"203.0.113.51\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/p.osei\",\"type\":\"IAMUser\",\"userName\":\"p.osei\"}}",
+        "EventId": "3247005e-f444-6f40-7444-fb498f75b6be",
+        "EventName": "PutTargets",
+        "EventSource": "events.amazonaws.com",
+        "EventTime": "2026-01-15T10:10:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "month-end-accruals",
+            "ResourceType": "AWS::Events::Rule"
+          }
+        ],
+        "Username": "p.osei"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"a9da3391-8476-500a-a593-b317f1b975f8\",\"eventName\":\"PutRule\",\"eventSource\":\"events.amazonaws.com\",\"eventTime\":\"2026-01-15T10:09:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"name\":\"month-end-accruals\",\"scheduleExpression\":\"cron(0 4 1 * ? *)\",\"state\":\"ENABLED\"},\"sourceIPAddress\":\"203.0.113.170\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/p.osei\",\"type\":\"IAMUser\",\"userName\":\"p.osei\"}}",
+        "EventId": "a9da3391-8476-500a-a593-b317f1b975f8",
+        "EventName": "PutRule",
+        "EventSource": "events.amazonaws.com",
+        "EventTime": "2026-01-15T10:09:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "month-end-accruals",
+            "ResourceType": "AWS::Events::Rule"
+          }
+        ],
+        "Username": "p.osei"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "3ede10d8296f02dac822a2aff4522e67",
+      "RetryAttempts": 0
+    }
+  }
+]

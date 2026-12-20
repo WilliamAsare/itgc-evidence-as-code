@@ -1,0 +1,17 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "f86e54703400f5766becd08d6899ae46",
+      "RetryAttempts": 0
+    },
+    "Targets": [
+      {
+        "Arn": "arn:aws:states:us-east-1:210987654321:stateMachine:accruals-posting",
+        "Id": "accruals-posting-target",
+        "RoleArn": "arn:aws:iam::210987654321:role/eventbridge-start-jobs"
+      }
+    ]
+  }
+]

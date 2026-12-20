@@ -27,6 +27,7 @@ sla:
   termination_removal_business_days: 1
   emergency_change_approval_business_days: 2
   backup_failure_resolution_business_days: 2
+  job_failure_resolution_business_days: 1
 
 provisioning:
   authorized_approvers:   # line manager or one of these may approve (AC-04)
@@ -89,3 +90,4 @@ sources:                    # client-provided reports; paths relative to this fi
   backup_job_report: client/backup_job_report.csv  # backup job history for the period (OP-01)
   incidents: client/incidents.csv   # IT incident and operations tickets (OP-01, OP-03, OP-05)
   restore_test_log: client/restore_test_log.csv  # restore tests performed (OP-02)
+  job_execution_history: client/job_execution_history.csv  # Step Functions executions for the period (OP-03)

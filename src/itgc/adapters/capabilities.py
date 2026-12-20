@@ -235,10 +235,66 @@ class AuditLog:
         return self.coverage_start <= self.query_start
 
 
+@dataclass(frozen=True)
+class ScheduledRule:
+    """An EventBridge rule (default event bus) and the ARNs of its targets."""
+
+    name: str
+    arn: str
+    schedule: str | None  # ScheduleExpression; None for event-pattern rules
+    state: str  # ENABLED, DISABLED, ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS
+    targets: tuple[str, ...]
+    description: str = ""
+
+    @property
+    def enabled(self) -> bool:
+        return self.state.startswith("ENABLED")
+
+
+@dataclass(frozen=True)
+class StateMachine:
+    arn: str
+    name: str
+    created_at: datetime | None
+
+
+JOB_FAILED_STATUSES = frozenset({"FAILED", "TIMED_OUT", "ABORTED", "PENDING_REDRIVE"})
+
+
+@dataclass(frozen=True)
+class JobExecution:
+    """One Step Functions execution."""
+
+    execution_arn: str
+    state_machine_arn: str
+    name: str
+    status: str  # RUNNING, SUCCEEDED, FAILED, TIMED_OUT, ABORTED, PENDING_REDRIVE
+    started_at: datetime
+    stopped_at: datetime | None
+    error: str = ""
+    cause: str = ""
+
+    @property
+    def succeeded(self) -> bool:
+        return self.status == "SUCCEEDED"
+
+
+class JobScheduler(Protocol):
+    def scheduled_rules(self) -> Sourced[list[ScheduledRule]]: ...
+    def state_machines(self) -> Sourced[list[StateMachine]]: ...
+    def recent_executions(self, state_machine_arns: list[str]
+                          ) -> Sourced[list[JobExecution]]: ...
+
+
+class JobHistorySource(Protocol):
+    def executions(self) -> Sourced[list[JobExecution]]: ...
+
+
 class AuditLogSource(Protocol):
     def identity_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
     def trail_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
     def backup_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
+    def scheduler_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
     def activity_by(self, principal: str, start: datetime, end: datetime
                     ) -> Sourced[AuditLog]: ...
 

@@ -35,7 +35,7 @@ def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
             "AC-09", "CM-01", "CM-02", "CM-03",
-            "CM-04", "OP-01", "OP-02"} <= set(controls)
+            "CM-04", "OP-01", "OP-02", "OP-03"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -401,6 +401,26 @@ def test_demo_op02(demo_run: RunResult, demo_run_full: RunResult) -> None:
     full = next(c for c in demo_run_full.controls if c.control_id == "OP-02")
     outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
     assert outside == OP02_OUTSIDE_FINDINGS
+
+
+OP03_SAMPLE_FINDINGS = {("A", "ar-invoice-sync 2025-10-20 12:00")}  # failed, no incident
+OP03_OUTSIDE_FINDINGS = {("B", "gl-nightly-close 2026-03-06 02:30")}  # resolved 3 days late
+
+
+def test_demo_op03(demo_run: RunResult, demo_run_full: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "OP-03")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None
+    assert (cr.sample.population_size, len(cr.sample.items)) == (2426, 25)
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == OP03_SAMPLE_FINDINGS
+    status = {t.occurrence.key: t.occurrence.fields["Status"] for t in cr.sample_tests}
+    assert status["gl-nightly-close 2026-01-10 02:30"] == "Failed (FAILED)"  # ticketed, rerun
+    assert status["gl-nightly-close 2026-02-21 02:30"] == "Missed"  # ticketed, run manually
+    changes = next(r for r in cr.ipe_results if r.check_id == "IPE-OP03-03")
+    assert len(changes.explained) == 4  # job set up; invoice sync disabled 3-7 August
+    full = next(c for c in demo_run_full.controls if c.control_id == "OP-03")
+    outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
+    assert outside == OP03_OUTSIDE_FINDINGS
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

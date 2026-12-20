@@ -317,8 +317,8 @@ class FixtureAwsTransport:
 
     def read(self, service: str, operation: str, params: dict[str, Any],
              allowed_errors: tuple[str, ...] = ()) -> RawResponse:
-        suffix = "".join(f"_{str(v).rsplit('/', 1)[-1]}" for v in params.values()
-                         if not isinstance(v, bool))
+        suffix = "".join(f"_{str(v).rsplit('/', 1)[-1].rsplit(':', 1)[-1]}"
+                         for v in params.values() if not isinstance(v, bool))
         raw = (self._dir / service / f"{operation}{suffix}.json").read_bytes()
         now = datetime.now(UTC)
         return RawResponse(raw=raw, call=f"{service}:{operation}", parameters=params,

@@ -1,0 +1,10 @@
+report_name: Step Functions execution history, all state machines
+source_system: Execution status events archived to the operations data lake (synthetic)
+parameters:
+  started_from: '2025-10-01'
+  started_to: '2026-12-18'
+  state_machines: all
+  timezone: UTC
+generated_by: patrick.osei@kestrelledger.example
+generated_at: '2026-12-18T20:25:00+00:00'
+provided_by: Marcus Okafor, IT Manager (marcus.okafor@kestrelledger.example)

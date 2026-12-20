@@ -36,6 +36,7 @@ control never changes another control's sample.
 | CM-04 | `20261219:CM-04` | 5 changes | All 5 (population below the sample size of 25) | All |
 | OP-01 | `20261219:OP-01` | 971 backup runs | 20 (daily) | 2 of 3: failure with no incident (`recon-prod 2025-11-06`), missed run (`ledger-prod 2026-04-14`) |
 | OP-02 | `20261219:OP-02` | 10 required restore tests | 2 (quarterly) | 1 of 3: no restore test (`ledger-prod` Q2) |
+| OP-03 | `20261219:OP-03` | 2,426 job runs | 25 (recurring) | 1 of 2: failure with no incident (`ar-invoice-sync 2025-10-20 12:00`) |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -80,7 +81,8 @@ pin both outcomes.
 | `ListAccessKeys` | 8 service users, 9 active keys |
 | Backup runs | 971 in the period: daily 05:00 UTC for `ledger-prod` and `recon-prod`, `kestrel-finance-exports` from 2026-02-03, 1 on-demand |
 | Backup job history | 1,208 jobs, 2025-10-01 to 2026-12-18; `ListBackupJobs` returns 90 (last 30 days) |
-| Incidents | 6 (4 backup, 2 application) |
+| Incidents | 10 (4 backup, 4 batch job, 2 application) |
+| Job execution history | 2,967 executions, 2025-10-01 to 2026-12-18; `ListExecutions` returns 613 (closed in the last 90 days) |
 | Restore tests | 11 logged (10 in the period), 12 AWS restore jobs |
 
 The CloudTrail fixture assumes event history from 2025-09-01. That stands in
@@ -504,3 +506,41 @@ These cases should not be flagged:
 - The 2026-07-22 restore of `kestrel-finance-exports` is an operational
   restore under INC-3118, not a test. `IPE-OP02-02` explains it.
 - RT-111 on 2026-11-12 falls after the period and is not in the population.
+
+### OP-03 Job and batch monitoring
+
+Three EventBridge schedule rules start Step Functions state machines:
+
+| Rule | Schedule (UTC) | State machine | Runs in the period |
+|---|---|---|---|
+| `gl-nightly-close` | 02:30 daily | `gl-nightly-batch` | 365 |
+| `ar-invoice-sync` | Every 2 hours, 06:00 to 20:00, Monday to Friday | `ar-invoice-sync` | 2,052 |
+| `month-end-accruals` | 04:00 on the 1st | `accruals-posting` (created 2026-01-15) | 8 |
+
+The population is 2,426 runs: the 2,425 due under the schedules, plus one ad hoc
+re-post of accruals on 2026-04-02. A manual execution within 7 days of a failed
+run of the same job is treated as a rerun of that run, not as a new item.
+
+| Run | Condition | Attribute | In sample |
+|---|---|---|---|
+| `ar-invoice-sync 2025-10-20 12:00` | Failed (SFTP connection reset) with no incident; the next run worked | A | Yes |
+| `gl-nightly-close 2026-03-06 02:30` | Failed on a Friday (no FX rates); INC-3101 was resolved the next Wednesday, 3 business days later (SLA 1) | B | No: found with `--full-population` |
+
+These cases should not be flagged:
+
+- `gl-nightly-close 2026-01-10 02:30` (in the sample) failed on the GL API rate
+  limit. INC-3071 was raised, and the batch was rerun and the incident resolved
+  the same morning.
+- `gl-nightly-close 2026-02-21 02:30` (in the sample) never started, because the
+  rule's target role lost its permission. INC-3079 names the rule, and the batch
+  was run manually within two hours.
+- `ar-invoice-sync 2026-06-09 14:00` timed out. INC-3115 was raised, and a rerun
+  succeeded 50 minutes later.
+- `ar-invoice-sync` was disabled from 2026-08-03 09:12 to 2026-08-07 17:40 for
+  the billing platform cutover. CloudTrail shows both changes, so no runs are
+  expected in that time. `IPE-OP03-03` explains them; whether the change was
+  approved is OP-04.
+- The `month-end-accruals` rule was created with its state machine on
+  2026-01-15, so runs are expected from February.
+- `guardduty-findings-to-sns` is an event-pattern rule, not a schedule, and is
+  not part of the population.

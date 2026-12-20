@@ -84,7 +84,8 @@ runs/<run id>/
 | 3 | CM-04 emergency changes | Done |
 | 4 | OP-01 backup monitoring | Done |
 | 4 | OP-02 backup restore testing | Done |
-| 4 | OP-03 to OP-05 | Next |
+| 4 | OP-03 job and batch monitoring | Done |
+| 4 | OP-04 and OP-05 | Next |
 | 5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
@@ -102,7 +103,8 @@ not vendors, so Entra ID or Okta can be added as adapters later.
   only the last 30 days. OP-01 therefore takes the period's jobs from the
   client's retained history, such as AWS Backup Audit Manager reports. It
   validates that history against the API's 30-day window, and against the
-  runs the backup plans scheduled.
+  runs the backup plans scheduled. OP-03 does the same for Step Functions,
+  which keeps execution history for 90 days.
 - **No credentials in config:** AWS auth comes from your profile or environment;
   GitHub from `GITHUB_TOKEN`. Three queries need an organization owner token:
   2FA status (AC-03), the 2FA requirement setting (AC-06), and the org audit

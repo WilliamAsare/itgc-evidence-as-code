@@ -16,6 +16,12 @@ from itgc.adapters.capabilities import (
     BackupSelection,
     Incident,
 )
+from itgc.controls._shared.failures import (
+    FailureCase,
+    identified,
+    link_incident,
+    resolved,
+)
 from itgc.controls._shared.ipe_common import incident_export_integrity
 from itgc.controls._shared.schedules import UnsupportedSchedule, cron_times
 from itgc.controls.base import Control
@@ -29,7 +35,6 @@ if TYPE_CHECKING:
     from itgc.engine.calendar import BusinessCalendar
     from itgc.engine.context import RunContext
 
-LINK_DAYS = 7  # an incident naming the resource within this many days refers to the failure
 MATCH_SLACK = timedelta(minutes=60)  # beyond the start window, for job creation delays
 CHANGE_EVENTS = {"CreateBackupPlan", "UpdateBackupPlan", "DeleteBackupPlan",
                  "CreateBackupSelection", "DeleteBackupSelection"}
@@ -89,6 +94,18 @@ class BackupRun:
         if self.rule is not None:
             return "Scheduled"
         return "On-demand" if self.final and self.final.plan_id is None else "Unscheduled"
+
+
+def failure_case(run: BackupRun) -> FailureCase:
+    f = run.final
+    if f is None:
+        text = f"No backup job started for the run due {_fmt(run.due)}"
+    else:
+        msg = f" ({f.status_message})" if f.status_message else ""
+        text = f"Job {f.job_id} ended {f.state}{msg} on {_fmt(run.failed_at)}"
+    return FailureCase(frozenset(j.job_id for j in run.jobs),
+                       frozenset({run.resource_arn, resource_name(run.resource_arn)}),
+                       run.due, run.failed_at, text)
 
 
 @dataclass
@@ -178,15 +195,7 @@ class OP01Populations:
         return runs
 
     def incident_for(self, run: BackupRun) -> Incident | None:
-        ids = {j.job_id.lower() for j in run.jobs}
-        names = {run.resource_arn.lower(), resource_name(run.resource_arn).lower()}
-        by_job = [i for i in self.incidents.value if (i.related_ref or "").lower() in ids]
-        if by_job:
-            return min(by_job, key=lambda i: i.opened_at)
-        start = run.due - timedelta(hours=1)
-        near = [i for i in self.incidents.value if (i.related_ref or "").lower() in names
-                and start <= i.opened_at <= run.failed_at + timedelta(days=LINK_DAYS)]
-        return min(near, key=lambda i: i.opened_at) if near else None
+        return link_incident(self.incidents.value, failure_case(run))
 
     def recovered_at(self, run: BackupRun) -> datetime | None:
         """Completion of the next successful backup of the resource after the failure."""
@@ -394,13 +403,6 @@ class OP01BackupMonitoring(Control[OP01Populations]):
             out.append(self._resolved(run, inc, pops, ctx.calendar, irefs))
         return out
 
-    def _what(self, run: BackupRun) -> str:
-        f = run.final
-        if f is None:
-            return f"No backup job started for the run due {_fmt(run.due)}"
-        msg = f" ({f.status_message})" if f.status_message else ""
-        return f"Job {f.job_id} ended {f.state}{msg} on {_fmt(run.failed_at)}"
-
     def _identified(self, run: BackupRun, inc: Incident | None, refs: tuple[str, ...],
                     irefs: tuple[str, ...]) -> AttributeResult:
         if run.succeeded:
@@ -412,44 +414,12 @@ class OP01BackupMonitoring(Control[OP01Populations]):
             return AttributeResult("A", Result.PASS, f"Job {f.job_id} completed "
                                    f"{_fmt(f.completed_at or f.created_at)}{note}.",
                                    evidence_refs=refs)
-        if inc is None:
-            return AttributeResult("A", Result.EXCEPTION, f"{self._what(run)}; no incident "
-                                   "was raised.", evidence_refs=irefs)
-        return AttributeResult("A", Result.PASS, f"{self._what(run)}; identified in "
-                               f"{inc.incident_id} ({inc.priority}) opened "
-                               f"{_fmt(inc.opened_at)}.", evidence_refs=irefs)
+        return identified(failure_case(run), inc, irefs)
 
     def _resolved(self, run: BackupRun, inc: Incident | None, pops: OP01Populations,
                   cal: BusinessCalendar, refs: tuple[str, ...]) -> AttributeResult:
         if run.succeeded:
             return AttributeResult("B", Result.NA, "Backup completed; no failure to resolve.",
                                    evidence_refs=refs)
-        rec = pops.recovered_at(run)
-        rec_text = (f"next successful backup {_fmt(rec)}" if rec
-                    else "no later successful backup in the history")
-        if inc is None:
-            return AttributeResult("B", Result.NA, f"No incident to assess (see A); {rec_text}.",
-                                   evidence_refs=refs)
-        start = run.failed_at.date()
-        gaps = []
-        if inc.resolved_at is None:
-            gaps.append(f"{inc.incident_id} is not resolved (status {inc.status})")
-        else:
-            n = cal.business_days_between(start, inc.resolved_at.date())
-            if n > pops.sla_days:
-                gaps.append(f"{inc.incident_id} resolved {_fmt(inc.resolved_at)}, {n} business "
-                            "days after the failure")
-        if rec is None:
-            gaps.append(rec_text)
-        else:
-            n = cal.business_days_between(start, rec.date())
-            if n > pops.sla_days:
-                gaps.append(f"{rec_text}, {n} business days after the failure")
-        if gaps:
-            return AttributeResult("B", Result.EXCEPTION, "; ".join(gaps)[:1].upper()
-                                   + "; ".join(gaps)[1:] + f" (SLA {pops.sla_days} business "
-                                   "days).", evidence_refs=refs)
-        assert inc.resolved_at is not None
-        return AttributeResult("B", Result.PASS, f"{inc.incident_id} resolved "
-                               f"{_fmt(inc.resolved_at)}; {rec_text}; within the SLA of "
-                               f"{pops.sla_days} business days.", evidence_refs=refs)
+        return resolved(failure_case(run), inc, pops.recovered_at(run), cal, pops.sla_days,
+                        refs)

@@ -65,6 +65,10 @@ class SLAConfig(_Strict):
     backup_failure_resolution_business_days: int = Field(
         2, description="Business days after a failed or missed backup by which the incident "
                        "must be resolved and a backup must have succeeded (OP-01)")
+    job_failure_resolution_business_days: int = Field(
+        1, description="Business days after a failed or missed scheduled job run by which the "
+                       "incident must be resolved and the job must have run successfully "
+                       "(OP-03)")
     emergency_change_approval_business_days: int = Field(
         2, description="Business days after deployment by which an emergency change, or a "
                        "change deployed without approval, must be approved (CM-04)")
@@ -163,6 +167,7 @@ class SourceFiles(_Strict):
     backup_job_report: Path | None = None
     incidents: Path | None = None
     restore_test_log: Path | None = None
+    job_execution_history: Path | None = None
 
 
 class EngagementInfo(_Strict):

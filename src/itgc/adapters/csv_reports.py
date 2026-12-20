@@ -28,6 +28,7 @@ from itgc.adapters.capabilities import (
     HeadcountRollforward,
     IdentityLink,
     Incident,
+    JobExecution,
     PrivilegedGrant,
     RestoreTest,
     ReviewHeader,
@@ -171,6 +172,18 @@ class BackupJobRow(_Row):
     creation_date: UtcDatetime
     completion_date: OptUtcDatetime = None
     recovery_point_arn: OptStr = None  # optional column
+
+
+class JobExecutionRow(_Row):
+    execution_arn: str
+    state_machine_arn: str
+    name: str
+    status: Literal["RUNNING", "SUCCEEDED", "FAILED", "TIMED_OUT", "ABORTED",
+                    "PENDING_REDRIVE"]
+    start_date: UtcDatetime
+    stop_date: OptUtcDatetime = None
+    error: OptStr = None
+    cause: OptStr = None
 
 
 class RestoreTestRow(_Row):
@@ -445,3 +458,16 @@ class RestoreTestLogCsv:
     def tests(self) -> Sourced[list[RestoreTest]]:
         return _convert(self.report.load(RestoreTestRow),
                         lambda r: RestoreTest(**r.model_dump()))
+
+
+@dataclass
+class JobHistoryCsv:
+    report: CsvReport
+
+    def executions(self) -> Sourced[list[JobExecution]]:
+        def conv(r: JobExecutionRow) -> JobExecution:
+            return JobExecution(
+                execution_arn=r.execution_arn, state_machine_arn=r.state_machine_arn,
+                name=r.name, status=r.status, started_at=r.start_date, stopped_at=r.stop_date,
+                error=r.error or "", cause=r.cause or "")
+        return _convert(self.report.load(JobExecutionRow), conv)

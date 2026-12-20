@@ -698,6 +698,10 @@ def generate(out: Path | None = None) -> None:
             "GetBackupSelection": (CAPTURED_AT + timedelta(seconds=18)).isoformat(),
             "ListRestoreJobs": (CAPTURED_AT + timedelta(seconds=19)).isoformat(),
             "DescribeRestoreJob": (CAPTURED_AT + timedelta(seconds=19)).isoformat(),
+            "ListRules": (CAPTURED_AT + timedelta(seconds=21)).isoformat(),
+            "ListTargetsByRule": (CAPTURED_AT + timedelta(seconds=21)).isoformat(),
+            "ListStateMachines": (CAPTURED_AT + timedelta(seconds=22)).isoformat(),
+            "ListExecutions": (CAPTURED_AT + timedelta(seconds=23)).isoformat(),
         },
         "event_history_start": EVENT_HISTORY_START.isoformat(),
         "event_history_note": (
@@ -820,6 +824,7 @@ def generate(out: Path | None = None) -> None:
     generate_cm03()
     backup_jobs, incidents = generate_op01(by_handle)
     incidents += generate_op02(by_handle, backup_jobs)
+    incidents += generate_op03(by_handle)
     write_incidents(incidents)
 
     print(f"wrote demo data to {OUT}")
@@ -2171,6 +2176,209 @@ def generate_op02(by_handle: dict[str, Person], backup_jobs: list[dict[str, Any]
     }))
     print(f"  OP-02 sample {sampled} of {len(required)}; contradicted {contradicted}, "
           f"self-reviewed {self_reviewed}")
+    return incidents
+
+
+# ---------------------------------------------------------------------------
+# OP-03 job and batch monitoring
+# ---------------------------------------------------------------------------
+# Three EventBridge schedule rules start Step Functions state machines. The generator
+# builds every due run, computes the seed 20261219 sample (recurring: 25), and places the
+# planted failures inside or outside it. Reruns attach to the failed run and do not change
+# the population, so the sample is stable.
+
+JOB_MACHINES = {  # name: created
+    "gl-nightly-batch": ts(2024, 3, 11, 16, 20),
+    "ar-invoice-sync": ts(2024, 9, 2, 11, 5),
+    "accruals-posting": ts(2026, 1, 15, 10, 2),
+}
+JOB_RULES = [  # (rule, schedule, state machine, description, minutes)
+    ("gl-nightly-close", "cron(30 2 * * ? *)", "gl-nightly-batch",
+     "Nightly general ledger batch: subledger postings and FX revaluation", 46),
+    ("ar-invoice-sync", "cron(0 6-20/2 ? * MON-FRI *)", "ar-invoice-sync",
+     "Invoice sync from the billing platform to accounts receivable", 4),
+    ("month-end-accruals", "cron(0 4 1 * ? *)", "accruals-posting",
+     "Month-end accrual postings", 12),
+]
+AR_DISABLED = (ts(2026, 8, 3, 9, 12), ts(2026, 8, 7, 17, 40))  # billing platform cutover
+AD_HOC = ("accruals-posting", ts(2026, 4, 2, 15, 10))  # manual re-post after a correction
+
+
+def generate_op03(by_handle: dict[str, Person]) -> list[list[Any]]:
+    from itgc.controls._shared.schedules import cron_times
+    from itgc.controls.op03_job_monitoring.control import run_key
+    from itgc.engine.models import Occurrence
+    from itgc.engine.sampling import select_sample
+
+    period_start, period_end = ts(2025, 10, 1, 0), ts(2026, 9, 30, 23, 59)
+    history_end = ts(2026, 12, 18, 23, 59)
+    sm_arn = {n: f"arn:aws:states:us-east-1:{ACCOUNT}:stateMachine:{n}" for n in JOB_MACHINES}
+
+    def uuid(*parts: Any) -> str:
+        h = _sha("sfn", *parts)
+        return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}"
+
+    dues: list[tuple[str, str, datetime]] = []  # (rule, machine, due) to the capture date
+    for rule, sched, sm, _d, _m in JOB_RULES:
+        for due in cron_times(sched, max(period_start, JOB_MACHINES[sm]), CAPTURED_AT):
+            if rule == "ar-invoice-sync" and AR_DISABLED[0] <= due < AR_DISABLED[1]:
+                continue
+            dues.append((rule, sm, due))
+    keys = [run_key(r, d) for r, _sm, d in dues if d <= period_end]
+    keys.append(f"{AD_HOC[0]} ad hoc {AD_HOC[1]:%Y-%m-%d %H:%M}")
+    sample = select_sample([Occurrence(k, k) for k in keys], required_size=25,
+                           seed=20261219, control_id="OP-03")
+    sampled = sorted(i.occurrence.key for i in sample.items)
+    no_ticket = next(k for k in sampled if k.startswith("ar-invoice-sync"))
+    gl = [k for k in sampled if k.startswith("gl-nightly-close")]
+    resolved_ok = gl[0]
+    missed = gl[1] if len(gl) > 1 else next(
+        k for k in sampled if k.startswith("ar-invoice-sync") and k != no_ticket)
+    late = next(k for k in (f"gl-nightly-close 2026-03-{d:02d} 02:30" for d in range(6, 28))
+                if k not in sampled and date.fromisoformat(k.split()[1]).weekday() == 4)
+    timed_out = next(k for k in (f"ar-invoice-sync 2026-06-{d:02d} 14:00" for d in range(9, 30))
+                     if k in keys and k not in sampled)
+    minutes = {r: m for r, _s, _sm, _d, m in JOB_RULES}
+
+    execs: list[dict[str, Any]] = []
+
+    def execution(sm: str, start: datetime, status: str, mins: float, name: str | None = None,
+                  error: str = "", cause: str = "") -> dict[str, Any]:
+        name = name or uuid(sm, start.isoformat())
+        e: dict[str, Any] = {
+            "executionArn": f"arn:aws:states:us-east-1:{ACCOUNT}:execution:{sm}:{name}",
+            "stateMachineArn": sm_arn[sm], "name": name, "status": status,
+            "startDate": start, "stopDate": start + timedelta(minutes=mins),
+            "_error": error, "_cause": cause}
+        execs.append(e)
+        return e
+
+    incidents: list[list[Any]] = []
+
+    def mail(h: str) -> str:
+        return by_handle[h].email
+
+    for rule, sm, due in dues:
+        k = run_key(rule, due)
+        start = due + timedelta(seconds=int(_sha("start", k)[:2], 16) % 40 + 1)
+        mins = minutes[rule] * (0.8 + (int(_sha("dur", k)[:2], 16) % 40) / 100)
+        if k == no_ticket:  # OP-03 A: failed, no incident (the next run worked)
+            execution(sm, start, "FAILED", 2.5, error="States.TaskFailed",
+                      cause="SFTP connection reset by ar-gateway.kestrelledger.example")
+        elif k == resolved_ok:  # Not an exception: ticketed, rerun and resolved same day
+            bad = execution(sm, start, "FAILED", 31, error="Lambda.Unknown",
+                            cause="post-subledger exceeded the GL API rate limit")
+            rerun = execution(sm, due + timedelta(hours=2, minutes=5), "SUCCEEDED", 44,
+                              name=f"rerun-{due:%Y%m%d}")
+            incidents.append([
+                "INC-3071", f"Nightly GL batch failed {due:%Y-%m-%d}", "Batch job", "P2",
+                "Step Functions", bad["name"], iso(bad["stopDate"] + timedelta(minutes=12)),
+                iso(rerun["stopDate"] + timedelta(minutes=20)), "Closed",
+                "GL API rate limit lowered by the vendor; batch concurrency reduced and rerun.",
+                mail("p.osei"), mail("p.osei")])
+        elif k == missed:  # Not an exception: missed run identified and rerun
+            rerun = execution(sm, due + timedelta(hours=1, minutes=50), "SUCCEEDED",
+                              minutes[rule], name=f"manual-{due:%Y%m%d-%H%M}")
+            incidents.append([
+                "INC-3079", f"{rule} did not start at {due:%H:%M} UTC", "Batch job", "P2",
+                "EventBridge", rule, iso(due + timedelta(minutes=40)),
+                iso(rerun["stopDate"] + timedelta(minutes=15)), "Closed",
+                "Rule target role was rotated without the states:StartExecution permission; "
+                "permission restored and the run started manually.", mail("p.osei"),
+                mail("p.osei")])
+        elif k == late:  # OP-03 B: incident resolved 3 business days after the failure
+            bad = execution(sm, start, "FAILED", 18, error="States.TaskFailed",
+                            cause="FX rate feed returned no rates for the run date")
+            rerun = execution(sm, due + timedelta(days=5, hours=8), "SUCCEEDED", 47,
+                              name=f"rerun-{due:%Y%m%d}")
+            incidents.append([
+                "INC-3101", f"Nightly GL batch failed {due:%Y-%m-%d}: no FX rates",
+                "Batch job", "P3", "Step Functions", bad["name"],
+                iso(bad["stopDate"] + timedelta(hours=5)),
+                iso(rerun["stopDate"] + timedelta(minutes=30)), "Closed",
+                "FX provider outage; revaluation rerun once rates were published.",
+                mail("p.osei"), mail("p.osei")])
+        elif k == timed_out:  # Not an exception: timed out, ticketed, rerun within SLA
+            bad = execution(sm, start, "TIMED_OUT", 30, error="States.Timeout")
+            rerun = execution(sm, due + timedelta(minutes=50), "SUCCEEDED", 5,
+                              name=f"rerun-{due:%Y%m%d-%H%M}")
+            incidents.append([
+                "INC-3115", f"Invoice sync timed out {due:%Y-%m-%d %H:%M}", "Batch job", "P3",
+                "Step Functions", bad["name"], iso(bad["stopDate"] + timedelta(minutes=5)),
+                iso(rerun["stopDate"] + timedelta(minutes=10)), "Closed",
+                "Billing platform API slow during its maintenance window; rerun succeeded.",
+                mail("p.osei"), mail("p.osei")])
+        else:
+            execution(sm, start, "SUCCEEDED", mins)
+    execution(AD_HOC[0], AD_HOC[1], "SUCCEEDED", 11, name="manual-repost-20260402")
+    execs.sort(key=lambda e: e["startDate"])
+
+    write("client/job_execution_history.csv", csv_bytes(
+        ["execution_arn", "state_machine_arn", "name", "status", "start_date", "stop_date",
+         "error", "cause"],
+        [[e["executionArn"], e["stateMachineArn"], e["name"], e["status"], iso(e["startDate"]),
+          iso(e["stopDate"]), e["_error"], e["_cause"]]
+         for e in execs if e["startDate"] <= history_end]))
+    write("client/job_execution_history.csv.meta.yaml", yaml_bytes({
+        "report_name": "Step Functions execution history, all state machines",
+        "source_system": "Execution status events archived to the operations data lake "
+                         "(synthetic)",
+        "parameters": {"started_from": "2025-10-01", "started_to": "2026-12-18",
+                       "state_machines": "all", "timezone": "UTC"},
+        "generated_by": f"patrick.osei@{DOMAIN}",
+        "generated_at": "2026-12-18T20:25:00+00:00",
+        "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }))
+
+    since = CAPTURED_AT - timedelta(days=90)
+    for sm in JOB_MACHINES:
+        recent = [{k: v for k, v in e.items() if not k.startswith("_")} for e in execs
+                  if e["stateMachineArn"] == sm_arn[sm] and e["stopDate"] >= since
+                  and e["startDate"] <= CAPTURED_AT]
+        recent.sort(key=lambda e: e["startDate"], reverse=True)
+        write(f"aws/stepfunctions/ListExecutions_{sm}.json",
+              json_bytes([page("executions", recent, f"ListExecutions-{sm}")]))
+    write("aws/stepfunctions/ListStateMachines.json", json_bytes([page("stateMachines", [
+        {"stateMachineArn": sm_arn[n], "name": n, "type": "STANDARD", "creationDate": c}
+        for n, c in JOB_MACHINES.items()], "ListStateMachines")]))
+    role = f"arn:aws:iam::{ACCOUNT}:role/eventbridge-start-jobs"
+    rules: list[dict[str, Any]] = [
+        {"Name": r, "Arn": f"arn:aws:events:us-east-1:{ACCOUNT}:rule/{r}",
+         "ScheduleExpression": sched, "State": "ENABLED", "Description": d,
+         "EventBusName": "default"} for r, sched, _sm, d, _m in JOB_RULES]
+    rules.append({"Name": "guardduty-findings-to-sns",
+                  "Arn": f"arn:aws:events:us-east-1:{ACCOUNT}:rule/guardduty-findings-to-sns",
+                  "EventPattern": '{"source":["aws.guardduty"]}', "State": "ENABLED",
+                  "Description": "Route GuardDuty findings to the security topic",
+                  "EventBusName": "default"})
+    rules.sort(key=lambda r: r["Name"])
+    write("aws/events/ListRules.json", json_bytes([page("Rules", rules, "ListRules")]))
+    for r, _sched, sm, _d, _m in JOB_RULES:
+        write(f"aws/events/ListTargetsByRule_{r}.json", json_bytes([page("Targets", [
+            {"Id": f"{sm}-target", "Arn": sm_arn[sm], "RoleArn": role}],
+            f"ListTargetsByRule-{r}")]))
+
+    rule_res = [("AWS::Events::Rule", "month-end-accruals")]
+    events = [
+        _event("PutRule", "events.amazonaws.com", ts(2026, 1, 15, 10, 9), "p.osei", False,
+               rule_res, {"name": "month-end-accruals",
+                          "scheduleExpression": "cron(0 4 1 * ? *)", "state": "ENABLED"}),
+        _event("PutTargets", "events.amazonaws.com", ts(2026, 1, 15, 10, 10), "p.osei", False,
+               rule_res, {"rule": "month-end-accruals",
+                          "targets": [{"id": "accruals-posting-target",
+                                       "arn": sm_arn["accruals-posting"]}]}),
+        _event("DisableRule", "events.amazonaws.com", AR_DISABLED[0], "p.osei", False,
+               [("AWS::Events::Rule", "ar-invoice-sync")], {"name": "ar-invoice-sync"}),
+        _event("EnableRule", "events.amazonaws.com", AR_DISABLED[1], "p.osei", False,
+               [("AWS::Events::Rule", "ar-invoice-sync")], {"name": "ar-invoice-sync"}),
+        _event("ListRules", "events.amazonaws.com", ts(2026, 12, 19, 15, 30),
+               "ITGC-Audit-ReadOnly", True, [], {}),
+    ]
+    events.sort(key=lambda e: e["EventTime"], reverse=True)
+    write("aws/cloudtrail/LookupEvents_EventSource_events.amazonaws.com.json",
+          json_bytes([page("Events", events, "LookupEvents-events")]))
+    print(f"  OP-03 sample {len(sampled)} of {len(keys)} runs; planted: no ticket {no_ticket}, "
+          f"resolved {resolved_ok}, missed {missed}, late {late}, timed out {timed_out}")
     return incidents
 
 def write_incidents(incidents: list[list[Any]]) -> None:
