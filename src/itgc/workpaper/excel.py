@@ -41,6 +41,15 @@ def excel_value(v: Any) -> Any:
     return v
 
 
+# Text starting with one of these can be read as a formula by Excel or another spreadsheet.
+FORMULA_TRIGGERS = ("=", "+", "-", "@", "\t", "\r")
+
+
+def is_formula_like(v: Any) -> bool:
+    """True for text a spreadsheet could evaluate (CWE-1236, formula injection)."""
+    return isinstance(v, str) and v.startswith(FORMULA_TRIGGERS)
+
+
 def tick(r: Result | None) -> str:
     if r is Result.PASS:
         return S.TICK_PASS
@@ -84,6 +93,11 @@ class Sheet:
              track: bool = True) -> Any:
         v = excel_value(value)
         c = self.ws.cell(row=self.row, column=col, value=v)
+        if is_formula_like(v):
+            # Values come from client reports, IAM, GitHub and tickets, which other people
+            # write. Store them as literal text so a crafted value can never become a formula.
+            c.data_type = "s"
+            c.quotePrefix = True
         c.font = font
         c.alignment = align
         if fill is not None:
