@@ -1,0 +1,132 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+The tool version is recorded in every run manifest and workpaper, so the
+version of the tool behind a set of workpapers can always be looked up here.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-20
+
+First release. Collects ITGC evidence from AWS, GitHub and client-provided
+reports, validates every population (IPE), tests the controls and produces
+auditor-ready workpapers.
+
+### Added
+
+#### Controls
+
+- **Access to programs and data:**
+  - AC-01 user access review
+  - AC-02 terminated user access removal
+  - AC-03 privileged access
+  - AC-04 new user provisioning
+  - AC-05 service and generic accounts
+  - AC-06 authentication configuration
+  - AC-07 privileged database access
+  - AC-08 periodic access recertification completeness
+  - AC-09 security and audit logging
+- **Program changes:**
+  - CM-01 change authorization and testing
+  - CM-02 segregation of duties in change management
+  - CM-03 branch protection and deployment configuration
+  - CM-04 emergency changes
+- **Computer operations:**
+  - OP-01 backup monitoring
+  - OP-02 backup restore testing
+  - OP-03 job and batch monitoring
+  - OP-04 job scheduling changes
+  - OP-05 incident and problem management
+- **System development:**
+  - SD-01 new system implementation
+  - SD-02 data migration and conversion
+
+#### IPE validation
+
+- **Reconciliation:** every population is reconciled to at least one
+  independent source before it is tested (for example, IAM users against the
+  credential report).
+- **Recorded for each population:** source, exact API call or report
+  parameters, UTC timestamp and record count.
+- **IPE exceptions:** each mismatch is flagged as an IPE exception, with the
+  alternative procedures needed to resolve it. A control with an unresolved
+  IPE exception is concluded "Not concluded: IPE exception unresolved", never
+  "Effective".
+- **SD-02 re-performance:** SD-02 recomputes record counts, control totals and
+  hash totals from the migration's source and target extract files.
+
+#### Evidence integrity
+
+- **Raw evidence:** API output and client reports are saved byte for byte,
+  each with a SHA-256 hash. `evidence/SHA256SUMS` can be checked with
+  `sha256sum`.
+- **Run manifest:** records the tool version, git commit, config and its
+  hash, sampling seed, options and every evidence record, and has its own
+  hash.
+- **Freezing:** evidence is hashed and frozen before testing starts, and any
+  capture after that point is refused.
+- **`itgc verify`:** recomputes every evidence hash and the manifest hash.
+
+#### Sampling and testing
+
+- **Sample sizes by frequency:** annual 1, quarterly 2, monthly 2, weekly 5,
+  daily 20, recurring 25. Configuration controls are tested in full.
+- **Reproducible selection:** random selection uses a documented seed
+  (`<seed>:<control id>`).
+- **`--full-population`:** also tests automated attributes for every item
+  outside the sample. The sample remains the test of record, and deviations
+  outside it are listed separately.
+- **`--strict-ipe`:** does not test a control while its population has an
+  unresolved IPE exception.
+- **Configurable:** audit period, SLAs, holidays and policies are set in the
+  config file (see `itgc.example.yaml`).
+
+#### Outputs
+
+- **Workpapers:** one Excel workpaper per control, with Summary, Population,
+  IPE Validation, Sample, Test Results and Exceptions tabs.
+- **Roll-up workbook:** control summary, deficiency listing (with framework
+  references) and framework mappings.
+- **`summary.md`:** a one-page Markdown summary for each run.
+
+#### Framework mappings
+
+- **COBIT 2019 and NIST SP 800-53 Rev. 5:** every control is mapped to COBIT
+  2019 management practices and NIST SP 800-53 Rev. 5 controls, each with a
+  coverage rating (Direct or Partial) and a rationale.
+- **Data files:** the mappings are kept in data files
+  (`src/itgc/data/frameworks/`). The loader rejects unknown or duplicate
+  references.
+- **Extra frameworks:** more can be added through `framework_mappings` in the
+  config, without code changes.
+- **`itgc mappings`:** shows the mappings for each control.
+
+#### Data sources
+
+- **Adapters:** AWS (IAM, CloudTrail, Backup, EventBridge, Step Functions,
+  RDS, S3), GitHub (organization, pull requests, branch protection, releases)
+  and client-provided CSV reports, each with a metadata file.
+- **Capabilities, not vendors:** controls depend on capabilities, so
+  providers such as Entra ID, Okta or Jira can be added as adapters.
+- **Demo mode:** `--demo` runs on bundled synthetic data for a fictional
+  entity, with planted exceptions (see `docs/demo-data.md`). The demo data
+  generator is byte-for-byte reproducible.
+
+#### Safety
+
+- **Read-only:** API calls only. The adapters refuse anything other than
+  List/Get/Describe (AWS) or GET (GitHub).
+- **No stored credentials:** AWS and GitHub credentials are read only from
+  environment variables or profiles.
+
+#### Development
+
+- **CI:** ruff, mypy (strict) and pytest on Python 3.11, 3.12 and 3.13. CI
+  also checks that the demo data regenerates unchanged and runs a full demo
+  with `itgc verify`.
+
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/releases/tag/v1.0.0
