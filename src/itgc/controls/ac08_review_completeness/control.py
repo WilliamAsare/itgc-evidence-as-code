@@ -157,7 +157,7 @@ class AC08ReviewCompleteness(Control[AC08Populations]):
             users=sources.identity.users(),
             roles=sources.identity.roles(),
             # Same window as AC-02, AC-04 and AC-06 when no extract precedes the period.
-            iam_changes=sources.audit_log.identity_changes(start, ctx.started_at),
+            iam_changes=sources.audit_log.identity_changes(start, ctx.as_of),
             headers=headers,
             lines=sources.access_reviews.lines(),
             period_start=period.start,

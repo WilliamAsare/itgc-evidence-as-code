@@ -141,7 +141,7 @@ class AC02TerminatedAccess(Control[AC02Populations]):
         assert (sources.identity and sources.audit_log and sources.code_host and sources.hr
                 and sources.headcount and sources.identity_map)
         period = ctx.config.period
-        end = ctx.started_at
+        end = ctx.as_of
         roster = sources.hr.roster()
         idmap = sources.identity_map.links()
         activity: dict[str, Sourced[AuditLog]] = {}
@@ -445,7 +445,7 @@ class AC02TerminatedAccess(Control[AC02Populations]):
             state = iam_state(pops.cred_by_user.get(u))
             if state == "Active":
                 elapsed = ctx.calendar.business_days_between(e.termination_date,
-                                                             ctx.started_at.date())
+                                                             ctx.as_of.date())
                 out.append(AttributeResult(
                     "B", Result.EXCEPTION,
                     f"Access for {u} not removed: terminated {e.termination_date}, still active "

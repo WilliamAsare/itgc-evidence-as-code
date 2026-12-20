@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
+from datetime import datetime
 from pathlib import Path
 
 from itgc.adapters.aws_backup import AwsBackup
@@ -86,6 +87,8 @@ class SourceBundle:
     job_history: JobHistorySource | None = None
     release_register: ReleaseRegisterSource | None = None
     migration_log: MigrationLogSource | None = None
+    data_as_of: datetime | None = None
+    """Demo only: when the bundled snapshot was taken. Live runs leave it None."""
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -153,4 +156,5 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         job_history=JobHistoryCsv(jh) if jh else None,
         release_register=ReleaseRegisterCsv(rr) if rr else None,
         migration_log=MigrationLogCsv(ml) if ml else None,
+        data_as_of=aws.captured_at if isinstance(aws, FixtureAwsTransport) else None,
     )

@@ -271,6 +271,11 @@ class FixtureAwsTransport:
         self._history_start = _dt(meta.get("event_history_start")) or self._captured_at
         self._history_note: str = meta.get("event_history_note", "")
 
+    @property
+    def captured_at(self) -> datetime:
+        """When the bundled snapshot was taken: the 'now' that demo results are measured at."""
+        return self._captured_at
+
     def lookup_events(self, key: str, value: str, start: datetime, end: datetime
                       ) -> RawResponse:
         path = self._dir / "cloudtrail" / f"LookupEvents_{key}_{value}.json"

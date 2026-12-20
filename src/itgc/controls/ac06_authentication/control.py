@@ -88,7 +88,7 @@ class AC06Authentication(Control[AC06Populations]):
             users=idp.users(),
             creds=idp.credential_report(),
             # Same window as AC-02 and AC-04, so the evidence is shared.
-            iam_changes=sources.audit_log.identity_changes(start, ctx.started_at),
+            iam_changes=sources.audit_log.identity_changes(start, ctx.as_of),
             org=gh.org_settings() if gh else None,
             no_2fa=gh.members_without_2fa() if gh else None,
             standard=cfg.authentication,
