@@ -9,10 +9,17 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-20
+
+No functional changes: the tool behaves exactly as in 1.0.0. This release
+ships the license and documentation added since 1.0.0.
+
 ### Added
 
 - `LICENSE` file with the MIT license text, matching the license
   declared in `pyproject.toml`.
+- `CHANGELOG.md`, linked from the README.
+- CI, release and license badges in the README.
 
 ## [1.0.0] - 2026-12-20
 
@@ -133,5 +140,6 @@ auditor-ready workpapers.
   also checks that the demo data regenerates unchanged and runs a full demo
   with `itgc verify`.
 
-[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/releases/tag/v1.0.0
