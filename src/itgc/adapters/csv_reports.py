@@ -30,6 +30,7 @@ from itgc.adapters.capabilities import (
     Incident,
     JobExecution,
     PrivilegedGrant,
+    ReleaseRecord,
     RestoreTest,
     ReviewHeader,
     ReviewLine,
@@ -186,6 +187,24 @@ class JobExecutionRow(_Row):
     stop_date: OptUtcDatetime = None
     error: OptStr = None
     cause: OptStr = None
+
+
+class ReleaseRow(_Row):
+    release_id: str
+    system: str
+    repository: OptStr = None
+    version: OptStr = None
+    release_type: Literal["New system", "Major release", "Minor release"]
+    status: Literal["Planned", "Live", "Rolled back", "Cancelled"]
+    go_live_date: date
+    uat_signed_off_by_email: OptStr = None
+    uat_signed_off_at: OptDate = None
+    go_live_approved_by_email: OptStr = None
+    go_live_approved_at: OptDate = None
+    data_conversion: Literal["Yes", "No"]
+    conversion_validated_by_email: OptStr = None
+    conversion_validated_at: OptDate = None
+    conversion_ref: OptStr = None
 
 
 class RestoreTestRow(_Row):
@@ -473,3 +492,15 @@ class JobHistoryCsv:
                 name=r.name, status=r.status, started_at=r.start_date, stopped_at=r.stop_date,
                 error=r.error or "", cause=r.cause or "")
         return _convert(self.report.load(JobExecutionRow), conv)
+
+
+@dataclass
+class ReleaseRegisterCsv:
+    report: CsvReport
+
+    def releases(self) -> Sourced[list[ReleaseRecord]]:
+        def conv(r: ReleaseRow) -> ReleaseRecord:
+            d = r.model_dump()
+            d["data_conversion"] = r.data_conversion == "Yes"
+            return ReleaseRecord(**d)
+        return _convert(self.report.load(ReleaseRow), conv)

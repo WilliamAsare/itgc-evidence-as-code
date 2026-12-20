@@ -29,6 +29,7 @@ from itgc.adapters.capabilities import (
     OrgSettings,
     PullDetail,
     PullRequest,
+    Release,
     Repository,
     Review,
 )
@@ -301,6 +302,13 @@ class GitHubOrg:
         return self._list(f"/orgs/{self.org_name}/repos", {"type": "all"}, lambda r: Repository(
             name=r["name"], archived=bool(r.get("archived")),
             default_branch=r.get("default_branch", "main"), topics=tuple(r.get("topics", []))))
+
+    def releases(self, repo: str) -> Sourced[list[Release]]:
+        return self._list(f"/repos/{self.org_name}/{repo}/releases", {}, lambda r: Release(
+            repo=repo, tag=r["tag_name"], name=r.get("name") or r["tag_name"],
+            published_at=_ts(r["published_at"]) if r.get("published_at") else None,
+            draft=bool(r.get("draft")), prerelease=bool(r.get("prerelease")),
+            author=(r.get("author") or {}).get("login", "")))
 
     def closed_pulls(self, repo: str, base: str) -> Sourced[list[PullRequest]]:
         def parse(p: dict[str, Any]) -> PullRequest:

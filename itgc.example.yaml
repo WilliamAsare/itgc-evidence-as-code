@@ -63,6 +63,11 @@ incident_management:
   financial_systems: []   # systems whose incidents are tested (OP-05); empty = all incidents
   other_systems: []       # systems agreed as not affecting financial reporting
 
+release_management:
+  go_live_approvers: []   # who may approve go-live (SD-01); empty = any named approver
+  it_departments: [Engineering, IT, Data, Security]
+  date_tolerance_days: 3
+
 audit_logging:
   # Company logging standard. AC-09 compares CloudTrail and its log bucket to it.
   log_retention_days: 365        # keep CloudTrail log files at least this long
@@ -97,3 +102,4 @@ sources:                    # client-provided reports; paths relative to this fi
   incidents: client/incidents.csv   # IT incident and operations tickets (OP-01, OP-03, OP-05)
   restore_test_log: client/restore_test_log.csv  # restore tests performed (OP-02)
   job_execution_history: client/job_execution_history.csv  # Step Functions executions for the period (OP-03)
+  release_register: client/release_register.csv  # project and release register (SD-01)

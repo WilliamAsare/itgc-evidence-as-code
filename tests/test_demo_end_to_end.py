@@ -35,7 +35,7 @@ def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
             "AC-09", "CM-01", "CM-02", "CM-03",
-            "CM-04", "OP-01", "OP-02", "OP-03", "OP-04", "OP-05"} <= set(controls)
+            "CM-04", "OP-01", "OP-02", "OP-03", "OP-04", "OP-05", "SD-01"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -457,6 +457,26 @@ def test_demo_op05(demo_run: RunResult, demo_run_full: RunResult) -> None:
     full = next(c for c in demo_run_full.controls if c.control_id == "OP-05")
     outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
     assert outside == OP05_OUTSIDE_FINDINGS
+
+
+SD01_FINDINGS = {
+    ("A", "REL-103"),            # UAT signed off by an engineer
+    ("C", "REL-104"),            # conversion validated after go-live
+    ("B", "REL-105"),            # recorded as minor; go-live approved after go-live
+    ("A", "ledger-api v5.0.0"),  # major release on GitHub, not in the register
+    ("B", "ledger-api v5.0.0"),
+    ("C", "ledger-api v5.0.0"),
+}
+
+
+def test_demo_sd01(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "SD-01")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None
+    assert (cr.sample.population_size, len(cr.sample.items)) == (6, 6)
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == SD01_FINDINGS
+    github = next(r for r in cr.ipe_results if r.check_id == "IPE-SD01-02")
+    assert sorted(d.key for d in github.explained) == ["REL-105", "ledger-api v5.0.0"]
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

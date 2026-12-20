@@ -137,6 +137,20 @@ class IncidentPolicy(_Strict):
         description="Systems agreed with management as not affecting financial reporting")
 
 
+class ReleasePolicy(_Strict):
+    go_live_approvers: list[str] = Field(
+        default_factory=list,
+        description="Emails of people authorized to approve go-live (SD-01). Empty: any "
+                    "named approver")
+    it_departments: list[str] = Field(
+        default_factory=lambda: ["Engineering", "IT", "Data", "Security"],
+        description="HR departments that are not business users: their UAT sign-off does "
+                    "not count (SD-01)")
+    date_tolerance_days: int = Field(
+        3, description="Days the register go-live date may differ from the GitHub release "
+                       "date (SD-01)")
+
+
 class LoggingPolicy(_Strict):
     """The entity's audit logging standard (AC-09)."""
 
@@ -185,6 +199,7 @@ class SourceFiles(_Strict):
     incidents: Path | None = None
     restore_test_log: Path | None = None
     job_execution_history: Path | None = None
+    release_register: Path | None = None
 
 
 class EngagementInfo(_Strict):
@@ -207,6 +222,8 @@ class RunConfig(_Strict):
         default_factory=lambda: RestoreTestPolicy.model_validate({}))
     incident_management: IncidentPolicy = Field(
         default_factory=lambda: IncidentPolicy.model_validate({}))
+    release_management: ReleasePolicy = Field(
+        default_factory=lambda: ReleasePolicy.model_validate({}))
     audit_logging: LoggingPolicy = Field(
         default_factory=lambda: LoggingPolicy.model_validate({}))
     holidays: list[date] = Field(default_factory=list)

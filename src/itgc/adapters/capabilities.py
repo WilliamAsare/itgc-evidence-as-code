@@ -401,6 +401,19 @@ class CheckRun:
     app: str
 
 
+@dataclass(frozen=True)
+class Release:
+    """A GitHub release of a repository."""
+
+    repo: str
+    tag: str
+    name: str
+    published_at: datetime | None
+    draft: bool
+    prerelease: bool
+    author: str
+
+
 class CodeHost(Protocol):
     @property
     def org(self) -> str: ...
@@ -426,6 +439,8 @@ class CodeHost(Protocol):
     def org_audit_log(self, start: datetime, end: datetime) -> Sourced[AuditLog]:
         """Organization audit log events in the window; resources carry the affected user."""
         ...
+
+    def releases(self, repo: str) -> Sourced[list[Release]]: ...
 
 
 # --------------------------------------------------------------------------
@@ -758,3 +773,31 @@ class RestoreTest:
 
 class RestoreTestLogSource(Protocol):
     def tests(self) -> Sourced[list[RestoreTest]]: ...
+
+
+# --------------------------------------------------------------------------
+# System implementation (client-provided project and release register)
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ReleaseRecord:
+    release_id: str
+    system: str
+    repository: str | None
+    version: str | None
+    release_type: str  # New system, Major release, Minor release
+    status: str  # Planned, Live, Rolled back, Cancelled
+    go_live_date: date
+    uat_signed_off_by_email: str | None
+    uat_signed_off_at: date | None
+    go_live_approved_by_email: str | None
+    go_live_approved_at: date | None
+    data_conversion: bool
+    conversion_validated_by_email: str | None
+    conversion_validated_at: date | None
+    conversion_ref: str | None
+
+
+class ReleaseRegisterSource(Protocol):
+    def releases(self) -> Sourced[list[ReleaseRecord]]: ...

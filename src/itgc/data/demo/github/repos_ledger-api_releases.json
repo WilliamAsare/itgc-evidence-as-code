@@ -1,0 +1,164 @@
+[
+  [
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2026-11-09T13:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v5.1.0",
+      "id": 2820475421,
+      "name": "v5.1.0",
+      "prerelease": false,
+      "published_at": "2026-11-09T14:00:00Z",
+      "tag_name": "v5.1.0",
+      "target_commitish": "main"
+    },
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2026-10-20T10:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v5.1.0-rc.1",
+      "id": 1922277307,
+      "name": "v5.1.0-rc.1",
+      "prerelease": true,
+      "published_at": "2026-10-20T11:00:00Z",
+      "tag_name": "v5.1.0-rc.1",
+      "target_commitish": "main"
+    },
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2026-09-08T15:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v5.0.0",
+      "id": 2084935509,
+      "name": "v5.0.0",
+      "prerelease": false,
+      "published_at": "2026-09-08T16:00:00Z",
+      "tag_name": "v5.0.0",
+      "target_commitish": "main"
+    },
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2026-08-03T13:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v4.1.0",
+      "id": 333658889,
+      "name": "v4.1.0",
+      "prerelease": false,
+      "published_at": "2026-08-03T14:00:00Z",
+      "tag_name": "v4.1.0",
+      "target_commitish": "main"
+    },
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2026-06-15T12:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v4.0.0",
+      "id": 3686609887,
+      "name": "v4.0.0",
+      "prerelease": false,
+      "published_at": "2026-06-15T13:00:00Z",
+      "tag_name": "v4.0.0",
+      "target_commitish": "main"
+    },
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2026-03-02T14:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v3.2.0",
+      "id": 3251117854,
+      "name": "v3.2.0",
+      "prerelease": false,
+      "published_at": "2026-03-02T15:00:00Z",
+      "tag_name": "v3.2.0",
+      "target_commitish": "main"
+    },
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2026-01-12T13:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v3.1.0",
+      "id": 1528341145,
+      "name": "v3.1.0",
+      "prerelease": false,
+      "published_at": "2026-01-12T14:00:00Z",
+      "tag_name": "v3.1.0",
+      "target_commitish": "main"
+    },
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2025-11-17T12:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v3.0.0",
+      "id": 461184204,
+      "name": "v3.0.0",
+      "prerelease": false,
+      "published_at": "2025-11-17T13:00:00Z",
+      "tag_name": "v3.0.0",
+      "target_commitish": "main"
+    },
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2025-08-18T14:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v2.3.0",
+      "id": 3695098667,
+      "name": "v2.3.0",
+      "prerelease": false,
+      "published_at": "2025-08-18T15:00:00Z",
+      "tag_name": "v2.3.0",
+      "target_commitish": "main"
+    },
+    {
+      "author": {
+        "id": 146277492,
+        "login": "wchen-kl",
+        "type": "User"
+      },
+      "created_at": "2025-06-09T13:40:00Z",
+      "draft": false,
+      "html_url": "https://github.com/kestrel-ledger/ledger-api/releases/tag/v2.0.0",
+      "id": 1391985622,
+      "name": "v2.0.0",
+      "prerelease": false,
+      "published_at": "2025-06-09T14:00:00Z",
+      "tag_name": "v2.0.0",
+      "target_commitish": "main"
+    }
+  ]
+]

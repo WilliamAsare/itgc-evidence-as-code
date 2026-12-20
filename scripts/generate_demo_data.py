@@ -826,6 +826,7 @@ def generate(out: Path | None = None) -> None:
     incidents += generate_op02(by_handle, backup_jobs)
     incidents += generate_op03(by_handle)
     incidents += generate_op05(by_handle, incidents)
+    generate_sd01(by_handle)
     write_incidents(incidents)
 
     print(f"wrote demo data to {OUT}")
@@ -2518,6 +2519,94 @@ def generate_op05(by_handle: dict[str, Person], existing: list[list[Any]]) -> li
     print(f"  OP-05 sample {len(sampled)} of {len(keys)} incidents; planted: no root cause "
           f"{no_rca}, late {late}, open {still_open}, unprioritized {unprioritized}")
     return list(rows.values())
+
+
+# ---------------------------------------------------------------------------
+# SD-01 new system implementation
+# ---------------------------------------------------------------------------
+# GitHub releases of the production repositories and the client's project and release
+# register. Six implementations are in the population, so all are tested.
+
+GH_RELEASES = {  # repo: [(tag, published, author handle, draft/prerelease flag)]
+    "ledger-api": [("v2.0.0", ts(2025, 6, 9, 14)), ("v2.3.0", ts(2025, 8, 18, 15)),
+                   ("v3.0.0", ts(2025, 11, 17, 13)), ("v3.1.0", ts(2026, 1, 12, 14)),
+                   ("v3.2.0", ts(2026, 3, 2, 15)), ("v4.0.0", ts(2026, 6, 15, 13)),
+                   ("v4.1.0", ts(2026, 8, 3, 14)), ("v5.0.0", ts(2026, 9, 8, 16)),
+                   ("v5.1.0-rc.1", ts(2026, 10, 20, 11)), ("v5.1.0", ts(2026, 11, 9, 14))],
+    "recon-service": [("v1.4.0", ts(2025, 9, 15, 14)), ("v2.0.0", ts(2026, 3, 23, 13)),
+                      ("v2.1.0", ts(2026, 5, 11, 15)), ("v3.0.0", ts(2026, 7, 20, 13)),
+                      ("v3.0.1", ts(2026, 7, 27, 10))],
+}
+
+
+def generate_sd01(by_handle: dict[str, Person]) -> None:
+    author = {"ledger-api": "w.chen", "recon-service": "q.zhang"}
+    for repo, rels in GH_RELEASES.items():
+        items = []
+        for tag, when in sorted(rels, key=lambda r: r[1], reverse=True):
+            login = by_handle[author[repo]].github
+            items.append({
+                "id": int(_sha("release", repo, tag)[:8], 16), "tag_name": tag, "name": tag,
+                "draft": False, "prerelease": "-" in tag, "target_commitish": "main",
+                "created_at": _gh_time(when - timedelta(minutes=20)),
+                "published_at": _gh_time(when),
+                "author": {"login": login, "id": int(_sha(login)[:7], 16), "type": "User"},
+                "html_url": f"https://github.com/{GITHUB_ORG}/{repo}/releases/tag/{tag}"})
+        write(f"github/repos_{repo}_releases.json", json_bytes([items]))
+
+    def m(h: str) -> str:
+        return by_handle[h].email if h in by_handle else f"{h}@{DOMAIN}"
+
+    d = date.fromisoformat
+    rows = [  # id, system, repo, version, type, status, go-live, uat, uat at, approver,
+        #       approved at, conversion, validator, validated at, ref
+        ["REL-100", "ledger-api", "ledger-api", "2.0.0", "Major release", "Live", d("2025-06-09"),
+         "grace.lee", d("2025-06-04"), "marcus.okafor", d("2025-06-05"), "No", "", None, ""],
+        ["REL-101", "ledger-api", "ledger-api", "3.0.0", "Major release", "Live",
+         d("2025-11-17"), "grace.lee", d("2025-11-12"), "marcus.okafor", d("2025-11-13"), "No",
+         "", None, ""],
+        ["REL-102", "Billing platform", "", "", "New system", "Live", d("2026-02-02"),
+         "hannah.kim", d("2026-01-27"), "priya.raman", d("2026-01-29"), "Yes", "vera.horvat",
+         d("2026-01-31"), "MIG-201"],
+        # SD-01 A: UAT signed off by an engineer, not the business
+        ["REL-103", "recon-service", "recon-service", "2.0.0", "Major release", "Live",
+         d("2026-03-23"), "maya.haddad", d("2026-03-19"), "marcus.okafor", d("2026-03-20"),
+         "No", "", None, ""],
+        # SD-01 C: ledger schema conversion validated three days after go-live
+        ["REL-104", "ledger-api", "ledger-api", "4.0.0", "Major release", "Live",
+         d("2026-06-15"), "grace.lee", d("2026-06-10"), "priya.raman", d("2026-06-11"), "Yes",
+         "hannah.kim", d("2026-06-18"), "MIG-202"],
+        # SD-01 B: recorded as minor; go-live approved two days after go-live
+        ["REL-105", "recon-service", "recon-service", "3.0.0", "Minor release", "Live",
+         d("2026-07-20"), "vera.horvat", d("2026-07-15"), "marcus.okafor", d("2026-07-22"),
+         "No", "", None, ""],
+        ["REL-106", "Expense management", "", "", "New system", "Cancelled", d("2026-05-04"),
+         "", None, "", None, "No", "", None, ""],
+        ["REL-107", "ledger-api", "ledger-api", "3.1.0", "Minor release", "Live",
+         d("2026-01-12"), "", None, "marcus.okafor", d("2026-01-09"), "No", "", None, ""],
+        ["REL-108", "ledger-api", "ledger-api", "5.1.0", "Minor release", "Live",
+         d("2026-11-09"), "", None, "marcus.okafor", d("2026-11-05"), "No", "", None, ""],
+    ]  # ledger-api v5.0.0 (2026-09-08) is deliberately missing: SD-01 A, B and C
+    out = []
+    for r in rows:
+        out.append([r[0], r[1], r[2], r[3], r[4], r[5], r[6].isoformat(),
+                    m(r[7]) if r[7] else "", r[8].isoformat() if r[8] else "",
+                    m(r[9]) if r[9] else "", r[10].isoformat() if r[10] else "", r[11],
+                    m(r[12]) if r[12] else "", r[13].isoformat() if r[13] else "", r[14]])
+    write("client/release_register.csv", csv_bytes(
+        ["release_id", "system", "repository", "version", "release_type", "status",
+         "go_live_date", "uat_signed_off_by_email", "uat_signed_off_at",
+         "go_live_approved_by_email", "go_live_approved_at", "data_conversion",
+         "conversion_validated_by_email", "conversion_validated_at", "conversion_ref"], out))
+    write("client/release_register.csv.meta.yaml", yaml_bytes({
+        "report_name": "Project and release register",
+        "source_system": "PMO project portfolio tracker (synthetic)",
+        "parameters": {"go_live_from": "2025-01-01", "go_live_to": "2026-12-18",
+                       "statuses": "all"},
+        "generated_by": f"marcus.okafor@{DOMAIN}",
+        "generated_at": "2026-12-18T20:30:00+00:00",
+        "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }))
 
 def write_incidents(incidents: list[list[Any]]) -> None:
     incidents.sort(key=lambda r: r[0])

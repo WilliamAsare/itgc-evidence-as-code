@@ -29,6 +29,7 @@ from itgc.adapters.capabilities import (
     JobHistorySource,
     JobScheduler,
     PrivilegedRegisterSource,
+    ReleaseRegisterSource,
     RestoreTestLogSource,
     RootUsageLogSource,
     TrailConfigSource,
@@ -46,6 +47,7 @@ from itgc.adapters.csv_reports import (
     IncidentCsv,
     JobHistoryCsv,
     PrivilegedRegisterCsv,
+    ReleaseRegisterCsv,
     RestoreTestLogCsv,
     RootUsageLogCsv,
 )
@@ -80,6 +82,7 @@ class SourceBundle:
     restore_tests: RestoreTestLogSource | None = None
     jobs: JobScheduler | None = None
     job_history: JobHistorySource | None = None
+    release_register: ReleaseRegisterSource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -121,6 +124,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
     inc = _csv(cfg, s.incidents, store, "client/incidents.csv")
     rt = _csv(cfg, s.restore_test_log, store, "client/restore_test_log.csv")
     jh = _csv(cfg, s.job_execution_history, store, "client/job_execution_history.csv")
+    rr = _csv(cfg, s.release_register, store, "client/release_register.csv")
     directory = AwsIamDirectory(aws, store)
     return SourceBundle(
         identity=directory,
@@ -143,4 +147,5 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         restore_tests=RestoreTestLogCsv(rt) if rt else None,
         jobs=AwsJobs(aws, store, directory.caller, cfg.aws.region),
         job_history=JobHistoryCsv(jh) if jh else None,
+        release_register=ReleaseRegisterCsv(rr) if rr else None,
     )

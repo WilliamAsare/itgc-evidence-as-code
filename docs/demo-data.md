@@ -39,6 +39,7 @@ control never changes another control's sample.
 | OP-03 | `20261219:OP-03` | 2,426 job runs | 25 (recurring) | 1 of 2: failure with no incident (`ar-invoice-sync 2025-10-20 12:00`) |
 | OP-04 | `20261219:OP-04` | 6 schedule rule changes | All 6 (population below 25) | 3 of 3 |
 | OP-05 | `20261219:OP-05` | 51 incidents | 25 (recurring) | 2 of 4: no root cause (`INC-3057`), resolved late (`INC-3062`) |
+| SD-01 | `20261219:SD-01` | 6 implementations | All 6 (population below 25) | All 4 items with findings |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -589,3 +590,28 @@ business days, and P1 and P2 incidents need a root cause.
 | INC-3062 | P2 resolved in 6 business days (SLA 3) | B | Yes |
 | INC-3063 | P3 still in progress at extraction | B | No: found with `--full-population` |
 | INC-3108 | No priority and no assignee | A | No: found with `--full-population` |
+
+### SD-01 New system implementation
+
+The release register (`client/release_register.csv`) lists 9 entries, and
+GitHub has 15 releases of `ledger-api` and `recon-service`. The population is
+the 6 new systems and major releases that went live in the period:
+
+| Item | What | Condition | Attribute |
+|---|---|---|---|
+| REL-101 | `ledger-api` 3.0.0, 2025-11-17 | UAT by the Controller, approved by the IT Manager, both before go-live | None |
+| REL-102 | Billing platform (new system, no repository), 2026-02-02 | Data converted (MIG-201) and validated before go-live | None |
+| REL-103 | `recon-service` 2.0.0, 2026-03-23 | UAT signed off by a Staff Software Engineer, not the business | A |
+| REL-104 | `ledger-api` 4.0.0, 2026-06-15 | Ledger conversion (MIG-202) validated three days after go-live | C |
+| REL-105 | `recon-service` 3.0.0, 2026-07-20 | Recorded in the register as a minor release; go-live approved two days after go-live | B |
+| `ledger-api v5.0.0` | Released on GitHub on 2026-09-08 | No register entry at all | A, B, C |
+
+These entries are not in the population:
+
+- REL-100 (before the period) and REL-108 (after it).
+- REL-106, a new system that was cancelled.
+- REL-107, a minor release.
+- The `v5.1.0-rc.1` pre-release.
+
+`IPE-SD01-02` explains why REL-105 and `ledger-api v5.0.0` were added to the
+population.

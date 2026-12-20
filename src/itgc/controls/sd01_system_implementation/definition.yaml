@@ -1,0 +1,115 @@
+control_id: SD-01
+title: New system implementation
+domain: System development
+objective: >-
+  New systems and major releases of financial systems are tested and accepted by the
+  business, approved for go-live, and any data converted into them is validated, before
+  they go live.
+risk: >-
+  A new system or major release goes live without user acceptance or approval, or with
+  converted data that is incomplete or wrong, so financial transactions are processed or
+  reported incorrectly from go-live.
+frequency: recurring
+nature: Manual
+control_type: Preventive
+key_control: true
+control_owner: IT Manager (project governance)
+tested_in_full: false
+
+population:
+  description: >-
+    Every new system and major release that went live in the audit period: register entries
+    of type New system or Major release with a go-live date in the period (status Live or
+    Rolled back), plus every major version released on GitHub for a production repository
+    in the period (version X.0.0) that the register does not record as a major release.
+  sources:
+    - "Project and release register (client-provided)"
+    - "GitHub: GET /repos/{org}/{repo}/releases for each production repository"
+    - "HR roster (client-provided), to identify business users"
+  sampling_unit: New system or major release
+  scope_exclusions:
+    - >-
+      Minor and patch releases are program changes, tested under CM-01 and CM-02.
+    - >-
+      New systems with no repository (for example, purchased software) are taken from the
+      register only; their completeness rests on IPE-SD01-01 and inquiry.
+
+test_procedures:
+  - >-
+    Validated the register (period covered, unique IDs, sign-offs complete) and agreed the
+    major releases on GitHub for the production repositories to it (see IPE Validation).
+  - >-
+    For each selected release, inspected the user acceptance sign-off: who signed it, their
+    department per the HR roster, and the date against the go-live date.
+  - >-
+    Inspected the go-live approval: the approver against the authorized list and the date.
+  - >-
+    Where data was converted, inspected the validation of the conversion and its date.
+
+attributes:
+  - id: A
+    name: User acceptance signed off by the business
+    description: User acceptance testing was signed off by a business user before go-live.
+    criteria: >-
+      A UAT sign-off is recorded on or before the go-live date, by someone in the HR roster
+      whose department is not an IT department (configurable).
+    procedure: Inspect the sign-off and the signer's department.
+    automated: true
+  - id: B
+    name: Go-live approved
+    description: Go-live was approved by an authorized approver before go-live.
+    criteria: >-
+      A go-live approval is recorded on or before the go-live date, by a configured
+      go-live approver.
+    procedure: Inspect the approval, its date and the approver.
+    automated: true
+  - id: C
+    name: Data conversion validated
+    description: Data converted into the system was validated before go-live.
+    criteria: >-
+      Where the release converts data, a validation is recorded, by a named person, on or
+      before the go-live date. Not applicable when no data is converted.
+    procedure: Inspect the conversion validation (reconciliation detail is tested in SD-02).
+    automated: true
+
+ipe_checks:
+  - id: IPE-SD01-01
+    type: Integrity
+    description: >-
+      The release register covers the audit period, release IDs are unique, and every
+      sign-off records both who and when.
+    alternative_procedures:
+      - >-
+        Agree the register to the project portfolio reported to management (for example,
+        steering committee minutes) for the period.
+  - id: IPE-SD01-02
+    type: Completeness
+    description: >-
+      Every major release published on GitHub for a production repository in the period is
+      in the register as a major release, and every register release with a repository is
+      on GitHub. Major releases missing from the register, or recorded as minor, are added
+      to the population.
+    alternative_procedures:
+      - Obtain the release history from the deployment tool and agree it to the register.
+  - id: IPE-SD01-03
+    type: Accuracy
+    description: >-
+      For releases in both the register and GitHub, the register go-live date is within the
+      configured number of days of the GitHub release date.
+    alternative_procedures:
+      - >-
+        Agree the go-live date to the production deployment record (CloudTrail or the
+        deployment pipeline history).
+  - id: IPE-SD01-04
+    type: Accuracy
+    description: >-
+      Everyone recorded as signing off, approving or validating a release in the population
+      is in the HR roster, so their department and authority can be assessed.
+    alternative_procedures:
+      - Confirm the role of each unlisted person with HR.
+
+deviation_effect: >-
+  A new system or major release went live without business acceptance, approval or
+  validated data, so errors in financial processing may not have been prevented.
+
+framework_mappings: {}

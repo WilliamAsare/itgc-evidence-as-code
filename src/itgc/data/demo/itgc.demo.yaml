@@ -57,6 +57,11 @@ incident_management:
                       Step Functions, EventBridge]
   other_systems: [Corporate email, Laptop fleet, Office network, Marketing site]
 
+release_management:
+  go_live_approvers: [marcus.okafor@kestrelledger.example, priya.raman@kestrelledger.example]
+  it_departments: [Engineering, IT, Data, Security]   # UAT by these does not count (SD-01)
+  date_tolerance_days: 3
+
 audit_logging:
   # Company logging standard. AC-09 compares CloudTrail and its log bucket to it.
   log_retention_days: 365        # keep CloudTrail log files at least this long
@@ -102,3 +107,4 @@ sources:
   incidents: client/incidents.csv
   restore_test_log: client/restore_test_log.csv
   job_execution_history: client/job_execution_history.csv
+  release_register: client/release_register.csv
