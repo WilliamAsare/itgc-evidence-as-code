@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import date
+from decimal import Decimal
 from importlib import resources
 from pathlib import Path
 from typing import Literal
@@ -149,6 +150,9 @@ class ReleasePolicy(_Strict):
     date_tolerance_days: int = Field(
         3, description="Days the register go-live date may differ from the GitHub release "
                        "date (SD-01)")
+    control_total_tolerance: Decimal = Field(
+        Decimal("0.00"), description="Largest difference allowed between source and target "
+                                     "control totals after rejected records (SD-02)")
 
 
 class LoggingPolicy(_Strict):
@@ -200,6 +204,7 @@ class SourceFiles(_Strict):
     restore_test_log: Path | None = None
     job_execution_history: Path | None = None
     release_register: Path | None = None
+    migration_log: Path | None = None
 
 
 class EngagementInfo(_Strict):

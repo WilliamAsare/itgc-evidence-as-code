@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any, Literal, Protocol
 
 from itgc.ipe.models import Sourced
@@ -801,3 +802,44 @@ class ReleaseRecord:
 
 class ReleaseRegisterSource(Protocol):
     def releases(self) -> Sourced[list[ReleaseRecord]]: ...
+
+
+@dataclass(frozen=True)
+class MigrationEntity:
+    """One entity (table or object) loaded by a data migration, as the client logged it."""
+
+    migration_id: str
+    release_id: str | None
+    migration_name: str
+    entity: str
+    run_at: datetime
+    status: str  # Completed, Failed, Rolled back
+    source_system: str
+    target_system: str
+    source_record_count: int
+    target_record_count: int
+    rejected_record_count: int
+    total_field: str  # amount column summed for the control total
+    source_control_total: Decimal
+    target_control_total: Decimal
+    rejected_control_total: Decimal
+    hash_field: str | None  # key column summed for the hash total
+    source_hash_total: Decimal | None
+    target_hash_total: Decimal | None
+    rejected_hash_total: Decimal | None
+    rejection_explanation: str | None
+    source_extract: str | None  # extract files, relative to the log
+    target_extract: str | None
+    reconciled_by_email: str | None
+    reconciled_at: date | None
+    signed_off_by_email: str | None
+    signed_off_at: date | None
+
+
+class MigrationLogSource(Protocol):
+    def entities(self) -> Sourced[list[MigrationEntity]]: ...
+
+    def extract(self, relpath: str, system: str, parameters: dict[str, str]
+                ) -> Sourced[list[dict[str, str]]] | None:
+        """Rows of an extract file named in the log (None if it was not provided)."""
+        ...

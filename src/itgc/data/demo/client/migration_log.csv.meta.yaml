@@ -1,0 +1,8 @@
+report_name: Data migration reconciliation log
+source_system: Finance systems migration workbook (synthetic)
+parameters:
+  run_from: '2025-01-01'
+  run_to: '2026-12-18'
+generated_by: grace.lee@kestrelledger.example
+generated_at: '2026-12-18T20:35:00+00:00'
+provided_by: Grace Lee, Controller (grace.lee@kestrelledger.example)

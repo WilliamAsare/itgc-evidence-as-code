@@ -13,6 +13,7 @@ import csv
 import io
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Any, Literal, TypeVar
 
@@ -29,6 +30,7 @@ from itgc.adapters.capabilities import (
     IdentityLink,
     Incident,
     JobExecution,
+    MigrationEntity,
     PrivilegedGrant,
     ReleaseRecord,
     RestoreTest,
@@ -47,6 +49,7 @@ def _blank_to_none(v: Any) -> Any:
 Opt = Annotated[Any, BeforeValidator(_blank_to_none)]
 OptStr = Annotated[str | None, BeforeValidator(_blank_to_none)]
 OptDate = Annotated[date | None, BeforeValidator(_blank_to_none)]
+OptDecimal = Annotated[Decimal | None, BeforeValidator(_blank_to_none)]
 OptPriority = Annotated[Literal["P1", "P2", "P3", "P4"] | None, BeforeValidator(_blank_to_none)]
 
 
@@ -205,6 +208,35 @@ class ReleaseRow(_Row):
     conversion_validated_by_email: OptStr = None
     conversion_validated_at: OptDate = None
     conversion_ref: OptStr = None
+
+
+class MigrationRow(_Row):
+    migration_id: str
+    release_id: OptStr = None
+    migration_name: str
+    entity: str
+    run_at: UtcDatetime
+    status: Literal["Completed", "Failed", "Rolled back"]
+    source_system: str
+    target_system: str
+    source_record_count: int
+    target_record_count: int
+    rejected_record_count: int
+    total_field: str
+    source_control_total: Decimal
+    target_control_total: Decimal
+    rejected_control_total: Decimal
+    hash_field: OptStr = None
+    source_hash_total: OptDecimal = None
+    target_hash_total: OptDecimal = None
+    rejected_hash_total: OptDecimal = None
+    rejection_explanation: OptStr = None
+    source_extract: OptStr = None
+    target_extract: OptStr = None
+    reconciled_by_email: OptStr = None
+    reconciled_at: OptDate = None
+    signed_off_by_email: OptStr = None
+    signed_off_at: OptDate = None
 
 
 class RestoreTestRow(_Row):
@@ -504,3 +536,40 @@ class ReleaseRegisterCsv:
             d["data_conversion"] = r.data_conversion == "Yes"
             return ReleaseRecord(**d)
         return _convert(self.report.load(ReleaseRow), conv)
+
+
+@dataclass
+class MigrationLogCsv:
+    report: CsvReport
+    _extracts: dict[str, Sourced[list[dict[str, str]]]] = field(default_factory=dict)
+
+    def entities(self) -> Sourced[list[MigrationEntity]]:
+        return _convert(self.report.load(MigrationRow),
+                        lambda r: MigrationEntity(**r.model_dump()))
+
+    def extract(self, relpath: str, system: str, parameters: dict[str, str]
+                ) -> Sourced[list[dict[str, str]]] | None:
+        """An extract named in the log, read as text rows and captured with its hash."""
+        if relpath in self._extracts:
+            hit = self._extracts[relpath]
+            self.report.store.tag_active(hit.evidence)
+            return hit
+        path = (self.report.path.parent / relpath).resolve()
+        base = self.report.path.parent.resolve()
+        if base not in path.parents or not path.exists():
+            return None
+        started = datetime.now(UTC)
+        raw = path.read_bytes()
+        rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+        store = self.report.store
+        ev = store.capture(
+            relpath=f"{Path(self.report.evidence_relpath).parent.as_posix()}/{relpath}",
+            raw=raw, source_system=system, adapter="csv_extract",
+            call=f"Migration extract file {relpath}", parameters=parameters,
+            started_at=started, completed_at=datetime.now(UTC), record_count=len(rows),
+            source_as_of=None, caller_identity=None,
+            notes="DEMO: synthetic extract." if store.mode == "demo" else "")
+        store.tag_active(ev)
+        sourced: Sourced[list[dict[str, str]]] = Sourced(rows, ev)
+        self._extracts[relpath] = sourced
+        return sourced

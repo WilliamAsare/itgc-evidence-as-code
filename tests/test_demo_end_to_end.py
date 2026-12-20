@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -35,7 +36,8 @@ def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
             "AC-09", "CM-01", "CM-02", "CM-03",
-            "CM-04", "OP-01", "OP-02", "OP-03", "OP-04", "OP-05", "SD-01"} <= set(controls)
+            "CM-04", "OP-01", "OP-02", "OP-03", "OP-04", "OP-05", "SD-01",
+            "SD-02"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -477,6 +479,27 @@ def test_demo_sd01(demo_run: RunResult) -> None:
     assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == SD01_FINDINGS
     github = next(r for r in cr.ipe_results if r.check_id == "IPE-SD01-02")
     assert sorted(d.key for d in github.explained) == ["REL-105", "ledger-api v5.0.0"]
+
+
+SD02_FINDINGS = {
+    ("B", "MIG-202"),  # one GL balance 1,250.00 lower in the target
+    ("C", "MIG-202"),  # reconciler signed off own work, after go-live
+    ("A", "MIG-203"),  # 12 bank statement lines lost
+    ("B", "MIG-203"),
+}
+
+
+def test_demo_sd02(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "SD-02")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None
+    assert (cr.sample.population_size, len(cr.sample.items)) == (3, 3)
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == SD02_FINDINGS
+    redone = next(r for r in cr.ipe_results if r.check_id == "IPE-SD02-03")
+    assert (redone.count_a, redone.count_b) == (6, 6)
+    manifest = {e["raw_path"] for e in json.loads(
+        (demo_run.run_dir / "run_manifest.json").read_text(encoding="utf-8"))["evidence"]}
+    assert len([p for p in manifest if "/migrations/" in p]) == 12  # extracts are hashed
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

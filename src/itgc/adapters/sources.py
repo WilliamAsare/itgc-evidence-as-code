@@ -28,6 +28,7 @@ from itgc.adapters.capabilities import (
     IncidentSource,
     JobHistorySource,
     JobScheduler,
+    MigrationLogSource,
     PrivilegedRegisterSource,
     ReleaseRegisterSource,
     RestoreTestLogSource,
@@ -46,6 +47,7 @@ from itgc.adapters.csv_reports import (
     IdentityMapCsv,
     IncidentCsv,
     JobHistoryCsv,
+    MigrationLogCsv,
     PrivilegedRegisterCsv,
     ReleaseRegisterCsv,
     RestoreTestLogCsv,
@@ -83,6 +85,7 @@ class SourceBundle:
     jobs: JobScheduler | None = None
     job_history: JobHistorySource | None = None
     release_register: ReleaseRegisterSource | None = None
+    migration_log: MigrationLogSource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -125,6 +128,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
     rt = _csv(cfg, s.restore_test_log, store, "client/restore_test_log.csv")
     jh = _csv(cfg, s.job_execution_history, store, "client/job_execution_history.csv")
     rr = _csv(cfg, s.release_register, store, "client/release_register.csv")
+    ml = _csv(cfg, s.migration_log, store, "client/migration_log.csv")
     directory = AwsIamDirectory(aws, store)
     return SourceBundle(
         identity=directory,
@@ -148,4 +152,5 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         jobs=AwsJobs(aws, store, directory.caller, cfg.aws.region),
         job_history=JobHistoryCsv(jh) if jh else None,
         release_register=ReleaseRegisterCsv(rr) if rr else None,
+        migration_log=MigrationLogCsv(ml) if ml else None,
     )

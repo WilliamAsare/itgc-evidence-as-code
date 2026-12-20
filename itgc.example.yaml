@@ -67,6 +67,7 @@ release_management:
   go_live_approvers: []   # who may approve go-live (SD-01); empty = any named approver
   it_departments: [Engineering, IT, Data, Security]
   date_tolerance_days: 3
+  control_total_tolerance: 0.00   # source vs target after rejections (SD-02)
 
 audit_logging:
   # Company logging standard. AC-09 compares CloudTrail and its log bucket to it.
@@ -103,3 +104,4 @@ sources:                    # client-provided reports; paths relative to this fi
   restore_test_log: client/restore_test_log.csv  # restore tests performed (OP-02)
   job_execution_history: client/job_execution_history.csv  # Step Functions executions for the period (OP-03)
   release_register: client/release_register.csv  # project and release register (SD-01)
+  migration_log: client/migration_log.csv  # migration reconciliations; extract files beside it (SD-02)

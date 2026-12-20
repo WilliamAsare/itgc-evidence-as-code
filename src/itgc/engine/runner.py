@@ -300,6 +300,7 @@ def run(
     # 2. Freeze the evidence: checksums and manifest before any testing.
     store.write_checksums()
     manifest_sha = write_manifest(ctx, ids)
+    store.frozen = True
 
     # 3. IPE, sampling, testing, conclusion.
     results = [evaluate_control(c, pops, ctx) for c, pops in collected]

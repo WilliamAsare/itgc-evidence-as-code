@@ -1,0 +1,106 @@
+control_id: SD-02
+title: Data migration and conversion
+domain: System development
+objective: >-
+  Data migrated into financial systems is complete and accurate: record counts and control
+  totals reconcile from source to target, every rejected record is explained, and the
+  reconciliation is signed off independently before the migrated data is relied on.
+risk: >-
+  Records are lost, duplicated or changed when data is migrated into a financial system,
+  so balances and transactions in the new system are incomplete or wrong from the start.
+frequency: recurring
+nature: Manual
+control_type: Detective
+key_control: true
+control_owner: Controller (migration reconciliation sign-off)
+tested_in_full: false
+
+population:
+  description: >-
+    Every data migration run in the audit period, from the client's migration log. Each
+    migration is one item, and each entity it loaded (customers, open invoices, balances)
+    is assessed within it.
+  sources:
+    - "Migration log with record counts, control totals and hash totals (client-provided)"
+    - "Source and target extract files named in the log (client-provided)"
+    - "Project and release register (client-provided), for conversions and go-live dates"
+  sampling_unit: Data migration
+  scope_exclusions:
+    - >-
+      Whether each migrated field was mapped correctly is not re-performed; the control
+      totals and hash totals detect changes to the amounts and keys they are computed on.
+
+test_procedures:
+  - >-
+    Re-performed the record counts, control totals and hash totals of each entity from the
+    source and target extracts, and agreed them to the migration log (see IPE Validation).
+  - >-
+    Agreed the conversions recorded in the release register to the migration log.
+  - >-
+    For each selected migration, compared source to target plus rejected records for each
+    entity, and inspected the explanation of rejected records.
+  - >-
+    Inspected the reconciliation sign-off: who reconciled, who signed off, and when,
+    against the go-live date of the release the migration supported.
+
+attributes:
+  - id: A
+    name: Record counts reconcile
+    description: Every source record is in the target or explained as rejected.
+    criteria: >-
+      For every entity, source records equal target records plus rejected records, and any
+      rejected records have a documented explanation.
+    procedure: >-
+      Count the extracts (re-performed) and compare with the rejected records in the log.
+    automated: true
+  - id: B
+    name: Control totals reconcile
+    description: Amounts and keys are carried over unchanged.
+    criteria: >-
+      For every entity, the source control total equals the target total plus rejected
+      records within the configured tolerance (default 0.00), and the hash totals agree on
+      the same basis.
+    procedure: Sum the extracts (re-performed) and compare.
+    automated: true
+  - id: C
+    name: Reconciliation signed off
+    description: The reconciliation was performed and signed off independently, in time.
+    criteria: >-
+      A reconciler and a sign-off are recorded; the sign-off is by someone other than the
+      reconciler, and on or before the go-live date of the linked release.
+    procedure: Inspect the reconciliation and sign-off in the log, and the release go-live date.
+    automated: true
+
+ipe_checks:
+  - id: IPE-SD02-01
+    type: Integrity
+    description: >-
+      The migration log covers the audit period, each migration lists each entity once,
+      counts are not negative, and every reconciliation and sign-off records who and when.
+    alternative_procedures:
+      - Obtain the migration runbook and agree its entity list and run dates to the log.
+  - id: IPE-SD02-02
+    type: Completeness
+    description: >-
+      Every data conversion recorded in the release register for a release that went live
+      in the period is in the migration log, and every release the log refers to is in the
+      register.
+    alternative_procedures:
+      - >-
+        Obtain the conversion plan for each release and inquire about conversions not
+        logged.
+  - id: IPE-SD02-03
+    type: Accuracy
+    description: >-
+      The record counts, control totals and hash totals in the log agree to the same
+      figures re-performed from the source and target extract files.
+    alternative_procedures:
+      - >-
+        Obtain the extracts directly from the source and target systems, with the queries
+        used, and re-perform the figures.
+
+deviation_effect: >-
+  Migrated data did not reconcile, or the reconciliation was not independently signed off,
+  so the opening data in a financial system may be incomplete or inaccurate.
+
+framework_mappings: {}

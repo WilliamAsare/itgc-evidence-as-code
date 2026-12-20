@@ -36,6 +36,7 @@ class EvidenceStore:
         self.run_dir = run_dir
         self.mode = mode
         self._records: list[EvidenceRecord] = []
+        self.frozen = False  # set once checksums and the manifest are written
         (run_dir / EVIDENCE_DIR).mkdir(parents=True, exist_ok=True)
 
     @property
@@ -65,6 +66,9 @@ class EvidenceStore:
         provided_by: str | None = None,
         notes: str = "",
     ) -> EvidenceRecord:
+        if self.frozen:
+            raise RuntimeError(f"evidence is frozen; {relpath} must be collected before "
+                               "checksums and the manifest are written")
         rel = PurePosixPath(EVIDENCE_DIR) / PurePosixPath(relpath)
         if ".." in rel.parts:
             raise ValueError(f"evidence path escapes the run directory: {relpath}")

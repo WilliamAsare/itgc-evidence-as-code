@@ -827,6 +827,7 @@ def generate(out: Path | None = None) -> None:
     incidents += generate_op03(by_handle)
     incidents += generate_op05(by_handle, incidents)
     generate_sd01(by_handle)
+    generate_sd02(by_handle)
     write_incidents(incidents)
 
     print(f"wrote demo data to {OUT}")
@@ -2606,6 +2607,120 @@ def generate_sd01(by_handle: dict[str, Person]) -> None:
         "generated_by": f"marcus.okafor@{DOMAIN}",
         "generated_at": "2026-12-18T20:30:00+00:00",
         "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }))
+
+
+# ---------------------------------------------------------------------------
+# SD-02 data migration and conversion
+# ---------------------------------------------------------------------------
+# A migration log with the client's figures, and the source and target extract files
+# they come from, so the tool can re-perform every count, control total and hash total.
+
+
+def generate_sd02(by_handle: dict[str, Person]) -> None:
+    from decimal import Decimal
+
+    def amount(*parts: Any, lo: int = -50000, hi: int = 250000) -> Decimal:
+        n = int(_sha("amount", *parts)[:10], 16)
+        return Decimal(lo + n % (hi - lo)) + Decimal(n % 100) / 100
+
+    def mail(h: str) -> str:
+        return f"{h}@{DOMAIN}"
+
+    log: list[list[Any]] = []
+
+    def entity(mid: str, rel: str, name: str, ent: str, run: datetime, src_sys: str,
+               tgt_sys: str, header: list[str], source: list[list[Any]],
+               target: list[list[Any]], total_field: str, hash_field: str,
+               rejected: list[list[Any]] | None = None, why: str = "",
+               people: tuple[str, str, date, str, date] = ("", "", date.min, "", date.min)
+               ) -> None:
+        folder = f"migrations/{mid}"
+        for side, rows in (("source", source), ("target", target)):
+            write(f"client/{folder}/{ent}_{side}.csv", csv_bytes(header, rows))
+        ti, hi = header.index(total_field), header.index(hash_field)
+
+        def tot(rows: list[list[Any]], i: int) -> Decimal:
+            return sum((Decimal(str(r[i])) for r in rows), Decimal(0))
+        rej = rejected or []
+        _, rec_by, rec_at, sig_by, sig_at = people
+        log.append([mid, rel, name, ent, iso(run), "Completed", src_sys, tgt_sys,
+                    len(source), len(target), len(rej), total_field, f"{tot(source, ti):.2f}",
+                    f"{tot(target, ti):.2f}", f"{tot(rej, ti):.2f}", hash_field,
+                    tot(source, hi), tot(target, hi), tot(rej, hi) if rej else "", why,
+                    f"{folder}/{ent}_source.csv", f"{folder}/{ent}_target.csv",
+                    mail(rec_by), rec_at.isoformat(), mail(sig_by), sig_at.isoformat()])
+
+    # MIG-201: billing platform go-live (REL-102). Reconciles; independent sign-off.
+    ok = ("", "vera.horvat", date(2026, 1, 30), "grace.lee", date(2026, 1, 31))
+    customers = [[100001 + i, f"Customer {i + 1:04d}", amount("cust", i, lo=0, hi=50000)]
+                 for i in range(412)]
+    entity("MIG-201", "REL-102", "Billing platform: customers, open invoices, price list",
+           "customers", ts(2026, 1, 29, 18), "Legacy billing (InvoiceHub)", "Billing platform",
+           ["customer_no", "name", "credit_limit"], customers, customers, "credit_limit",
+           "customer_no", people=ok)
+    invoices = [[5000001 + i, 100001 + i % 412, amount("inv", i, lo=50, hi=90000)]
+                for i in range(1906)]
+    for i in (733, 1520):  # credit balances: migrated as credit notes, not invoices
+        invoices[i][2] = -invoices[i][2]
+    rejected = [invoices[733], invoices[1520]]
+    entity("MIG-201", "REL-102", "Billing platform: customers, open invoices, price list",
+           "open_invoices", ts(2026, 1, 29, 19), "Legacy billing (InvoiceHub)",
+           "Billing platform", ["invoice_no", "customer_no", "amount"], invoices,
+           [r for r in invoices if r not in rejected], "amount", "invoice_no", rejected,
+           "2 invoices with credit balances loaded as credit notes (CN-0001, CN-0002) "
+           "instead of open invoices", people=ok)
+    prices = [[700001 + i, amount("sku", i, lo=5, hi=4000)] for i in range(88)]
+    entity("MIG-201", "REL-102", "Billing platform: customers, open invoices, price list",
+           "price_list", ts(2026, 1, 29, 19, 30), "Legacy billing (InvoiceHub)",
+           "Billing platform", ["sku_no", "price"], prices, prices, "price", "sku_no",
+           people=ok)
+
+    # MIG-202: ledger 4.0 schema conversion (REL-104). SD-02 B: one balance changed by
+    # 1,250.00; SD-02 C: reconciled and signed off by the same person, after go-live.
+    same = ("", "hannah.kim", date(2026, 6, 14), "hannah.kim", date(2026, 6, 18))
+    balances = [[400000 + i * 10, f"CC{i % 37:03d}", amount("bal", i)] for i in range(2340)]
+    changed = [list(r) for r in balances]
+    changed[1187][2] = changed[1187][2] - Decimal("1250.00")
+    entity("MIG-202", "REL-104", "Ledger 4.0: balances and journal history", "gl_balances",
+           ts(2026, 6, 13, 20), "ledger-api 3.x (PostgreSQL 13)",
+           "ledger-api 4.0 (PostgreSQL 16)", ["account_no", "cost_centre", "balance"],
+           balances, changed, "balance", "account_no", people=same)
+    journals = [[9000001 + i, amount("jnl", i, lo=-90000, hi=90000)] for i in range(1840)]
+    entity("MIG-202", "REL-104", "Ledger 4.0: balances and journal history",
+           "journal_history", ts(2026, 6, 13, 22), "ledger-api 3.x (PostgreSQL 13)",
+           "ledger-api 4.0 (PostgreSQL 16)", ["journal_no", "amount"], journals, journals,
+           "amount", "journal_no", people=same)
+
+    # MIG-203: historical bank statement load, no release. SD-02 A and B: 12 lines lost.
+    lines = [[30000001 + i, amount("stmt", i, lo=-20000, hi=60000)] for i in range(1280)]
+    lost = set(range(640, 652))
+    entity("MIG-203", "", "Bank statement archive load into recon-service",
+           "bank_statement_lines", ts(2026, 8, 10, 21), "Bank archive (SFTP files)",
+           "recon-service", ["line_no", "amount"], lines,
+           [r for i, r in enumerate(lines) if i not in lost], "amount", "line_no",
+           people=("", "remy.dubois", date(2026, 8, 11), "grace.lee", date(2026, 8, 12)))
+
+    # MIG-200: before the period (REL-100); no extracts kept.
+    log.insert(0, ["MIG-200", "REL-100", "Chart of accounts reload", "accounts",
+                   iso(ts(2025, 6, 7, 18)), "Completed", "ledger-api 1.x", "ledger-api 2.0",
+                   312, 312, 0, "opening_balance", "0.00", "0.00", "0.00", "", "", "", "", "",
+                   "", "", mail("grace.lee"), "2025-06-07", mail("priya.raman"), "2025-06-08"])
+    write("client/migration_log.csv", csv_bytes(
+        ["migration_id", "release_id", "migration_name", "entity", "run_at", "status",
+         "source_system", "target_system", "source_record_count", "target_record_count",
+         "rejected_record_count", "total_field", "source_control_total",
+         "target_control_total", "rejected_control_total", "hash_field", "source_hash_total",
+         "target_hash_total", "rejected_hash_total", "rejection_explanation",
+         "source_extract", "target_extract", "reconciled_by_email", "reconciled_at",
+         "signed_off_by_email", "signed_off_at"], log))
+    write("client/migration_log.csv.meta.yaml", yaml_bytes({
+        "report_name": "Data migration reconciliation log",
+        "source_system": "Finance systems migration workbook (synthetic)",
+        "parameters": {"run_from": "2025-01-01", "run_to": "2026-12-18"},
+        "generated_by": f"grace.lee@{DOMAIN}",
+        "generated_at": "2026-12-18T20:35:00+00:00",
+        "provided_by": f"Grace Lee, Controller (grace.lee@{DOMAIN})",
     }))
 
 def write_incidents(incidents: list[list[Any]]) -> None:

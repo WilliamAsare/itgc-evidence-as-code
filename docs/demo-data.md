@@ -40,6 +40,7 @@ control never changes another control's sample.
 | OP-04 | `20261219:OP-04` | 6 schedule rule changes | All 6 (population below 25) | 3 of 3 |
 | OP-05 | `20261219:OP-05` | 51 incidents | 25 (recurring) | 2 of 4: no root cause (`INC-3057`), resolved late (`INC-3062`) |
 | SD-01 | `20261219:SD-01` | 6 implementations | All 6 (population below 25) | All 4 items with findings |
+| SD-02 | `20261219:SD-02` | 3 migrations (6 entities) | All 3 (population below 25) | Both migrations with findings |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -615,3 +616,22 @@ These entries are not in the population:
 
 `IPE-SD01-02` explains why REL-105 and `ledger-api v5.0.0` were added to the
 population.
+
+### SD-02 Data migration and conversion
+
+The migration log (`client/migration_log.csv`) records the client's counts,
+control totals and hash totals for each entity. The source and target
+extracts it names are in `client/migrations/`, and the tool re-performs every
+figure from them (`IPE-SD02-03`). The population is the 3 migrations run in
+the period:
+
+| Migration | What | Condition | Attribute |
+|---|---|---|---|
+| MIG-201 | Billing platform go-live (REL-102): customers, open invoices, price list | Reconciles. 2 invoices with credit balances were rejected and loaded as credit notes, with the reason documented. Signed off by the Controller, not the reconciler, before go-live | None |
+| MIG-202 | Ledger 4.0 conversion (REL-104): GL balances, journal history | One GL balance is 1,250.00 lower in the target | B |
+| | | Reconciled and signed off by the same person, three days after go-live | C |
+| MIG-203 | Bank statement archive load (no release) | 12 of 1,280 lines are missing from the target, so counts, amount total and hash total all fail | A, B |
+
+MIG-200 ran before the period, so it is not in the population. The release
+register's two conversions (MIG-201 and MIG-202) are both in the log
+(`IPE-SD02-02`).
