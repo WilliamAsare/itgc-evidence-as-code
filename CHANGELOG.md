@@ -9,6 +9,11 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+### Added
+
+- Python version badge in the README, read from `requires-python` in
+  `pyproject.toml`.
+
 ## [1.0.1] - 2026-12-20
 
 No functional changes: the tool behaves exactly as in 1.0.0. This release
