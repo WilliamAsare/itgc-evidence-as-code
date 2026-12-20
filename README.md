@@ -147,3 +147,7 @@ pytest
 ruff check src tests scripts && mypy
 python scripts/generate_demo_data.py   # regenerate fixtures (byte-stable)
 ```
+
+CI (`.github/workflows/ci.yml`) runs ruff and mypy, pytest on Python 3.11 to 3.13,
+checks that regenerating the demo data changes nothing, and runs the demo end
+to end with `itgc verify`.
