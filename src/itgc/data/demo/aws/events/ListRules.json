@@ -36,7 +36,7 @@
         "Description": "Month-end accrual postings",
         "EventBusName": "default",
         "Name": "month-end-accruals",
-        "ScheduleExpression": "cron(0 4 1 * ? *)",
+        "ScheduleExpression": "cron(0 6 1 * ? *)",
         "State": "ENABLED"
       }
     ]

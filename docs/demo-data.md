@@ -37,6 +37,7 @@ control never changes another control's sample.
 | OP-01 | `20261219:OP-01` | 971 backup runs | 20 (daily) | 2 of 3: failure with no incident (`recon-prod 2025-11-06`), missed run (`ledger-prod 2026-04-14`) |
 | OP-02 | `20261219:OP-02` | 10 required restore tests | 2 (quarterly) | 1 of 3: no restore test (`ledger-prod` Q2) |
 | OP-03 | `20261219:OP-03` | 2,426 job runs | 25 (recurring) | 1 of 2: failure with no incident (`ar-invoice-sync 2025-10-20 12:00`) |
+| OP-04 | `20261219:OP-04` | 6 schedule rule changes | All 6 (population below 25) | 3 of 3 |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -73,7 +74,7 @@ pin both outcomes.
 | Branch protection | `ledger-api` main by a repository ruleset, `recon-service` main by classic branch protection |
 | Closed pull requests into `main` | 60 (52 merged in the period, 6 merged outside it, 2 closed without merging) |
 | Commits on `main` in the period | 53 (52 squash merges + 1 direct push) |
-| Change tickets | 61 (4 Emergency, one of them cancelled) |
+| Change tickets | 66 (4 Emergency, one of them cancelled; 5 for job schedule rules, one of them cancelled) |
 | Pull request records, reviews, commit listings | 52 each (one per merged pull request) |
 | GitHub org audit log | 9 events in the period (2 member additions, 4 removals, 1 branch protection override, 2 other) |
 | Access requests | 8 |
@@ -515,7 +516,7 @@ Three EventBridge schedule rules start Step Functions state machines:
 |---|---|---|---|
 | `gl-nightly-close` | 02:30 daily | `gl-nightly-batch` | 365 |
 | `ar-invoice-sync` | Every 2 hours, 06:00 to 20:00, Monday to Friday | `ar-invoice-sync` | 2,052 |
-| `month-end-accruals` | 04:00 on the 1st | `accruals-posting` (created 2026-01-15) | 8 |
+| `month-end-accruals` | 04:00 on the 1st, 06:00 from 10 June | `accruals-posting` (created 2026-01-15) | 8 |
 
 The population is 2,426 runs: the 2,425 due under the schedules, plus one ad hoc
 re-post of accruals on 2026-04-02. A manual execution within 7 days of a failed
@@ -541,6 +542,31 @@ These cases should not be flagged:
   expected in that time. `IPE-OP03-03` explains them; whether the change was
   approved is OP-04.
 - The `month-end-accruals` rule was created with its state machine on
-  2026-01-15, so runs are expected from February.
+  2026-01-15, so runs are expected from February. On 2026-06-10 it was moved
+  from 04:00 to 06:00. CloudTrail records both schedules, so OP-03 expects the
+  July to September runs at 06:00.
+- The target change to `gl-nightly-close` on 2026-04-22 still starts the same
+  job, and the 25-minute pause on 2026-09-14 spans no due run. Neither affects
+  OP-03.
 - `guardduty-findings-to-sns` is an event-pattern rule, not a schedule, and is
   not part of the population.
+
+### OP-04 Job scheduling changes
+
+CloudTrail records 6 changes to the schedule rules in the period. Calls by the
+same person on the same rule within 30 minutes count as one change. Tickets are
+linked to a rule by the `configuration_item` column of the change ticket
+export. The population is below the sample size of 25, so every change is
+tested.
+
+| Change | Ticket | Result |
+|---|---|---|
+| `month-end-accruals` created, 2026-01-15 (PutRule, PutTargets) | CHG-2062, approved the day before | Pass |
+| `gl-nightly-close` target input changed to the new FX feed, 2026-04-22 | CHG-2063, approved by `p.osei`, who made the change | B exception |
+| `month-end-accruals` moved from 04:00 to 06:00, 2026-06-10 | CHG-2065, raised 2026-06-12 and approved 2026-06-15 | A exception |
+| `ar-invoice-sync` disabled, 2026-08-03 | CHG-2066, approved 2026-07-29 | Pass |
+| `ar-invoice-sync` enabled, 2026-08-07 | CHG-2066 | Pass |
+| `gl-nightly-close` disabled and re-enabled by `r.dubois`, 2026-09-14 14:00 to 14:25 | None | A exception |
+
+CHG-2064 ("Move nightly GL batch to 01:30") was cancelled and never made.
+`IPE-OP04-03` explains it.

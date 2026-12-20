@@ -20,6 +20,15 @@ from itgc.ipe.evidence_store import EvidenceStore
 from itgc.ipe.models import Sourced
 
 
+def _request_json(detail: str | None) -> str:
+    """requestParameters from the CloudTrailEvent document, as canonical JSON."""
+    try:
+        params = json.loads(detail).get("requestParameters") if detail else None
+    except (ValueError, AttributeError):
+        return ""
+    return json.dumps(params, sort_keys=True) if params else ""
+
+
 def parse_events(raw: bytes, start: datetime, end: datetime) -> list[AuditEvent]:
     pages: list[dict[str, Any]] = json.loads(raw)
     out = []
@@ -39,6 +48,7 @@ def parse_events(raw: bytes, start: datetime, end: datetime) -> list[AuditEvent]
                 resources=tuple((r.get("ResourceType", ""), r.get("ResourceName", ""))
                                 for r in e.get("Resources", []) or []),
                 access_key_id=e.get("AccessKeyId"),
+                request_json=_request_json(e.get("CloudTrailEvent")),
             ))
     out.sort(key=lambda ev: ev.event_time)
     return out

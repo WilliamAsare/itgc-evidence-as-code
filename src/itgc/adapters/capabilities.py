@@ -8,6 +8,7 @@ control changing.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any, Literal, Protocol
@@ -215,9 +216,15 @@ class AuditEvent:
     read_only: bool
     resources: tuple[tuple[str, str], ...] = ()  # (type, name)
     access_key_id: str | None = None
+    request_json: str = ""  # CloudTrail requestParameters, JSON (kept hashable)
 
     def targets(self, resource_type: str) -> list[str]:
         return [n for t, n in self.resources if t == resource_type]
+
+    @property
+    def request(self) -> dict[str, Any]:
+        body = json.loads(self.request_json) if self.request_json else None
+        return body if isinstance(body, dict) else {}
 
 
 @dataclass(frozen=True)
@@ -438,6 +445,7 @@ class ChangeTicket:
     approved_at: datetime | None
     status: str
     emergency_reason: str | None = None  # why the change could not wait for prior approval
+    configuration_item: str | None = None  # system component changed, e.g. a schedule rule
 
 
 class ChangeTicketSource(Protocol):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -69,9 +70,11 @@ def incident(ref: str, opened: datetime, resolved: datetime | None) -> Incident:
                     "Closed" if resolved else "Open", None, None, None)
 
 
-def rule_event(name: str, when: datetime, rule: str = "nightly") -> AuditEvent:
+def rule_event(name: str, when: datetime, rule: str = "nightly",
+               request: dict[str, object] | None = None) -> AuditEvent:
     return AuditEvent(f"ev-{name}-{when:%d%H}", when, name, "events.amazonaws.com", "ops",
-                      False, (("AWS::Events::Rule", rule),))
+                      False, (("AWS::Events::Rule", rule),),
+                      request_json=json.dumps(request) if request else "")
 
 
 def build(history: list[JobExecution] | None = None, incidents: list[Incident] | None = None,
@@ -304,3 +307,43 @@ def test_aws_jobs_adapter(tmp_path: Path) -> None:
     (e,) = src.recent_executions([m.arn]).value
     assert e.succeeded and e.started_at == at(5)
     assert t.calls[-1] == f"stepfunctions:ListExecutions {SM}"
+
+
+def test_schedule_change_rebuilt_from_cloudtrail(ctx: RunContext) -> None:
+    # Created with its job on 2 March at 02:30; moved to 04:00 on 16 March.
+    created = replace(MACHINE, created_at=at(2, 9, 0, 0))
+    events = [rule_event("PutRule", at(2, 9, 5), request={"scheduleExpression":
+                                                          "cron(30 2 * * ? *)"}),
+              rule_event("PutRule", at(16, 12, 0), request={"scheduleExpression":
+                                                            "cron(0 4 * * ? *)"})]
+    hist = [ex(d) for d in range(3, 17)] + [ex(d, h=4, m=0) for d in range(17, 32)]
+    p = build(hist, rules=[replace(RULE, schedule="cron(0 4 * * ? *)")],
+              machines=[created], events=events)
+    assert "nightly 2026-03-16 02:30" in p.runs and "nightly 2026-03-17 04:00" in p.runs
+    assert all(r.succeeded for r in p.runs.values()) and len(p.runs) == 29
+    c = ipe(p, ctx)["IPE-OP03-03"]
+    assert c.result is IPEResult.PASS
+    assert "changed from cron(30 2 * * ? *) to cron(0 4 * * ? *)" in c.explained[1].explanation
+
+
+def test_schedule_change_with_unknown_prior(ctx: RunContext) -> None:
+    events = [rule_event("PutRule", at(16, 12, 0), request={"scheduleExpression":
+                                                            "cron(30 2 * * ? *)"})]
+    c = ipe(build(events=events), ctx)["IPE-OP03-03"]
+    assert [x.key for x in c.unexplained] == ["PutRule nightly 2026-03-16 12:00 UTC"]
+
+
+def test_schedule_differs_from_last_change(ctx: RunContext) -> None:
+    created = replace(MACHINE, created_at=at(2, 9, 0, 0))
+    events = [rule_event("PutRule", at(2, 9, 5), request={"scheduleExpression":
+                                                          "cron(0 4 * * ? *)"})]
+    c = ipe(build(machines=[created], events=events), ctx)["IPE-OP03-02"]
+    assert "Schedule not explained by CloudTrail" in {x.side for x in c.unexplained}
+
+
+def test_target_update_to_same_job(ctx: RunContext) -> None:
+    events = [rule_event("PutTargets", at(9, 12), request={"targets": [{"arn": SM}]}),
+              rule_event("PutTargets", at(10, 12), request={"targets": [{"arn": "arn:other"}]})]
+    c = ipe(build(events=events), ctx)["IPE-OP03-03"]
+    assert [x.key for x in c.explained] == ["PutTargets nightly 2026-03-09 12:30 UTC"]
+    assert [x.key for x in c.unexplained] == ["PutTargets nightly 2026-03-10 12:30 UTC"]

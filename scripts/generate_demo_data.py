@@ -1203,13 +1203,13 @@ def generate_cm01(people: list[Person]) -> None:
 
     def ticket(summary: str, ctype: str, repo: str | None, requester: str, created: datetime,
                approver: str | None, approved: datetime | None, status: str,
-               reason: str = "") -> str:
+               reason: str = "", ci: str = "") -> str:
         nonlocal tno
         tid = f"CHG-{tno}"
         tno += 1
         tickets.append([tid, summary, ctype, repo or "", requester, iso(created),
                         approver or "", iso(approved) if approved else "", status,
-                        reason])
+                        reason, ci])
         return tid
 
     def check_run(name: str, conclusion: str, at: datetime, sha: str) -> dict[str, Any]:
@@ -1352,10 +1352,25 @@ def generate_cm01(people: list[Person]) -> None:
     ticket("Roll back bank feed parser (recon-service)", "Emergency", "recon-service",
            by_handle["q.zhang"].email, ts(2026, 4, 9, 7, 30), None, None, "Cancelled",
            "Suspected duplicate statement lines; withdrawn after the bank resent the file.")
+    # OP-04: tickets for job schedule rules (configuration item = rule name).
+    ops, mgr = by_handle["p.osei"].email, by_handle["m.okafor"].email
+    ticket("Schedule month-end accruals posting job", "Normal", None, ops,
+           ts(2026, 1, 12, 10), mgr, ts(2026, 1, 14, 16), "Closed", ci="month-end-accruals")
+    ticket("Point nightly GL batch at the new FX rates feed", "Normal", None, ops,
+           ts(2026, 4, 20, 11), ops, ts(2026, 4, 21, 9, 30), "Closed",
+           ci="gl-nightly-close")  # OP-04 B: approved by the engineer who made it
+    ticket("Move nightly GL batch to 01:30", "Normal", None, ops, ts(2026, 5, 4, 14), None,
+           None, "Cancelled", ci="gl-nightly-close")  # never implemented (IPE-OP04-03)
+    ticket("Run month-end accruals at 06:00 after the upstream feed moved", "Normal", None,
+           ops, ts(2026, 6, 12, 9), mgr, ts(2026, 6, 15, 11), "Closed",
+           ci="month-end-accruals")  # OP-04 A: raised and approved after the change
+    ticket("Billing platform cutover: pause invoice sync 3 to 7 August", "Normal", None, ops,
+           ts(2026, 7, 27, 10), mgr, ts(2026, 7, 29, 15), "Closed", ci="ar-invoice-sync")
     tickets.sort(key=lambda r: r[0])
     write("client/change_tickets.csv", csv_bytes(
         ["ticket_id", "summary", "change_type", "repository", "requested_by_email",
-         "created_at", "approved_by_email", "approved_at", "status", "emergency_reason"],
+         "created_at", "approved_by_email", "approved_at", "status", "emergency_reason",
+         "configuration_item"],
         tickets))
     write("client/change_tickets.csv.meta.yaml", yaml_bytes({
         "report_name": "Change requests, all statuses",
@@ -2197,10 +2212,14 @@ JOB_RULES = [  # (rule, schedule, state machine, description, minutes)
      "Nightly general ledger batch: subledger postings and FX revaluation", 46),
     ("ar-invoice-sync", "cron(0 6-20/2 ? * MON-FRI *)", "ar-invoice-sync",
      "Invoice sync from the billing platform to accounts receivable", 4),
-    ("month-end-accruals", "cron(0 4 1 * ? *)", "accruals-posting",
+    ("month-end-accruals", "cron(0 6 1 * ? *)", "accruals-posting",
      "Month-end accrual postings", 12),
 ]
 AR_DISABLED = (ts(2026, 8, 3, 9, 12), ts(2026, 8, 7, 17, 40))  # billing platform cutover
+# OP-04 changes that do not stop runs (OP-03 rebuilds the schedule around them):
+MONTH_END_RESCHEDULE = (ts(2026, 6, 10, 11, 20), "cron(0 4 1 * ? *)")  # (when, old schedule)
+GL_TARGET_CHANGE = ts(2026, 4, 22, 15, 40)  # new FX feed passed as input; same state machine
+GL_PAUSE = (ts(2026, 9, 14, 14, 0), ts(2026, 9, 14, 14, 25))  # no ticket; no run missed
 AD_HOC = ("accruals-posting", ts(2026, 4, 2, 15, 10))  # manual re-post after a correction
 
 
@@ -2220,7 +2239,14 @@ def generate_op03(by_handle: dict[str, Person]) -> list[list[Any]]:
 
     dues: list[tuple[str, str, datetime]] = []  # (rule, machine, due) to the capture date
     for rule, sched, sm, _d, _m in JOB_RULES:
-        for due in cron_times(sched, max(period_start, JOB_MACHINES[sm]), CAPTURED_AT):
+        since = max(period_start, JOB_MACHINES[sm])
+        if rule == "month-end-accruals":  # rescheduled from 04:00 to 06:00 on 10 June
+            when, old = MONTH_END_RESCHEDULE
+            times = [d for d in cron_times(old, since, when) if d < when] + \
+                cron_times(sched, when, CAPTURED_AT)
+        else:
+            times = cron_times(sched, since, CAPTURED_AT)
+        for due in times:
             if rule == "ar-invoice-sync" and AR_DISABLED[0] <= due < AR_DISABLED[1]:
                 continue
             dues.append((rule, sm, due))
@@ -2359,10 +2385,22 @@ def generate_op03(by_handle: dict[str, Person]) -> list[list[Any]]:
             f"ListTargetsByRule-{r}")]))
 
     rule_res = [("AWS::Events::Rule", "month-end-accruals")]
+    gl_res = [("AWS::Events::Rule", "gl-nightly-close")]
     events = [
         _event("PutRule", "events.amazonaws.com", ts(2026, 1, 15, 10, 9), "p.osei", False,
                rule_res, {"name": "month-end-accruals",
-                          "scheduleExpression": "cron(0 4 1 * ? *)", "state": "ENABLED"}),
+                          "scheduleExpression": MONTH_END_RESCHEDULE[1], "state": "ENABLED"}),
+        _event("PutRule", "events.amazonaws.com", MONTH_END_RESCHEDULE[0], "p.osei", False,
+               rule_res, {"name": "month-end-accruals",
+                          "scheduleExpression": "cron(0 6 1 * ? *)", "state": "ENABLED"}),
+        _event("PutTargets", "events.amazonaws.com", GL_TARGET_CHANGE, "p.osei", False,
+               gl_res, {"rule": "gl-nightly-close", "targets": [
+                   {"id": "gl-nightly-batch-target", "arn": sm_arn["gl-nightly-batch"],
+                    "input": '{"fxFeed":"ecb-v2"}'}]}),
+        _event("DisableRule", "events.amazonaws.com", GL_PAUSE[0], "r.dubois", False, gl_res,
+               {"name": "gl-nightly-close"}),
+        _event("EnableRule", "events.amazonaws.com", GL_PAUSE[1], "r.dubois", False, gl_res,
+               {"name": "gl-nightly-close"}),
         _event("PutTargets", "events.amazonaws.com", ts(2026, 1, 15, 10, 10), "p.osei", False,
                rule_res, {"rule": "month-end-accruals",
                           "targets": [{"id": "accruals-posting-target",

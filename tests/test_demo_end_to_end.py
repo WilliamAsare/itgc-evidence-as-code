@@ -35,7 +35,7 @@ def test_registry_discovers_controls_with_valid_definitions() -> None:
     controls = registry.discover()
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08",
             "AC-09", "CM-01", "CM-02", "CM-03",
-            "CM-04", "OP-01", "OP-02", "OP-03"} <= set(controls)
+            "CM-04", "OP-01", "OP-02", "OP-03", "OP-04"} <= set(controls)
     for cls in controls.values():
         ids = [a.id for a in cls.definition.attributes]
         assert len(ids) == len(set(ids))
@@ -417,10 +417,27 @@ def test_demo_op03(demo_run: RunResult, demo_run_full: RunResult) -> None:
     assert status["gl-nightly-close 2026-01-10 02:30"] == "Failed (FAILED)"  # ticketed, rerun
     assert status["gl-nightly-close 2026-02-21 02:30"] == "Missed"  # ticketed, run manually
     changes = next(r for r in cr.ipe_results if r.check_id == "IPE-OP03-03")
-    assert len(changes.explained) == 4  # job set up; invoice sync disabled 3-7 August
+    assert len(changes.explained) == 8  # set-up, reschedule, target change, pauses (OP-04)
     full = next(c for c in demo_run_full.controls if c.control_id == "OP-03")
     outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
     assert outside == OP03_OUTSIDE_FINDINGS
+
+
+OP04_FINDINGS = {
+    ("A", "month-end-accruals 2026-06-10 11:20"),  # rescheduled; ticket approved 5 days later
+    ("A", "gl-nightly-close 2026-09-14 14:00"),    # paused and resumed with no ticket
+    ("B", "gl-nightly-close 2026-04-22 15:40"),    # approved by the engineer who made it
+}
+
+
+def test_demo_op04(demo_run: RunResult) -> None:
+    cr = next(c for c in demo_run.controls if c.control_id == "OP-04")
+    assert not cr.ipe_exceptions
+    assert cr.sample is not None
+    assert (cr.sample.population_size, len(cr.sample.items)) == (6, 6)  # all changes tested
+    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == OP04_FINDINGS
+    tickets = next(r for r in cr.ipe_results if r.check_id == "IPE-OP04-03")
+    assert [d.key for d in tickets.explained] == ["CHG-2064"]  # cancelled, never made
 
 
 def test_controls_share_evidence_without_duplicates(demo_run: RunResult) -> None:

@@ -138,6 +138,39 @@ def disabled_spans(rule: ScheduledRule, events: list[AuditEvent], start: datetim
     return spans, enabled == rule.enabled
 
 
+@dataclass(frozen=True)
+class ScheduleSegment:
+    """A schedule expression in force from `start` (None: from before any recorded change)."""
+
+    start: datetime | None
+    expression: str
+    event: AuditEvent | None = None  # the PutRule that set it
+    prior: str | None = None  # expression replaced, when known
+    created: bool = False  # the PutRule set the rule up together with its job
+
+
+def schedule_history(rule: ScheduledRule, events: list[AuditEvent],
+                     machines: dict[str, StateMachine]) -> list[ScheduleSegment]:
+    """The rule's schedule over time, from the scheduleExpression of each PutRule recorded
+    in CloudTrail. Before the first recorded change the schedule is the one that change set
+    up (rule created with its job), else the current one (and the change is reported)."""
+    puts = sorted((e for e in events if e.event_name == "PutRule" and not e.read_only
+                   and rule.name in (e.targets(RULE_TYPE) or [str(e.request.get("name", ""))])
+                   and e.request.get("scheduleExpression")), key=lambda e: e.event_time)
+    if not puts:
+        return [ScheduleSegment(None, rule.schedule or "")]
+    created = any(m.created_at is not None
+                  and timedelta(0) <= puts[0].event_time - m.created_at <= CREATED_WITH_JOB
+                  for t in rule.targets if (m := machines.get(t)))
+    first = str(puts[0].request["scheduleExpression"])
+    out = [ScheduleSegment(None, first if created else rule.schedule or "")]
+    for i, e in enumerate(puts):
+        expr = str(e.request["scheduleExpression"])
+        prior = (str(puts[i - 1].request["scheduleExpression"]) if i else None)
+        out.append(ScheduleSegment(e.event_time, expr, e, prior, created=not i and created))
+    return out
+
+
 @dataclass
 class OP03Populations:
     history: Sourced[list[JobExecution]]
@@ -172,6 +205,12 @@ class OP03Populations:
         return self._schedule[2]
 
     @cached_property
+    def histories(self) -> dict[str, list[ScheduleSegment]]:
+        machines = {m.arn: m for m in self.machines.value}
+        return {r.name: schedule_history(r, self.changes.value.events, machines)
+                for r in self.scheduled}
+
+    @cached_property
     def _schedule(self) -> tuple[dict[str, JobRun], list[Difference],
                                  dict[str, list[tuple[datetime, datetime]]]]:
         """Runs due under each schedule rule for each state machine it starts, in the
@@ -188,6 +227,11 @@ class OP03Populations:
                 issues.append(Difference(rule.name, "Rule state not explained by CloudTrail",
                                          f"rule is {rule.state} now; the enable and disable "
                                          "events in the period end in the other state"))
+            history = self.histories[rule.name]
+            if history[-1].expression != rule.schedule:
+                issues.append(Difference(rule.name, "Schedule not explained by CloudTrail",
+                                         f"schedule is {rule.schedule} now; the last change in "
+                                         f"the period set {history[-1].expression}"))
             sm_targets = [t for t in rule.targets if is_state_machine(t)]
             for t in rule.targets:
                 if not is_state_machine(t):
@@ -204,7 +248,15 @@ class OP03Populations:
                     continue
                 since = max(start, sm.created_at) if sm.created_at else start
                 try:
-                    dues = cron_times(rule.schedule or "", since, end)
+                    dues = []
+                    for i, seg in enumerate(history):
+                        until = history[i + 1].start if i + 1 < len(history) else None
+                        frm = max(since, seg.start) if seg.start else since
+                        if until is not None and until <= frm:
+                            continue
+                        dues += [d for d in cron_times(seg.expression, frm,
+                                                       min(end, until) if until else end)
+                                 if until is None or d < until]
                 except UnsupportedSchedule as exc:
                     issues.append(Difference(rule.name, "Schedule not evaluated", str(exc)))
                     continue
@@ -411,13 +463,28 @@ class OP03JobMonitoring(Control[OP03Populations]):
             return (f"Rule {e.event_name.removesuffix('Rule').lower()}d: no runs expected "
                     f"while disabled ({spans or 'none in the period'}). Authorization of the "
                     "change is tested in OP-04.")
-        if e.event_name in {"PutRule", "PutTargets"}:
-            for t in rule.targets:
-                sm = machines.get(t)
-                if sm and sm.created_at and \
-                        timedelta(0) <= e.event_time - sm.created_at <= CREATED_WITH_JOB:
-                    return (f"Rule set up with its job ({sm.name} created "
-                            f"{fmt_utc(sm.created_at)}): runs are expected from creation.")
+        for t in rule.targets:
+            sm = machines.get(t)
+            if e.event_name in {"PutRule", "PutTargets"} and sm and sm.created_at and \
+                    timedelta(0) <= e.event_time - sm.created_at <= CREATED_WITH_JOB:
+                return (f"Rule set up with its job ({sm.name} created "
+                        f"{fmt_utc(sm.created_at)}): runs are expected from creation.")
+        if e.event_name == "PutRule":
+            seg = next((x for x in pops.histories.get(rule.name, []) if x.event == e), None)
+            if seg is None or seg.prior is None:
+                return ""  # schedule before the change not known
+            if seg.prior == seg.expression:
+                return f"Schedule unchanged ({seg.expression})."
+            return (f"Schedule changed from {seg.prior} to {seg.expression}: runs are expected "
+                    "on the earlier schedule before the change and the new one after. "
+                    "Authorization of the change is tested in OP-04.")
+        if e.event_name == "PutTargets":
+            arns = {str(t.get("arn", "")) for t in e.request.get("targets") or []
+                    if isinstance(t, dict)}
+            if arns and arns <= set(rule.targets):
+                names = ", ".join(sorted(machine_name(a) for a in arns))
+                return (f"Targets updated, still starting {names}: the runs are unaffected. "
+                        "Authorization of the change is tested in OP-04.")
         return ""
 
     # -------------------------------------------------------------- population

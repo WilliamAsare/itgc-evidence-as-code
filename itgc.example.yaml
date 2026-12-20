@@ -84,7 +84,7 @@ sources:                    # client-provided reports; paths relative to this fi
   access_review_lines: client/access_review_lines.csv
   privileged_access_register: client/privileged_access_register.csv
   root_usage_log: client/root_usage_log.csv
-  change_tickets: client/change_tickets.csv
+  change_tickets: client/change_tickets.csv  # optional configuration_item column names the rule changed (OP-04)
   access_requests: client/access_requests.csv
   db_accounts: client/db_accounts.csv   # database users and privileges (AC-07)
   backup_job_report: client/backup_job_report.csv  # backup job history for the period (OP-01)

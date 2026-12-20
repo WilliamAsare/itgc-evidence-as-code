@@ -144,6 +144,7 @@ class ChangeTicketRow(_Row):
     approved_at: OptUtcDatetime = None
     status: Literal["Open", "Approved", "Implemented", "Closed", "Rejected", "Cancelled"]
     emergency_reason: OptStr = None  # optional column
+    configuration_item: OptStr = None  # optional column
 
 
 class AccessRequestRow(_Row):
@@ -221,7 +222,7 @@ class ReportFormatError(ValueError):
 
 R = TypeVar("R", bound=_Row)
 
-OPTIONAL_COLUMNS = {"emergency_reason", "recovery_point_arn"}
+OPTIONAL_COLUMNS = {"emergency_reason", "recovery_point_arn", "configuration_item"}
 """Columns a client export may omit; every other column must be present."""
 
 

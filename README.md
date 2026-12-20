@@ -85,7 +85,8 @@ runs/<run id>/
 | 4 | OP-01 backup monitoring | Done |
 | 4 | OP-02 backup restore testing | Done |
 | 4 | OP-03 job and batch monitoring | Done |
-| 4 | OP-04 and OP-05 | Next |
+| 4 | OP-04 job scheduling changes | Done |
+| 4 | OP-05 incident and problem management | Next |
 | 5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
