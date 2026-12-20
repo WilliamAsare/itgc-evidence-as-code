@@ -21,11 +21,13 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
 
 from itgc.adapters.capabilities import (
     AccessRequest,
+    BackupJob,
     ChangeTicket,
     DbAccount,
     Employee,
     HeadcountRollforward,
     IdentityLink,
+    Incident,
     PrivilegedGrant,
     ReviewHeader,
     ReviewLine,
@@ -153,6 +155,35 @@ class AccessRequestRow(_Row):
     approved_by_email: OptStr = None
     approved_at: OptUtcDatetime = None
     status: Literal["Open", "Approved", "Fulfilled", "Closed", "Rejected", "Cancelled"]
+
+
+class BackupJobRow(_Row):
+    backup_job_id: str
+    state: Literal["CREATED", "PENDING", "RUNNING", "ABORTING", "ABORTED", "COMPLETED",
+                   "FAILED", "EXPIRED", "PARTIAL"]
+    status_message: OptStr = None
+    resource_arn: str
+    resource_type: str
+    backup_vault_name: str
+    backup_plan_id: OptStr = None
+    backup_rule_id: OptStr = None
+    creation_date: UtcDatetime
+    completion_date: OptUtcDatetime = None
+
+
+class IncidentRow(_Row):
+    incident_id: str
+    title: str
+    category: str
+    priority: Literal["P1", "P2", "P3", "P4"]
+    system: OptStr = None
+    related_ref: OptStr = None
+    opened_at: UtcDatetime
+    resolved_at: OptUtcDatetime = None
+    status: Literal["Open", "In Progress", "Resolved", "Closed", "Cancelled"]
+    root_cause: OptStr = None
+    reported_by_email: OptStr = None
+    assigned_to_email: OptStr = None
 
 
 class ReportFormatError(ValueError):
@@ -366,3 +397,25 @@ class DbAccountCsv:
             d["privileges"] = tuple(x.strip() for x in r.privileges.split(";") if x.strip())
             return DbAccount(**d)
         return _convert(self.report.load(DbAccountRow), conv)
+
+
+@dataclass
+class BackupJobReportCsv:
+    report: CsvReport
+
+    def jobs(self) -> Sourced[list[BackupJob]]:
+        def conv(r: BackupJobRow) -> BackupJob:
+            return BackupJob(
+                job_id=r.backup_job_id, state=r.state, status_message=r.status_message or "",
+                resource_arn=r.resource_arn, resource_type=r.resource_type,
+                vault=r.backup_vault_name, plan_id=r.backup_plan_id, rule_id=r.backup_rule_id,
+                created_at=r.creation_date, completed_at=r.completion_date)
+        return _convert(self.report.load(BackupJobRow), conv)
+
+
+@dataclass
+class IncidentCsv:
+    report: CsvReport
+
+    def incidents(self) -> Sourced[list[Incident]]:
+        return _convert(self.report.load(IncidentRow), lambda r: Incident(**r.model_dump()))

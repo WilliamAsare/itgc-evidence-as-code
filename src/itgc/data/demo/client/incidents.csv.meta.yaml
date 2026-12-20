@@ -1,0 +1,11 @@
+report_name: IT incidents, all categories and statuses
+source_system: IT service management tool, INC project (synthetic)
+parameters:
+  project: INC
+  opened_from: '2025-07-01'
+  opened_to: '2026-12-18'
+  statuses: all
+  timezone: UTC
+generated_by: marcus.okafor@kestrelledger.example
+generated_at: '2026-12-18T20:15:00+00:00'
+provided_by: Marcus Okafor, IT Manager (marcus.okafor@kestrelledger.example)

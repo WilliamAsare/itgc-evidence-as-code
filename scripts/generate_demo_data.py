@@ -691,6 +691,11 @@ def generate(out: Path | None = None) -> None:
             "ListTrails": (CAPTURED_AT + timedelta(seconds=13)).isoformat(),
             "GetTrailStatus": (CAPTURED_AT + timedelta(seconds=14)).isoformat(),
             "GetEventSelectors": (CAPTURED_AT + timedelta(seconds=14)).isoformat(),
+            "ListBackupJobs": (CAPTURED_AT + timedelta(seconds=16)).isoformat(),
+            "ListBackupPlans": (CAPTURED_AT + timedelta(seconds=17)).isoformat(),
+            "GetBackupPlan": (CAPTURED_AT + timedelta(seconds=17)).isoformat(),
+            "ListBackupSelections": (CAPTURED_AT + timedelta(seconds=18)).isoformat(),
+            "GetBackupSelection": (CAPTURED_AT + timedelta(seconds=18)).isoformat(),
         },
         "event_history_start": EVENT_HISTORY_START.isoformat(),
         "event_history_note": (
@@ -811,6 +816,7 @@ def generate(out: Path | None = None) -> None:
     generate_ac07(people)
     generate_ac09()
     generate_cm03()
+    generate_op01(by_handle)
 
     print(f"wrote demo data to {OUT}")
     print(f"  IAM users {len(users_api)}, roles {len(roles_api)}, credential report rows "
@@ -1779,6 +1785,257 @@ def generate_cm03() -> None:
         "required_conversation_resolution": {"enabled": False}}))
     write("github/repos_recon-service_rules_branches_main.json", resp(200, []))
     write("github/repos_recon-service_rulesets.json", resp(200, []))
+
+
+# ---------------------------------------------------------------------------
+# OP-01 backup monitoring
+# ---------------------------------------------------------------------------
+# One daily plan rule backs up the two production databases and, from 2026-02-02, the
+# finance exports bucket. The sample is drawn from run keys ("<resource> <due>"), which
+# do not depend on job outcomes, so the generator computes the seed 20261219 sample and
+# plants conditions inside and outside it.
+
+BACKUP_PLAN_ID = "3f1c9a7e-5b2d-4e8f-a6c1-9d0e7b4f2a18"
+BACKUP_RULE_ID = "b7e4d2a9-1c6f-4a3e-8d5b-2f9c0e1a7b64"
+BACKUP_VAULT = "finance-prod-vault"
+BACKUP_RESOURCES = {
+    "ledger-prod": (f"arn:aws:rds:us-east-1:{ACCOUNT}:db:ledger-prod", "RDS"),
+    "recon-prod": (f"arn:aws:rds:us-east-1:{ACCOUNT}:db:recon-prod", "RDS"),
+    "kestrel-finance-exports": ("arn:aws:s3:::kestrel-finance-exports", "S3"),
+}
+BACKUP_SELECTIONS = [  # (id, name, created, resources)
+    ("c2a8e5f1-7d3b-4c9a-b1e6-0f4d8a2c7e95", "finance-databases", ts(2024, 6, 3, 14, 20),
+     ["ledger-prod", "recon-prod"]),
+    ("e9d1b4c7-2a6f-4e8b-9c3d-5a7f1e0b8d26", "finance-exports", ts(2026, 2, 2, 10, 15),
+     ["kestrel-finance-exports"]),
+]
+BACKUP_ON_DEMAND = ("ledger-prod", ts(2026, 4, 11, 21, 30))  # before the PostgreSQL upgrade
+
+
+def _job_id(*parts: Any) -> str:
+    h = _sha("backup-job", *parts).upper()
+    return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}"
+
+
+def generate_op01(by_handle: dict[str, Person]) -> None:
+    from itgc.controls.op01_backup_monitoring.control import run_key
+    from itgc.engine.models import Occurrence
+    from itgc.engine.sampling import select_sample
+
+    period_start, period_end = ts(2025, 10, 1, 0), ts(2026, 9, 30, 23, 59)
+    history_end = ts(2026, 12, 18, 23, 59)  # client history runs to the day before extraction
+    dues: dict[str, list[datetime]] = {}
+    for _sid, _n, created, names in BACKUP_SELECTIONS:
+        for name in names:
+            first = max(period_start, created)
+            d = datetime(first.year, first.month, first.day, 5, 0, tzinfo=UTC)
+            if d < first:
+                d += timedelta(days=1)
+            out = []
+            while d <= CAPTURED_AT:
+                out.append(d)
+                d += timedelta(days=1)
+            dues[name] = out
+    od_name, od_at = BACKUP_ON_DEMAND
+    keys = [run_key(BACKUP_RESOURCES[n][0], d) for n, ds in dues.items() for d in ds
+            if d <= period_end]
+    keys.append(f"{od_name} on-demand {od_at:%Y-%m-%d %H:%M}")
+    sample = select_sample([Occurrence(k, k) for k in keys], required_size=20, seed=20261219,
+                           control_id="OP-01")
+    sampled = sorted(i.occurrence.key for i in sample.items)
+
+    def pick(name: str, n: int = 0, inside: bool = True) -> str:
+        pool = [k for k in (sampled if inside else sorted(set(keys) - set(sampled)))
+                if k.startswith(name + " ") and "on-demand" not in k
+                and "2025-10-0" not in k and "2026-09-2" not in k]
+        return pool[n]
+
+    def due_of(key: str) -> datetime:
+        return datetime.strptime(key.rsplit(" ", 2)[-2] + " " + key.rsplit(" ", 1)[-1],
+                                 "%Y-%m-%d %H:%M").replace(tzinfo=UTC)
+
+    # OP-01 A, in the sample: recon-prod snapshot failed and nobody raised an incident.
+    fail_no_ticket = pick("recon-prod")
+    # Not an exception, in the sample: ledger-prod failed, ticketed, resolved next day.
+    fail_resolved = pick("ledger-prod")
+    # OP-01 A, in the sample: no job started at all for a ledger-prod run (missed).
+    missed = pick("ledger-prod", 1)
+    # Not an exception: the exports backup failed and AWS Backup retried it in the window.
+    retried = next((k for k in sampled if k.startswith("kestrel-finance-exports ")),
+                   pick("kestrel-finance-exports", 0, inside=False))
+    # OP-01 B, outside the sample: PARTIAL exports backup, incident resolved 6 days later.
+    late = next(k for k in sorted(set(keys) - set(sampled))
+                if k.startswith("kestrel-finance-exports ") and due_of(k).weekday() == 3
+                and due_of(k) > ts(2026, 5, 1) and k != retried)
+
+    jobs: list[dict[str, Any]] = []
+
+    def job(name: str, created: datetime, state: str, minutes: int, message: str = "",
+            scheduled: bool = True) -> dict[str, Any]:
+        arn, rtype = BACKUP_RESOURCES[name]
+        j: dict[str, Any] = {
+            "BackupJobId": _job_id(name, created.isoformat()), "BackupVaultName": BACKUP_VAULT,
+            "BackupVaultArn": f"arn:aws:backup:us-east-1:{ACCOUNT}:backup-vault:{BACKUP_VAULT}",
+            "ResourceArn": arn, "ResourceType": rtype, "ResourceName": name,
+            "CreationDate": created, "State": state,
+            "IamRoleArn": f"arn:aws:iam::{ACCOUNT}:role/service-role/AWSBackupDefaultServiceRole",
+            "PercentDone": "100.0" if state == "COMPLETED" else "0.0",
+            "BackupType": "", "StartBy": created + timedelta(minutes=60),
+        }
+        if state not in ("RUNNING", "CREATED"):
+            j["CompletionDate"] = created + timedelta(minutes=minutes)
+        if message:
+            j["StatusMessage"] = message
+        if scheduled:
+            j["CreatedBy"] = {
+                "BackupPlanId": BACKUP_PLAN_ID,
+                "BackupPlanArn": f"arn:aws:backup:us-east-1:{ACCOUNT}:backup-plan:"
+                                 f"{BACKUP_PLAN_ID}",
+                "BackupPlanVersion": "ZjQ2NDUzOWQtNmI4Ny00YTAxLWIyZDAtYjY2YjQ3MGU2YmQ3",
+                "BackupRuleId": BACKUP_RULE_ID}
+        jobs.append(j)
+        return j
+
+    for name, ds in dues.items():
+        arn = BACKUP_RESOURCES[name][0]
+        for i, d in enumerate(ds):
+            key = run_key(arn, d)
+            start = d + timedelta(minutes=2 + (i * 7) % 8)
+            mins = 14 if name.startswith("kestrel") else 22 + (i * 5) % 19
+            if key == missed:
+                continue
+            if key == fail_no_ticket:
+                job(name, start, "FAILED", 3, "Backup job failed because the DB instance "
+                    "recon-prod is in storage-optimization state and a snapshot cannot be "
+                    "created.")
+            elif key == fail_resolved:
+                fail_resolved_job = job(name, start, "FAILED", 4, "Insufficient privileges to "
+                                        "perform this action: kms:CreateGrant on the vault key.")
+            elif key == retried:
+                job(name, start, "FAILED", 2, "An internal error occurred. Please retry.")
+                job(name, start + timedelta(minutes=35), "COMPLETED", mins)
+            elif key == late:
+                late_job = job(name, start, "PARTIAL", 18, "Some objects could not be "
+                               "backed up: AccessDenied on prefix month-end/.")
+            else:
+                job(name, start, "COMPLETED", mins)
+    job(od_name, od_at, "COMPLETED", 31, scheduled=False)
+    jobs.sort(key=lambda j: j["CreationDate"])
+
+    def report_row(j: dict[str, Any]) -> list[Any]:
+        by = j.get("CreatedBy") or {}
+        return [j["BackupJobId"], j["State"], j.get("StatusMessage", ""), j["ResourceArn"],
+                j["ResourceType"], j["BackupVaultName"], by.get("BackupPlanId", ""),
+                by.get("BackupRuleId", ""), iso(j["CreationDate"]), iso(j.get("CompletionDate"))]
+
+    write("client/backup_job_report.csv", csv_bytes(
+        ["backup_job_id", "state", "status_message", "resource_arn", "resource_type",
+         "backup_vault_name", "backup_plan_id", "backup_rule_id", "creation_date",
+         "completion_date"],
+        [report_row(j) for j in jobs if j["CreationDate"] <= history_end]))
+    write("client/backup_job_report.csv.meta.yaml", yaml_bytes({
+        "report_name": "Backup job history (AWS Backup Audit Manager daily backup job reports, "
+                       "combined)",
+        "source_system": "AWS Backup Audit Manager report plan finance-backup-jobs, delivered to "
+                         "s3://kestrel-backup-reports (synthetic)",
+        "parameters": {"report_plan": "finance-backup-jobs", "created_from": "2025-10-01",
+                       "created_to": "2026-12-18", "timezone": "UTC"},
+        "generated_by": f"priya.osei@{DOMAIN}",
+        "generated_at": "2026-12-18T21:05:00+00:00",
+        "provided_by": f"Priya Osei, Cloud Platform Lead (priya.osei@{DOMAIN})",
+    }))
+    recent = [j for j in jobs if j["CreationDate"] >= CAPTURED_AT - timedelta(days=30)]
+    write("aws/backup/ListBackupJobs.json",
+          json_bytes([page("BackupJobs", list(reversed(recent)), "ListBackupJobs")]))
+
+    plan_arn = f"arn:aws:backup:us-east-1:{ACCOUNT}:backup-plan:{BACKUP_PLAN_ID}"
+    write("aws/backup/ListBackupPlans.json", json_bytes([page("BackupPlansList", [{
+        "BackupPlanArn": plan_arn, "BackupPlanId": BACKUP_PLAN_ID,
+        "BackupPlanName": "finance-prod-daily", "CreationDate": ts(2024, 6, 3, 14, 5),
+        "VersionId": "ZjQ2NDUzOWQtNmI4Ny00YTAxLWIyZDAtYjY2YjQ3MGU2YmQ3",
+        "LastExecutionDate": ts(2026, 12, 19, 5, 3)}], "ListBackupPlans")]))
+    write(f"aws/backup/GetBackupPlan_{BACKUP_PLAN_ID}.json", json_bytes({
+        "BackupPlan": {"BackupPlanName": "finance-prod-daily", "Rules": [{
+            "RuleName": "daily-0500-35d", "TargetBackupVaultName": BACKUP_VAULT,
+            "ScheduleExpression": "cron(0 5 ? * * *)", "ScheduleExpressionTimezone": "Etc/UTC",
+            "StartWindowMinutes": 60, "CompletionWindowMinutes": 480,
+            "Lifecycle": {"DeleteAfterDays": 35}, "RuleId": BACKUP_RULE_ID}]},
+        "BackupPlanId": BACKUP_PLAN_ID, "BackupPlanArn": plan_arn,
+        "VersionId": "ZjQ2NDUzOWQtNmI4Ny00YTAxLWIyZDAtYjY2YjQ3MGU2YmQ3",
+        "CreationDate": ts(2024, 6, 3, 14, 5)}))
+    write(f"aws/backup/ListBackupSelections_{BACKUP_PLAN_ID}.json", json_bytes([page(
+        "BackupSelectionsList", [
+            {"SelectionId": sid, "SelectionName": n, "BackupPlanId": BACKUP_PLAN_ID,
+             "CreationDate": created,
+             "IamRoleArn": f"arn:aws:iam::{ACCOUNT}:role/service-role/"
+                           "AWSBackupDefaultServiceRole"}
+            for sid, n, created, _r in BACKUP_SELECTIONS], "ListBackupSelections")]))
+    for sid, n, created, names in BACKUP_SELECTIONS:
+        write(f"aws/backup/GetBackupSelection_{BACKUP_PLAN_ID}_{sid}.json", json_bytes({
+            "BackupSelection": {
+                "SelectionName": n,
+                "IamRoleArn": f"arn:aws:iam::{ACCOUNT}:role/service-role/"
+                              "AWSBackupDefaultServiceRole",
+                "Resources": [BACKUP_RESOURCES[x][0] for x in names], "ListOfTags": [],
+                "NotResources": [], "Conditions": {"StringEquals": [], "StringNotEquals": [],
+                                                   "StringLike": [], "StringNotLike": []}},
+            "SelectionId": sid, "BackupPlanId": BACKUP_PLAN_ID, "CreationDate": created}))
+
+    events = [
+        _event("CreateBackupSelection", "backup.amazonaws.com", BACKUP_SELECTIONS[1][2],
+               "p.osei", False, [], {"backupPlanId": BACKUP_PLAN_ID,
+                                     "backupSelection": {"selectionName": "finance-exports"}}),
+        _event("ListBackupJobs", "backup.amazonaws.com", ts(2026, 12, 19, 15, 30),
+               "ITGC-Audit-ReadOnly", True, [], {}),
+    ]
+    events.sort(key=lambda e: e["EventTime"], reverse=True)
+    write("aws/cloudtrail/LookupEvents_EventSource_backup.amazonaws.com.json",
+          json_bytes([page("Events", events, "LookupEvents-backup")]))
+
+    # Incidents (shared with OP-03 and OP-05).
+    def mail(h: str) -> str:
+        return by_handle[h].email
+
+    fr = fail_resolved_job["CreationDate"]
+    lt = late_job["CreationDate"]
+    incidents = [
+        ["INC-3061", "Backup job failed for ledger-prod: KMS grant denied", "Backup", "P2",
+         "AWS Backup", fail_resolved_job["BackupJobId"], iso(fr + timedelta(minutes=48)),
+         iso(fr + timedelta(days=1, hours=5)), "Closed",
+         "Vault key policy change removed the backup role's grant; policy restored and an "
+         "on-time backup confirmed.", mail("p.osei"), mail("p.osei")],
+        ["INC-3094", "Partial backup of kestrel-finance-exports (AccessDenied)", "Backup", "P3",
+         "AWS Backup", "kestrel-finance-exports", iso(lt + timedelta(hours=3)),
+         iso(lt + timedelta(days=6, hours=2)), "Closed",
+         "Bucket policy on month-end/ denied the backup role; policy corrected.",
+         mail("p.osei"), mail("p.osei")],
+        ["INC-3088", "Bank statement import rejecting files with a byte-order mark",
+         "Application", "P1", "ledger-api", "CHG-2014", iso(ts(2026, 2, 13, 8, 40)),
+         iso(ts(2026, 2, 13, 16, 10)), "Closed",
+         "Upstream bank added a UTF-8 BOM; parser fixed under emergency change CHG-2014.",
+         mail("q.zhang"), mail("w.chen")],
+        ["INC-3107", "Trial balance export timing out at month end", "Application", "P2",
+         "recon-service", "CHG-2050", iso(ts(2026, 5, 26, 9, 5)), iso(ts(2026, 5, 26, 19, 0)),
+         "Closed", "Unpaginated query exceeded the gateway timeout; export paginated.",
+         mail("q.zhang"), mail("q.zhang")],
+    ]
+    incidents.sort(key=lambda r: r[0])
+    write("client/incidents.csv", csv_bytes(
+        ["incident_id", "title", "category", "priority", "system", "related_ref", "opened_at",
+         "resolved_at", "status", "root_cause", "reported_by_email", "assigned_to_email"],
+        incidents))
+    write("client/incidents.csv.meta.yaml", yaml_bytes({
+        "report_name": "IT incidents, all categories and statuses",
+        "source_system": "IT service management tool, INC project (synthetic)",
+        "parameters": {"project": "INC", "opened_from": "2025-07-01",
+                       "opened_to": "2026-12-18", "statuses": "all", "timezone": "UTC"},
+        "generated_by": f"marcus.okafor@{DOMAIN}",
+        "generated_at": "2026-12-18T20:15:00+00:00",
+        "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
+    }))
+    print(f"  OP-01 sample {len(sampled)} of {len(keys)} runs; planted: no ticket "
+          f"{fail_no_ticket}, resolved {fail_resolved}, missed {missed}, retried {retried}, "
+          f"late {late}")
 
 
 if __name__ == "__main__":

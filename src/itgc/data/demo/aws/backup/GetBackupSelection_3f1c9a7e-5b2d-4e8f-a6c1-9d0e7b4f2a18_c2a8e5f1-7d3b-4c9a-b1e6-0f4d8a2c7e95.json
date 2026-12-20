@@ -1,0 +1,21 @@
+{
+  "BackupPlanId": "3f1c9a7e-5b2d-4e8f-a6c1-9d0e7b4f2a18",
+  "BackupSelection": {
+    "Conditions": {
+      "StringEquals": [],
+      "StringLike": [],
+      "StringNotEquals": [],
+      "StringNotLike": []
+    },
+    "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+    "ListOfTags": [],
+    "NotResources": [],
+    "Resources": [
+      "arn:aws:rds:us-east-1:210987654321:db:ledger-prod",
+      "arn:aws:rds:us-east-1:210987654321:db:recon-prod"
+    ],
+    "SelectionName": "finance-databases"
+  },
+  "CreationDate": "2024-06-03T14:20:00+00:00",
+  "SelectionId": "c2a8e5f1-7d3b-4c9a-b1e6-0f4d8a2c7e95"
+}

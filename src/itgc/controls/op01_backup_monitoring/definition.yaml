@@ -1,0 +1,114 @@
+control_id: OP-01
+title: Backup monitoring
+domain: Computer operations
+objective: >-
+  Scheduled backups of production data run successfully, and every failed or missed backup
+  is identified, ticketed and resolved within the defined time.
+risk: >-
+  Backups of financial data fail or do not run without detection, so data cannot be
+  recovered after an incident and financial records are lost or incomplete.
+frequency: daily
+nature: IT-dependent manual
+control_type: Detective
+key_control: true
+control_owner: IT Operations Manager
+tested_in_full: false
+
+population:
+  description: >-
+    Every backup run due in the audit period: each scheduled run of each backup plan rule
+    for each resource assigned to the plan (from the plan's cron schedule and resource
+    assignments, starting when the resource was assigned), plus on-demand backups. Runs are
+    built from the schedule, so a run that never started is part of the population as a
+    missed backup instead of silently missing. Jobs come from the client's backup job
+    history for the period, because the AWS Backup API returns only the last 30 days.
+  sources:
+    - "Backup job history for the period (client-provided, e.g. AWS Backup Audit Manager backup job reports)"
+    - "AWS Backup: ListBackupPlans, GetBackupPlan, ListBackupSelections, GetBackupSelection"
+    - "AWS Backup: ListBackupJobs (last 30 days, used to validate the job history)"
+    - "AWS CloudTrail: LookupEvents EventSource=backup.amazonaws.com (plan changes)"
+    - "Incident export (client-provided)"
+  sampling_unit: Scheduled or on-demand backup run
+  scope_exclusions:
+    - >-
+      Resources assigned to a plan by tags or conditions cannot be expanded to a list of
+      resources from the API. Their runs are taken from the job history only, and the
+      check is reported in IPE Validation.
+    - >-
+      Continuous backups (point-in-time recovery) are not scheduled runs and are not tested.
+      Restore testing is OP-02.
+
+test_procedures:
+  - >-
+    Validated the client's job history against the jobs the AWS Backup API still holds,
+    and agreed it to the runs due under each backup plan (see IPE Validation).
+  - >-
+    For each selected run, inspected the final backup job state, including any retry
+    within the run's start window.
+  - >-
+    For each failed or missed run, traced it to an incident and compared the incident
+    resolution time and the next successful backup of the resource to the SLA, using the
+    business calendar.
+
+attributes:
+  - id: A
+    name: Backup succeeded or failure identified
+    description: The backup completed, or its failure was identified and ticketed.
+    criteria: >-
+      The run's final job is COMPLETED, or an incident refers to the failed job, or to the
+      resource within 7 days of the failure.
+    procedure: Inspect the job state and search the incident export.
+    automated: true
+  - id: B
+    name: Failure resolved within SLA
+    description: Failures are resolved, and the data is backed up again, in time.
+    criteria: >-
+      The incident is resolved, and a backup of the resource has completed, within the
+      configured number of business days of the failure (default 2).
+    procedure: >-
+      Compare the incident resolution time and the next successful job of the resource to
+      the failure date.
+    automated: true
+
+ipe_checks:
+  - id: IPE-OP01-01
+    type: Accuracy
+    description: >-
+      The client's backup job history covers the audit period, and agrees job by job (state,
+      resource, creation time) to the jobs the AWS Backup API still holds (last 30 days).
+    alternative_procedures:
+      - >-
+        Obtain the AWS Backup Audit Manager reports directly from the S3 bucket they are
+        delivered to, and agree them to the history provided.
+  - id: IPE-OP01-02
+    type: Completeness
+    description: >-
+      Every backup run due under the backup plans in the period has a job in the history,
+      and every scheduled job in the history belongs to a due run.
+    alternative_procedures:
+      - >-
+        Obtain the resource assignments from the control owner, inspect the resources
+        matching each tag-based selection, and agree their jobs to the history.
+  - id: IPE-OP01-03
+    type: Completeness
+    description: >-
+      The backup plans and assignments read after the period represent the period: CloudTrail
+      covers the period and shows no plan or assignment change other than the creations
+      already reflected in the expected runs.
+    alternative_procedures:
+      - >-
+        Rebuild the schedule in force before each change from the CloudTrail request
+        parameters and recompute the expected runs.
+  - id: IPE-OP01-04
+    type: Integrity
+    description: >-
+      The incident export covers the audit period, incident IDs are unique, and every
+      resolved incident has a resolution time after it opened.
+    alternative_procedures:
+      - Rerun the incident report with the control owner and agree it to the export provided.
+
+deviation_effect: >-
+  A backup failed or did not run, and the failure was not identified or not resolved in
+  time, so production data could not have been restored to that point.
+
+framework_mappings: {}

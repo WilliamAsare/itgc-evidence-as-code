@@ -238,6 +238,7 @@ class AuditLog:
 class AuditLogSource(Protocol):
     def identity_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
     def trail_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
+    def backup_changes(self, start: datetime, end: datetime) -> Sourced[AuditLog]: ...
     def activity_by(self, principal: str, start: datetime, end: datetime
                     ) -> Sourced[AuditLog]: ...
 
@@ -564,3 +565,85 @@ class ReviewLine:
 class AccessReviewSource(Protocol):
     def headers(self) -> Sourced[list[ReviewHeader]]: ...
     def lines(self) -> Sourced[list[ReviewLine]]: ...
+
+
+# ---------------------------------------------------------------- operations
+
+
+FAILED_BACKUP_STATES = ("FAILED", "ABORTED", "EXPIRED", "PARTIAL")
+
+
+@dataclass(frozen=True)
+class BackupJob:
+    job_id: str
+    state: str  # CREATED, PENDING, RUNNING, ABORTING, ABORTED, COMPLETED, FAILED, EXPIRED, PARTIAL
+    status_message: str
+    resource_arn: str
+    resource_type: str
+    vault: str
+    plan_id: str | None  # None: on-demand backup
+    rule_id: str | None
+    created_at: datetime
+    completed_at: datetime | None
+
+    @property
+    def failed(self) -> bool:
+        return self.state in FAILED_BACKUP_STATES
+
+
+@dataclass(frozen=True)
+class BackupRule:
+    plan_id: str
+    plan_name: str
+    plan_created_at: datetime | None
+    rule_id: str
+    rule_name: str
+    schedule: str | None  # e.g. cron(0 5 ? * * *); None: on-demand / continuous only
+    timezone: str
+    start_window_minutes: int
+    vault: str
+
+
+@dataclass(frozen=True)
+class BackupSelection:
+    plan_id: str
+    selection_id: str
+    name: str
+    created_at: datetime | None
+    resources: tuple[str, ...]  # explicit resource ARNs
+    conditional: bool  # tags, conditions, NotResources or wildcards: not resolvable to ARNs
+
+
+class BackupService(Protocol):
+    """AWS Backup API (read-only). Job history is limited to the last 30 days."""
+
+    def recent_jobs(self) -> Sourced[list[BackupJob]]: ...
+    def rules(self) -> Sourced[list[BackupRule]]: ...
+    def selections(self, plan_ids: list[str]) -> Sourced[list[BackupSelection]]: ...
+
+
+class BackupReportSource(Protocol):
+    """Backup job history retained by the client for the period (e.g. AWS Backup Audit
+    Manager backup job reports)."""
+
+    def jobs(self) -> Sourced[list[BackupJob]]: ...
+
+
+@dataclass(frozen=True)
+class Incident:
+    incident_id: str
+    title: str
+    category: str
+    priority: str  # P1 (highest) to P4
+    system: str | None
+    related_ref: str | None  # job ID, resource, execution ARN ...
+    opened_at: datetime
+    resolved_at: datetime | None
+    status: str
+    root_cause: str | None
+    reported_by_email: str | None
+    assigned_to_email: str | None
+
+
+class IncidentSource(Protocol):
+    def incidents(self) -> Sourced[list[Incident]]: ...

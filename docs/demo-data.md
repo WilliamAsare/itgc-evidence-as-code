@@ -34,6 +34,7 @@ control never changes another control's sample.
 | CM-02 | `20261219:CM-02` | 53 changes (same as CM-01) | 25 | 3 of 4 planted CM-02 conditions: `ledger-api#421` (A), `recon-service#128` (B), `ledger-api#442` (C) |
 | CM-03 | n/a | 2 production branches | Tested in full | All |
 | CM-04 | `20261219:CM-04` | 5 changes | All 5 (population below the sample size of 25) | All |
+| OP-01 | `20261219:OP-01` | 971 backup runs | 20 (daily) | 2 of 3: failure with no incident (`recon-prod 2025-11-06`), missed run (`ledger-prod 2026-04-14`) |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -76,6 +77,9 @@ pin both outcomes.
 | Access requests | 8 |
 | CloudTrail trails | 3 listed (2 described in us-east-1, 1 single-region in eu-west-1), 2 log buckets, 3 trail configuration events |
 | `ListAccessKeys` | 8 service users, 9 active keys |
+| Backup runs | 971 in the period: daily 05:00 UTC for `ledger-prod` and `recon-prod`, `kestrel-finance-exports` from 2026-02-03, 1 on-demand |
+| Backup job history | 1,208 jobs, 2025-10-01 to 2026-12-18; `ListBackupJobs` returns 90 (last 30 days) |
+| Incidents | 4 (2 backup, 2 application) |
 
 The CloudTrail fixture assumes event history from 2025-09-01. That stands in
 for an organization trail queried through CloudTrail Lake. Live
@@ -437,3 +441,36 @@ These cases should not be flagged:
   them had an approval before the merge. They are tested under CM-02, not here.
 - `IPE-CM04-02` matches every Emergency ticket to a change. CHG-2061 was
   cancelled before anything was deployed, so it is explained.
+
+### OP-01 Backup monitoring
+
+One backup plan, `finance-prod-daily`, runs `cron(0 5 ? * * *)` with a 60-minute
+start window. It covers two selections:
+
+- `finance-databases`: `ledger-prod` and `recon-prod`.
+- `finance-exports`: `kestrel-finance-exports`, assigned on 2026-02-02.
+
+The population is every run the schedule made due, so a run that never started
+is still an item. The generator computes the seed 20261219 sample, so the
+planted conditions sit inside or outside it on purpose.
+
+| Run | Condition | Attribute | In sample |
+|---|---|---|---|
+| `recon-prod 2025-11-06 05:00` | Snapshot failed (instance in storage optimization), no incident raised | A | Yes |
+| `ledger-prod 2026-04-14 05:00` | No backup job started at all, no incident | A | Yes |
+| `kestrel-finance-exports 2026-05-07 05:00` | PARTIAL backup (AccessDenied). INC-3094 was raised the same day but resolved 6 days later; the SLA is 2 business days | B | No: found with `--full-population` |
+
+These cases should not be flagged:
+
+- `ledger-prod 2025-10-16 05:00` failed on a KMS grant. INC-3061 was opened
+  48 minutes later and resolved the next day, and the next backup succeeded.
+  This run is in the sample.
+- `kestrel-finance-exports 2026-03-09 05:00` failed and AWS Backup retried it
+  35 minutes later within the start window, and the retry completed. This run
+  is in the sample.
+- The 2026-04-11 on-demand `ledger-prod` backup before the PostgreSQL upgrade
+  belongs to no schedule, so it is added to the population.
+- `IPE-OP01-01`: three jobs from 2026-12-19 are in the API but not in the
+  history, which ends 2026-12-18. They are explained.
+- `IPE-OP01-03`: the `CreateBackupSelection` for `finance-exports` on
+  2026-02-02 is the assignment the expected runs already start from.

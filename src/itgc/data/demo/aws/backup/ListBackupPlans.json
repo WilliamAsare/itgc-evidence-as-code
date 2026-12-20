@@ -1,0 +1,20 @@
+[
+  {
+    "BackupPlansList": [
+      {
+        "BackupPlanArn": "arn:aws:backup:us-east-1:210987654321:backup-plan:3f1c9a7e-5b2d-4e8f-a6c1-9d0e7b4f2a18",
+        "BackupPlanId": "3f1c9a7e-5b2d-4e8f-a6c1-9d0e7b4f2a18",
+        "BackupPlanName": "finance-prod-daily",
+        "CreationDate": "2024-06-03T14:05:00+00:00",
+        "LastExecutionDate": "2026-12-19T05:03:00+00:00",
+        "VersionId": "ZjQ2NDUzOWQtNmI4Ny00YTAxLWIyZDAtYjY2YjQ3MGU2YmQ3"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "89e8e1e7503e02e1dd97963604ca357c",
+      "RetryAttempts": 0
+    }
+  }
+]

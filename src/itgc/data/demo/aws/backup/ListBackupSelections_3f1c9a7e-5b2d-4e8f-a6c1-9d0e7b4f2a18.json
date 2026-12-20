@@ -1,0 +1,26 @@
+[
+  {
+    "BackupSelectionsList": [
+      {
+        "BackupPlanId": "3f1c9a7e-5b2d-4e8f-a6c1-9d0e7b4f2a18",
+        "CreationDate": "2024-06-03T14:20:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "SelectionId": "c2a8e5f1-7d3b-4c9a-b1e6-0f4d8a2c7e95",
+        "SelectionName": "finance-databases"
+      },
+      {
+        "BackupPlanId": "3f1c9a7e-5b2d-4e8f-a6c1-9d0e7b4f2a18",
+        "CreationDate": "2026-02-02T10:15:00+00:00",
+        "IamRoleArn": "arn:aws:iam::210987654321:role/service-role/AWSBackupDefaultServiceRole",
+        "SelectionId": "e9d1b4c7-2a6f-4e8b-9c3d-5a7f1e0b8d26",
+        "SelectionName": "finance-exports"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "675846bca7b0650f3f8d7859362530e7",
+      "RetryAttempts": 0
+    }
+  }
+]

@@ -152,3 +152,41 @@ def ticket_export_integrity(
         differences=diffs,
         evidence_refs=[ev.evidence_id],
     )
+
+
+def incident_export_integrity(check_id: str, description: str, export: Sourced[list[Any]],
+                              start: date, end: date,
+                              alternative_procedures: list[str] | None = None
+                              ) -> IPECheckResult:
+    """Integrity of a client incident export: the report window covers the audit period,
+    IDs are unique, and every resolved incident has a resolution time after it opened."""
+    ev = export.evidence
+    rows = export.value
+    diffs: list[Difference] = []
+    params = ev.parameters or {}
+    frm, to = params.get("opened_from"), params.get("opened_to")
+    if frm is None or to is None:
+        diffs.append(Difference("Extract parameters", "Window not documented",
+                                "opened_from / opened_to not provided"))
+    else:
+        f, t = date.fromisoformat(str(frm)), date.fromisoformat(str(to))
+        if f > start or t < end:
+            diffs.append(Difference("Extract parameters", "Window does not cover the audit period",
+                                    f"extract {f} to {t}; period {start} to {end}"))
+    diffs += [Difference(k, "Duplicate ID", f"{n} rows")
+              for k, n in Counter(r.incident_id.upper() for r in rows).items() if n > 1]
+    for r in rows:
+        if r.status in ("Resolved", "Closed") and r.resolved_at is None:
+            diffs.append(Difference(r.incident_id, "Resolved without a resolution time",
+                                    f"status {r.status}"))
+        elif r.resolved_at is not None and r.resolved_at < r.opened_at:
+            diffs.append(Difference(r.incident_id, "Resolved before it was opened",
+                                    f"opened {r.opened_at:%Y-%m-%d %H:%M}, resolved "
+                                    f"{r.resolved_at:%Y-%m-%d %H:%M}"))
+    bad = {d.key for d in diffs if d.key != "Extract parameters"}
+    return IPECheckResult(
+        check_id=check_id, population="Incident export", check_type=CheckType.INTEGRITY,
+        description=description, source_a=f"Export rows ({ev.evidence_id})",
+        source_b=f"Report parameters and field rules ({ev.evidence_id})",
+        count_a=len(rows), count_b=len(rows), matched=len(rows) - len(bad), differences=diffs,
+        evidence_refs=[ev.evidence_id], alternative_procedures=list(alternative_procedures or []))

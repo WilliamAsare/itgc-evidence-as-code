@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 from pathlib import Path
 
+from itgc.adapters.aws_backup import AwsBackup
 from itgc.adapters.aws_cloudtrail import CloudTrailAuditLog
 from itgc.adapters.aws_iam import AwsIamDirectory, FixtureAwsTransport, LiveAwsTransport
 from itgc.adapters.aws_logging import CloudTrailConfig
@@ -13,6 +14,8 @@ from itgc.adapters.capabilities import (
     AccessRequestSource,
     AccessReviewSource,
     AuditLogSource,
+    BackupReportSource,
+    BackupService,
     ChangeTicketSource,
     CodeHost,
     DatabaseInventory,
@@ -21,6 +24,7 @@ from itgc.adapters.capabilities import (
     HRSystem,
     IdentityDirectory,
     IdentityMapSource,
+    IncidentSource,
     PrivilegedRegisterSource,
     RootUsageLogSource,
     TrailConfigSource,
@@ -28,12 +32,14 @@ from itgc.adapters.capabilities import (
 from itgc.adapters.csv_reports import (
     AccessRequestCsv,
     AccessReviewCsv,
+    BackupJobReportCsv,
     ChangeTicketCsv,
     CsvReport,
     DbAccountCsv,
     HeadcountCsv,
     HrCsv,
     IdentityMapCsv,
+    IncidentCsv,
     PrivilegedRegisterCsv,
     RootUsageLogCsv,
 )
@@ -62,6 +68,9 @@ class SourceBundle:
     databases: DatabaseInventory | None = None
     db_accounts: DbAccountSource | None = None
     trails: TrailConfigSource | None = None
+    backup: BackupService | None = None
+    backup_report: BackupReportSource | None = None
+    incidents: IncidentSource | None = None
 
     def require(self, names: tuple[str, ...], control_id: str) -> None:
         known = {f.name for f in fields(self)}
@@ -99,6 +108,8 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
     ct = _csv(cfg, s.change_tickets, store, "client/change_tickets.csv")
     ar = _csv(cfg, s.access_requests, store, "client/access_requests.csv")
     db = _csv(cfg, s.db_accounts, store, "client/db_accounts.csv")
+    bj = _csv(cfg, s.backup_job_report, store, "client/backup_job_report.csv")
+    inc = _csv(cfg, s.incidents, store, "client/incidents.csv")
     directory = AwsIamDirectory(aws, store)
     return SourceBundle(
         identity=directory,
@@ -115,4 +126,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         databases=RdsInventory(aws, store, directory.caller, cfg.aws.region),
         db_accounts=DbAccountCsv(db) if db else None,
         trails=CloudTrailConfig(aws, store, directory.caller, cfg.aws.region),
+        backup=AwsBackup(aws, store, directory.caller, cfg.aws.region),
+        backup_report=BackupJobReportCsv(bj) if bj else None,
+        incidents=IncidentCsv(inc) if inc else None,
     )

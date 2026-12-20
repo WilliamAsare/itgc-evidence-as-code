@@ -82,7 +82,8 @@ runs/<run id>/
 | 3 | AC-09 security and audit logging | Done |
 | 3 | CM-03 branch protection and deployment configuration | Done |
 | 3 | CM-04 emergency changes | Done |
-| 4 | OP-01 to OP-05 | Next |
+| 4 | OP-01 backup monitoring | Done |
+| 4 | OP-02 to OP-05 | Next |
 | 5 | See the project spec | Planned |
 
 Each control is a plugin: a folder under `src/itgc/controls/` with a
@@ -96,6 +97,11 @@ not vendors, so Entra ID or Okta can be added as adapters later.
 - **Read-only, enforced:** a botocore hook rejects any AWS operation outside a
   read-only allow-list before the request is sent. The GitHub client refuses
   anything but GET.
+- **Job history beyond the API's reach:** AWS Backup's `ListBackupJobs` returns
+  only the last 30 days. OP-01 therefore takes the period's jobs from the
+  client's retained history, such as AWS Backup Audit Manager reports. It
+  validates that history against the API's 30-day window, and against the
+  runs the backup plans scheduled.
 - **No credentials in config:** AWS auth comes from your profile or environment;
   GitHub from `GITHUB_TOKEN`. Three queries need an organization owner token:
   2FA status (AC-03), the 2FA requirement setting (AC-06), and the org audit

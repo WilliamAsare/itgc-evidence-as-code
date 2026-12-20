@@ -1,0 +1,23 @@
+{
+  "BackupPlan": {
+    "BackupPlanName": "finance-prod-daily",
+    "Rules": [
+      {
+        "CompletionWindowMinutes": 480,
+        "Lifecycle": {
+          "DeleteAfterDays": 35
+        },
+        "RuleId": "b7e4d2a9-1c6f-4a3e-8d5b-2f9c0e1a7b64",
+        "RuleName": "daily-0500-35d",
+        "ScheduleExpression": "cron(0 5 ? * * *)",
+        "ScheduleExpressionTimezone": "Etc/UTC",
+        "StartWindowMinutes": 60,
+        "TargetBackupVaultName": "finance-prod-vault"
+      }
+    ]
+  },
+  "BackupPlanArn": "arn:aws:backup:us-east-1:210987654321:backup-plan:3f1c9a7e-5b2d-4e8f-a6c1-9d0e7b4f2a18",
+  "BackupPlanId": "3f1c9a7e-5b2d-4e8f-a6c1-9d0e7b4f2a18",
+  "CreationDate": "2024-06-03T14:05:00+00:00",
+  "VersionId": "ZjQ2NDUzOWQtNmI4Ny00YTAxLWIyZDAtYjY2YjQ3MGU2YmQ3"
+}

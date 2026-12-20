@@ -62,6 +62,9 @@ class SLAConfig(_Strict):
         5, description="Business days from reviewer decision to removal of flagged access"
     )
     termination_removal_business_days: int = 1
+    backup_failure_resolution_business_days: int = Field(
+        2, description="Business days after a failed or missed backup by which the incident "
+                       "must be resolved and a backup must have succeeded (OP-01)")
     emergency_change_approval_business_days: int = Field(
         2, description="Business days after deployment by which an emergency change, or a "
                        "change deployed without approval, must be approved (CM-04)")
@@ -149,6 +152,8 @@ class SourceFiles(_Strict):
     change_tickets: Path | None = None
     access_requests: Path | None = None
     db_accounts: Path | None = None
+    backup_job_report: Path | None = None
+    incidents: Path | None = None
 
 
 class EngagementInfo(_Strict):

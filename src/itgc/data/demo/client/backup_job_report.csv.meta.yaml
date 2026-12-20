@@ -1,0 +1,12 @@
+report_name: Backup job history (AWS Backup Audit Manager daily backup job reports,
+  combined)
+source_system: AWS Backup Audit Manager report plan finance-backup-jobs, delivered
+  to s3://kestrel-backup-reports (synthetic)
+parameters:
+  report_plan: finance-backup-jobs
+  created_from: '2025-10-01'
+  created_to: '2026-12-18'
+  timezone: UTC
+generated_by: priya.osei@kestrelledger.example
+generated_at: '2026-12-18T21:05:00+00:00'
+provided_by: Priya Osei, Cloud Platform Lead (priya.osei@kestrelledger.example)

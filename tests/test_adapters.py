@@ -39,11 +39,13 @@ def test_read_only_allow_list() -> None:
     for op in ("ListUsers", "GetCredentialReport", "GenerateCredentialReport",
                "GetAccountAuthorizationDetails", "LookupEvents", "DescribeTrails",
                "GetTrailStatus", "GetEventSelectors", "ListTrails", "GetBucketPolicy",
-               "GetObjectLockConfiguration", "DescribeDBInstances", "DescribeDBParameters"):
+               "GetObjectLockConfiguration", "DescribeDBInstances", "DescribeDBParameters",
+               "ListBackupJobs", "GetBackupPlan", "GetBackupSelection"):
         assert is_read_only(op), op
     for op in ("DeleteUser", "CreateUser", "UpdateLoginProfile", "PutUserPolicy",
                "AttachRolePolicy", "TagUser", "StopLogging", "DeleteTrail",
-               "PutBucketPolicy", "DeleteObject", "ModifyDBInstance"):
+               "PutBucketPolicy", "DeleteObject", "ModifyDBInstance", "StartBackupJob",
+               "UpdateBackupPlan", "DeleteBackupVault"):
         assert not is_read_only(op), op
 
 
