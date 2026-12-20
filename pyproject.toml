@@ -39,6 +39,9 @@ packages = ["src/itgc"]
 testpaths = ["tests"]
 addopts = "-ra"
 
+[tool.coverage.run]
+source = ["itgc"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

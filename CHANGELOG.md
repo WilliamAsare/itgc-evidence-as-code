@@ -13,6 +13,9 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 - Python version badge in the README, read from `requires-python` in
   `pyproject.toml`.
+- Coverage badge in the README. CI measures test coverage on Python 3.12,
+  shows it in the run summary, and on each push to `main` publishes it to the
+  `badges` branch for the badge.
 
 ## [1.0.1] - 2026-12-20
 
