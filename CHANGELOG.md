@@ -9,6 +9,10 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-20
+
+Fixes demo results that changed depending on the day the demo was run.
+
 ### Added
 
 - Python version badge in the README, read from `requires-python` in
@@ -164,6 +168,7 @@ auditor-ready workpapers.
   also checks that the demo data regenerates unchanged and runs a full demo
   with `itgc verify`.
 
-[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/releases/tag/v1.0.0
