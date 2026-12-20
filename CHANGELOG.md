@@ -15,6 +15,17 @@ version of the tool behind a set of workpapers can always be looked up here.
   testing), setup, the checks CI runs, adding a control or framework mapping,
   demo data and the release process. Linked from the README.
 
+### Security
+
+- **Spreadsheet formula injection in workpapers (CWE-1236).** Text from client
+  reports, IAM, GitHub and tickets was written to Excel as-is, and text starting
+  with `=` was stored as a formula. A crafted value, such as an IAM user name or
+  a pull request title, could become a live formula in a workpaper, for example
+  one that sends cell contents to an outside site. Text starting with `=`, `+`,
+  `-`, `@`, a tab or a carriage return is now stored as literal text with
+  Excel's quote prefix. Workpapers from earlier versions may contain such
+  formulas.
+
 ## [1.0.2] - 2026-12-20
 
 Fixes demo results that changed depending on the day the demo was run.
