@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/WilliamAsare/itgc-evidence-as-code/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WilliamAsare/itgc-evidence-as-code/actions/workflows/ci.yml?query=branch%3Amain)
 [![Release](https://img.shields.io/github/v/release/WilliamAsare/itgc-evidence-as-code)](https://github.com/WilliamAsare/itgc-evidence-as-code/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/WilliamAsare/itgc-evidence-as-code)](LICENSE)
 
 Most "compliance automation" pulls a list of users and calls it evidence. An
 external auditor can't rely on that list until they know it is **complete and
