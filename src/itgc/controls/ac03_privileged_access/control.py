@@ -176,7 +176,7 @@ class AC03PrivilegedAccess(Control[AC03Populations]):
             owners=gh.org_owners(),
             no_2fa=gh.members_without_2fa(),
             root_activity=sources.audit_log.activity_by(
-                "root", datetime.combine(period.start, time.min, tzinfo=UTC), ctx.started_at),
+                "root", datetime.combine(period.start, time.min, tzinfo=UTC), ctx.as_of),
             register=sources.privileged_register.grants(),
             root_log=sources.root_usage_log.uses(),
             roster=sources.hr.roster(),

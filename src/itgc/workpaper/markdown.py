@@ -23,6 +23,8 @@ def write_markdown(run: RunResult, path: Path) -> Path:
         f"- **Audit period:** {cfg.period.label} ({cfg.period.start} to {cfg.period.end})",
         f"- **Run:** `{run.ctx.run_id}` ({run.ctx.mode}), started "
         f"{run.ctx.started_at.strftime('%Y-%m-%d %H:%M:%S')} UTC",
+        f"- **Data as of:** {run.ctx.as_of.strftime('%Y-%m-%d %H:%M:%S')} UTC"
+        + (" (bundled demo snapshot)" if run.ctx.data_as_of else ""),
         f"- **Manifest SHA-256:** `{run.manifest_sha256}`",
         f"- **Sampling seed:** {cfg.sampling.seed}"
         + ("; full-population testing on" if run.ctx.options.full_population else "")

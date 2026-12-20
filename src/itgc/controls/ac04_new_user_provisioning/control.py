@@ -175,7 +175,7 @@ class AC04NewUserProvisioning(Control[AC04Populations]):
                 and sources.access_requests and sources.hr and sources.identity_map)
         cfg = ctx.config
         start = datetime.combine(cfg.period.start, time.min, tzinfo=UTC)
-        end = ctx.started_at  # same window as AC-02, so the evidence is shared
+        end = ctx.as_of  # same window as AC-02, so the evidence is shared
         return AC04Populations(
             users=sources.identity.users(),
             iam_changes=sources.audit_log.identity_changes(start, end),
