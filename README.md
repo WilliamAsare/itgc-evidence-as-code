@@ -92,6 +92,10 @@ runs/<run id>/
 | 5 | SD-02 data migration and conversion | Done |
 | 5 | Framework mappings (COBIT 2019, NIST SP 800-53 Rev. 5) | Done |
 
+All of the above shipped in v1.0.0. [CHANGELOG.md](CHANGELOG.md) lists what
+changed in each release. Every run manifest records the tool version, so you
+can match a set of workpapers to its release there.
+
 ## Framework mappings
 
 Every control maps to COBIT 2019 management practices and NIST SP 800-53
