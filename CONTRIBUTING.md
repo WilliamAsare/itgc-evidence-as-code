@@ -154,7 +154,10 @@ Maintainers release from `main`:
 
 ## Reporting problems
 
-Open an issue with:
+**Security vulnerabilities:** do not open an issue. Report them privately, as
+described in [SECURITY.md](SECURITY.md).
+
+For anything else, open an issue with:
 - what you ran;
 - what you expected;
 - what happened;

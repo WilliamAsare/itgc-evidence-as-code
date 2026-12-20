@@ -14,6 +14,9 @@ version of the tool behind a set of workpapers can always be looked up here.
 - `CONTRIBUTING.md`: ground rules (read-only, no credentials, IPE before
   testing), setup, the checks CI runs, adding a control or framework mapping,
   demo data and the release process. Linked from the README.
+- `SECURITY.md`: supported versions, private reporting through GitHub, scope,
+  and how the tool protects itself. Private vulnerability reporting, Dependabot
+  alerts and Dependabot security-fix PRs are enabled on the repository.
 
 ### Security
 

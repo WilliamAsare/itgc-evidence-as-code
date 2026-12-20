@@ -150,7 +150,8 @@ not vendors, so Entra ID or Okta can be added as adapters later.
 ## Development
 
 Requires Python 3.11+. See [CONTRIBUTING.md](CONTRIBUTING.md) for the ground rules,
-how to add a control, and the release process.
+how to add a control, and the release process. To report a vulnerability, see
+[SECURITY.md](SECURITY.md).
 
 ```bash
 pip install -e ".[dev]"
