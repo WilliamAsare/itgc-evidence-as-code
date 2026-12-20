@@ -4,6 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/WilliamAsare/itgc-evidence-as-code)](https://github.com/WilliamAsare/itgc-evidence-as-code/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/WilliamAsare/itgc-evidence-as-code)](LICENSE)
 [![Python](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2FWilliamAsare%2Fitgc-evidence-as-code%2Fmain%2Fpyproject.toml)](pyproject.toml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FWilliamAsare%2Fitgc-evidence-as-code%2Fbadges%2Fcoverage.json)](https://github.com/WilliamAsare/itgc-evidence-as-code/actions/workflows/ci.yml?query=branch%3Amain)
 
 Most "compliance automation" pulls a list of users and calls it evidence. An
 external auditor can't rely on that list until they know it is **complete and
@@ -153,6 +154,7 @@ Requires Python 3.11+.
 ```bash
 pip install -e ".[dev]"
 pytest
+pytest --cov --cov-report=term-missing   # with coverage
 ruff check src tests scripts && mypy
 python scripts/generate_demo_data.py   # regenerate fixtures (byte-stable)
 ```
@@ -160,3 +162,6 @@ python scripts/generate_demo_data.py   # regenerate fixtures (byte-stable)
 CI (`.github/workflows/ci.yml`) runs ruff and mypy, pytest on Python 3.11 to 3.13,
 checks that regenerating the demo data changes nothing, and runs the demo end
 to end with `itgc verify`.
+
+On each push to `main`, CI also publishes test coverage to the `badges` branch,
+which feeds the coverage badge. The exact figures are in the run summary.

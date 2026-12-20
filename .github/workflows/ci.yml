@@ -45,7 +45,16 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: pip install -e ".[dev]"
       - name: pytest
-        run: pytest -q
+        run: pytest -q ${{ matrix.python-version == '3.12' && '--cov --cov-report=term --cov-report=json:coverage.json' || '' }}
+      - name: Coverage summary
+        if: matrix.python-version == '3.12'
+        run: python scripts/coverage_badge.py coverage.json --summary >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: matrix.python-version == '3.12'
+        with:
+          name: coverage
+          path: coverage.json
+          retention-days: 7
       - name: Demo data is reproducible
         run: |
           python scripts/generate_demo_data.py > /dev/null
@@ -55,3 +64,35 @@ jobs:
         run: |
           itgc run --demo --full-population --out "$RUNNER_TEMP/runs"
           itgc verify "$(ls -d "$RUNNER_TEMP"/runs/*/ | head -1)"
+
+  coverage-badge:
+    name: Publish coverage badge
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # pushes only to the badges branch; main is protected
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/coverage_badge.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: coverage
+      - name: Push coverage.json to the badges branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python scripts/coverage_badge.py coverage.json --endpoint > "$RUNNER_TEMP/endpoint.json"
+          cd "$RUNNER_TEMP" && git init -q badges && cd badges
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 origin badges; then git checkout -q badges; else git checkout -q --orphan badges; fi
+          cp "$RUNNER_TEMP/endpoint.json" coverage.json
+          git add coverage.json
+          if git diff --cached --quiet; then echo "Coverage unchanged."; exit 0; fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Coverage badge for ${GITHUB_SHA::7}"
+          git push -q origin badges
