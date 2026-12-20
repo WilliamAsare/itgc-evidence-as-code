@@ -16,6 +16,8 @@ version of the tool behind a set of workpapers can always be looked up here.
 - Coverage badge in the README. CI measures test coverage on Python 3.12,
   shows it in the run summary, and on each push to `main` publishes it to the
   `badges` branch for the badge.
+- Coverage floor of 95%: CI, and a local `pytest --cov`, fail if test coverage
+  drops below it (`fail_under` in `pyproject.toml`).
 
 ## [1.0.1] - 2026-12-20
 

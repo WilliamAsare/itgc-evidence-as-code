@@ -154,7 +154,7 @@ Requires Python 3.11+.
 ```bash
 pip install -e ".[dev]"
 pytest
-pytest --cov --cov-report=term-missing   # with coverage
+pytest --cov --cov-report=term-missing   # with coverage; fails below 95%
 ruff check src tests scripts && mypy
 python scripts/generate_demo_data.py   # regenerate fixtures (byte-stable)
 ```
@@ -163,5 +163,6 @@ CI (`.github/workflows/ci.yml`) runs ruff and mypy, pytest on Python 3.11 to 3.1
 checks that regenerating the demo data changes nothing, and runs the demo end
 to end with `itgc verify`.
 
-On each push to `main`, CI also publishes test coverage to the `badges` branch,
+CI fails if test coverage drops below 95% (`fail_under` in `pyproject.toml`).
+On each push to `main`, it also publishes test coverage to the `badges` branch,
 which feeds the coverage badge. The exact figures are in the run summary.

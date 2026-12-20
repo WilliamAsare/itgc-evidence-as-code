@@ -42,6 +42,9 @@ addopts = "-ra"
 [tool.coverage.run]
 source = ["itgc"]
 
+[tool.coverage.report]
+fail_under = 95  # CI fails below this (Python 3.12 job); local pytest --cov too
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
