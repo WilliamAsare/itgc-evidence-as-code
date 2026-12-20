@@ -9,6 +9,11 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-20
+
+Security release: fixes spreadsheet formula injection in workpapers. Upgrade
+from any earlier version.
+
 ### Added
 
 - `CONTRIBUTING.md`: ground rules (read-only, no credentials, IPE before
@@ -188,7 +193,8 @@ auditor-ready workpapers.
   also checks that the demo data regenerates unchanged and runs a full demo
   with `itgc verify`.
 
-[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/releases/tag/v1.0.0
