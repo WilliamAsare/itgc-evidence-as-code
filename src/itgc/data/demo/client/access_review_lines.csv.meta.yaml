@@ -1,0 +1,12 @@
+report_name: Access certification campaigns - line-item decisions
+source_system: ServiceNow GRC - Access Certification (synthetic)
+parameters:
+  campaigns:
+  - UAR-FY26-Q1
+  - UAR-FY26-Q2
+  - UAR-FY26-Q3
+  - UAR-FY26-Q4
+  scope: AWS production account 210987654321
+generated_by: marcus.okafor@kestrelledger.example
+generated_at: '2026-12-18T19:45:00+00:00'
+provided_by: Marcus Okafor, IT Manager (marcus.okafor@kestrelledger.example)

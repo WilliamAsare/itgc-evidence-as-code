@@ -1,0 +1,11 @@
+report_name: Privileged access register
+source_system: IT security register, SharePoint list (synthetic)
+parameters:
+  as_of_date: '2026-12-18'
+  systems:
+  - AWS production
+  - GitHub
+  - Production databases
+generated_by: lena.fischer@kestrelledger.example
+generated_at: '2026-12-18T18:00:00+00:00'
+provided_by: Lena Fischer, Security Lead (lena.fischer@kestrelledger.example)

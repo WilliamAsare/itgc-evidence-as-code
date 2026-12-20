@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-18T14:32:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2026-07-18T14:32:00Z",
+          "name": "esantos-data"
+        },
+        "message": "WIP CHG-2053: Add audit fields to vendor master"
+      },
+      "committer": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "64f81ef192df05a93e47576a034129433cbaf4c9"
+        }
+      ],
+      "sha": "a3a5a2efa89e9397980d2e1b0a52eb68b870842a"
+    },
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-19T09:32:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2026-07-19T09:32:00Z",
+          "name": "esantos-data"
+        },
+        "message": "CHG-2053: Add audit fields to vendor master"
+      },
+      "committer": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "a3a5a2efa89e9397980d2e1b0a52eb68b870842a"
+        }
+      ],
+      "sha": "a2d8e1383a41e8a53e725a3be52c9a00689b3a69"
+    }
+  ]
+]

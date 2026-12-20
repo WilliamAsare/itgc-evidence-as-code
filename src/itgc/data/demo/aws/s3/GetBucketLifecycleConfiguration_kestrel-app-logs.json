@@ -1,0 +1,14 @@
+{
+  "Rules": [
+    {
+      "Expiration": {
+        "Days": 30
+      },
+      "Filter": {
+        "Prefix": ""
+      },
+      "ID": "expire-30",
+      "Status": "Enabled"
+    }
+  ]
+}

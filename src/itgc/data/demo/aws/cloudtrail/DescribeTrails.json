@@ -1,0 +1,31 @@
+{
+  "trailList": [
+    {
+      "CloudWatchLogsLogGroupArn": "arn:aws:logs:us-east-1:210987654321:log-group:cloudtrail-security:*",
+      "HasCustomEventSelectors": false,
+      "HasInsightSelectors": false,
+      "HomeRegion": "us-east-1",
+      "IncludeGlobalServiceEvents": true,
+      "IsMultiRegionTrail": true,
+      "IsOrganizationTrail": false,
+      "KmsKeyId": "arn:aws:kms:us-east-1:210987654321:key/0f3c9a52-7d1e-4b8a-9c11-5e2d6f7a8b90",
+      "LogFileValidationEnabled": true,
+      "Name": "org-security-trail",
+      "S3BucketName": "kestrel-cloudtrail-logs",
+      "S3KeyPrefix": "security",
+      "TrailARN": "arn:aws:cloudtrail:us-east-1:210987654321:trail/org-security-trail"
+    },
+    {
+      "HasCustomEventSelectors": true,
+      "HasInsightSelectors": false,
+      "HomeRegion": "us-east-1",
+      "IncludeGlobalServiceEvents": false,
+      "IsMultiRegionTrail": false,
+      "IsOrganizationTrail": false,
+      "LogFileValidationEnabled": false,
+      "Name": "ledger-api-data-events",
+      "S3BucketName": "kestrel-app-logs",
+      "TrailARN": "arn:aws:cloudtrail:us-east-1:210987654321:trail/ledger-api-data-events"
+    }
+  ]
+}

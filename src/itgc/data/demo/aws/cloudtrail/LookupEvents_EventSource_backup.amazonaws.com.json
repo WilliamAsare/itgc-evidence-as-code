@@ -1,0 +1,32 @@
+[
+  {
+    "Events": [
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"14f4ca6d-ffd4-033b-3f72-14f15675232d\",\"eventName\":\"ListBackupJobs\",\"eventSource\":\"backup.amazonaws.com\",\"eventTime\":\"2026-12-19T15:30:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{},\"sourceIPAddress\":\"203.0.113.21\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/ITGC-Audit-ReadOnly\",\"type\":\"IAMUser\",\"userName\":\"ITGC-Audit-ReadOnly\"}}",
+        "EventId": "14f4ca6d-ffd4-033b-3f72-14f15675232d",
+        "EventName": "ListBackupJobs",
+        "EventSource": "backup.amazonaws.com",
+        "EventTime": "2026-12-19T15:30:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "ITGC-Audit-ReadOnly"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"a0933f9a-2a88-2156-184f-d1c0ff12d14c\",\"eventName\":\"CreateBackupSelection\",\"eventSource\":\"backup.amazonaws.com\",\"eventTime\":\"2026-02-02T10:15:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"backupPlanId\":\"3f1c9a7e-5b2d-4e8f-a6c1-9d0e7b4f2a18\",\"backupSelection\":{\"selectionName\":\"finance-exports\"}},\"sourceIPAddress\":\"203.0.113.161\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/p.osei\",\"type\":\"IAMUser\",\"userName\":\"p.osei\"}}",
+        "EventId": "a0933f9a-2a88-2156-184f-d1c0ff12d14c",
+        "EventName": "CreateBackupSelection",
+        "EventSource": "backup.amazonaws.com",
+        "EventTime": "2026-02-02T10:15:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [],
+        "Username": "p.osei"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "f86aa0592fe198b2a1932a7d4e41a1e4",
+      "RetryAttempts": 0
+    }
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "12bbda173e164cb7a395241ac90cb3d1",
+      "RetryAttempts": 0
+    },
+    "Rules": [
+      {
+        "Arn": "arn:aws:events:us-east-1:210987654321:rule/ar-invoice-sync",
+        "Description": "Invoice sync from the billing platform to accounts receivable",
+        "EventBusName": "default",
+        "Name": "ar-invoice-sync",
+        "ScheduleExpression": "cron(0 6-20/2 ? * MON-FRI *)",
+        "State": "ENABLED"
+      },
+      {
+        "Arn": "arn:aws:events:us-east-1:210987654321:rule/gl-nightly-close",
+        "Description": "Nightly general ledger batch: subledger postings and FX revaluation",
+        "EventBusName": "default",
+        "Name": "gl-nightly-close",
+        "ScheduleExpression": "cron(30 2 * * ? *)",
+        "State": "ENABLED"
+      },
+      {
+        "Arn": "arn:aws:events:us-east-1:210987654321:rule/guardduty-findings-to-sns",
+        "Description": "Route GuardDuty findings to the security topic",
+        "EventBusName": "default",
+        "EventPattern": "{\"source\":[\"aws.guardduty\"]}",
+        "Name": "guardduty-findings-to-sns",
+        "State": "ENABLED"
+      },
+      {
+        "Arn": "arn:aws:events:us-east-1:210987654321:rule/month-end-accruals",
+        "Description": "Month-end accrual postings",
+        "EventBusName": "default",
+        "Name": "month-end-accruals",
+        "ScheduleExpression": "cron(0 6 1 * ? *)",
+        "State": "ENABLED"
+      }
+    ]
+  }
+]

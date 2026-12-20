@@ -1,0 +1,222 @@
+# Mapping of the ITGC catalog to NIST SP 800-53 Rev. 5 controls and control enhancements.
+#
+# catalog:  every control referenced below, with its title. Titles follow NIST SP 800-53
+#           Rev. 5 (September 2020, including updates as of 2020-12-10).
+# mappings: control ID -> NIST controls. strength is Direct when the NIST control's purpose is
+#           what the ITGC control tests, Partial when it covers only part of it.
+#
+# SP 800-53 has no control dedicated to batch job monitoring or data migration
+# reconciliation, so OP-03 and SD-02 map only partially.
+
+framework: NIST SP 800-53 Rev. 5
+short_name: NIST 800-53
+publisher: National Institute of Standards and Technology
+version: Rev. 5
+reference: "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+level: Control or control enhancement
+
+catalog:
+  AC-2: Account Management
+  AC-2(3): Disable Accounts
+  AC-2(7): Privileged User Accounts
+  AC-2(9): Restrictions on Use of Shared and Group Accounts
+  AC-5: Separation of Duties
+  AC-6: Least Privilege
+  AC-6(5): Privileged Accounts
+  AC-6(7): Review of User Privileges
+  AU-2: Event Logging
+  AU-9: Protection of Audit Information
+  AU-9(3): Cryptographic Protection
+  AU-11: Audit Record Retention
+  AU-12: Audit Record Generation
+  CM-3: Configuration Change Control
+  CM-3(2): Testing, Validation, and Documentation of Changes
+  CM-5: Access Restrictions for Change
+  CM-5(4): Dual Authorization
+  CM-6: Configuration Settings
+  CP-4: Contingency Plan Testing
+  CP-9: System Backup
+  CP-9(1): Testing for Reliability and Integrity
+  CP-10: System Recovery and Reconstitution
+  IA-2(1): Multi-factor Authentication to Privileged Accounts
+  IA-2(2): Multi-factor Authentication to Non-privileged Accounts
+  IA-5: Authenticator Management
+  IA-5(1): Password-based Authentication
+  IA-9: Service Identification and Authentication
+  IR-4: Incident Handling
+  IR-5: Incident Monitoring
+  PS-4: Personnel Termination
+  SA-3: System Development Life Cycle
+  SA-11: Developer Testing and Evaluation
+  SI-4: System Monitoring
+  SI-7: Software, Firmware, and Information Integrity
+  SI-10: Information Input Validation
+
+mappings:
+  AC-01:
+    - id: AC-2
+      strength: Direct
+      rationale: Accounts are reviewed for compliance with account management requirements.
+    - id: AC-6(7)
+      strength: Direct
+      rationale: Privileges are reviewed periodically and reassigned or removed when inappropriate.
+  AC-02:
+    - id: PS-4
+      strength: Direct
+      rationale: System access is disabled within the defined time period after termination.
+    - id: AC-2(3)
+      strength: Direct
+      rationale: Accounts of terminated users are disabled and show no later activity.
+  AC-03:
+    - id: AC-6(5)
+      strength: Direct
+      rationale: Privileged accounts are restricted to designated, justified personnel.
+    - id: AC-2(7)
+      strength: Partial
+      rationale: Privileged user accounts are identified and monitored; root is not used routinely.
+    - id: IA-2(1)
+      strength: Direct
+      rationale: Privileged accounts, including root, require multi-factor authentication.
+  AC-04:
+    - id: AC-2
+      strength: Direct
+      rationale: Account creation requires approval by the appropriate personnel first.
+    - id: AC-6
+      strength: Partial
+      rationale: Access granted matches the access approved, and no more.
+  AC-05:
+    - id: AC-2(9)
+      strength: Direct
+      rationale: Shared and generic accounts are owned and restricted.
+    - id: IA-5
+      strength: Direct
+      rationale: Access keys are rotated within the policy age, and unused keys are disabled.
+    - id: IA-9
+      strength: Partial
+      rationale: Service accounts authenticate with keys, not interactive logins.
+  AC-06:
+    - id: IA-5(1)
+      strength: Direct
+      rationale: The password policy sets length, complexity and rotation.
+    - id: IA-2(1)
+      strength: Partial
+      rationale: MFA is enforced for privileged access.
+    - id: IA-2(2)
+      strength: Partial
+      rationale: GitHub organization members must use two-factor authentication.
+  AC-07:
+    - id: AC-6(5)
+      strength: Direct
+      rationale: Write and admin access to production databases is restricted to justified users.
+    - id: AC-2(9)
+      strength: Partial
+      rationale: Database access is not shared.
+    - id: AU-12
+      strength: Partial
+      rationale: Activity of privileged database users is logged.
+  AC-08:
+    - id: AC-2
+      strength: Partial
+      rationale: The account review covers every account the system lists.
+    - id: AC-6(7)
+      strength: Partial
+      rationale: The review of privileges is complete, with no accounts dropped unexplained.
+  AC-09:
+    - id: AU-2
+      strength: Direct
+      rationale: CloudTrail logs security-relevant events in every region.
+    - id: AU-12
+      strength: Direct
+      rationale: Audit records are generated for account activity.
+    - id: AU-9
+      strength: Direct
+      rationale: Log storage is protected from deletion and modification.
+    - id: AU-9(3)
+      strength: Partial
+      rationale: Log file validation detects changes to log files.
+    - id: AU-11
+      strength: Direct
+      rationale: Logs are retained for the period the policy requires.
+  CM-01:
+    - id: CM-3
+      strength: Direct
+      rationale: Changes to production are approved and documented before deployment.
+    - id: CM-3(2)
+      strength: Direct
+      rationale: Changes are tested before they are deployed to production.
+  CM-02:
+    - id: AC-5
+      strength: Direct
+      rationale: Authors of changes cannot approve or merge their own changes.
+    - id: CM-5(4)
+      strength: Partial
+      rationale: Each change needs an independent approval in addition to its author.
+  CM-03:
+    - id: CM-5
+      strength: Direct
+      rationale: Branch protection restricts who can change production code, and how.
+    - id: CM-6
+      strength: Partial
+      rationale: Repository protection settings are configured and enforced for admins too.
+    - id: CM-5(4)
+      strength: Partial
+      rationale: Required reviews make each merge need a second person.
+  CM-04:
+    - id: CM-3
+      strength: Direct
+      rationale: Emergency changes are approved retrospectively and their reason is documented.
+  OP-01:
+    - id: CP-9
+      strength: Direct
+      rationale: Backups are performed as scheduled, and failures are resolved.
+  OP-02:
+    - id: CP-9(1)
+      strength: Direct
+      rationale: Backups are tested for reliability and integrity by restoring them.
+    - id: CP-4
+      strength: Partial
+      rationale: Restore tests are part of testing recovery capability.
+    - id: CP-10
+      strength: Partial
+      rationale: Restores show the system can be recovered.
+  OP-03:
+    - id: SI-4
+      strength: Partial
+      rationale: Scheduled jobs are monitored and failures are detected.
+    - id: IR-4
+      strength: Partial
+      rationale: Job failures are raised as incidents and resolved within the SLA.
+  OP-04:
+    - id: CM-3
+      strength: Direct
+      rationale: Changes to job schedules are approved before they are made.
+    - id: AC-5
+      strength: Partial
+      rationale: Schedule changes are approved by someone other than the person making them.
+  OP-05:
+    - id: IR-4
+      strength: Direct
+      rationale: Incidents are handled and resolved, with root cause for high priority.
+    - id: IR-5
+      strength: Direct
+      rationale: Incidents are tracked and documented from logging to closure.
+  SD-01:
+    - id: SA-3
+      strength: Direct
+      rationale: New systems and major releases follow a life cycle with acceptance and approval.
+    - id: SA-11
+      strength: Partial
+      rationale: Releases are tested, with user acceptance signed off by the business.
+    - id: CM-3
+      strength: Partial
+      rationale: Go-live is approved before the release reaches production.
+  SD-02:
+    - id: SI-7
+      strength: Partial
+      rationale: Hash totals detect unauthorized changes to migrated information.
+    - id: SI-10
+      strength: Partial
+      rationale: Record counts and control totals validate the data loaded into the target.
+    - id: SA-3
+      strength: Partial
+      rationale: Data conversion is reconciled and signed off as part of the system life cycle.

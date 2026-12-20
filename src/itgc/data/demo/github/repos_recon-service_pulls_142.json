@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2056\n\nTesting: CI suites.",
+    "closed_at": "2026-09-11T17:23:00Z",
+    "created_at": "2026-09-09T17:23:00Z",
+    "head": {
+      "ref": "feature/chg-2056",
+      "sha": "afd4b686e0dff8dc4532b4db5167c97df567022f"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/142",
+    "merge_commit_sha": "bb61b29c1bcba689548242432ffcc0eeec8fd676",
+    "merged": true,
+    "merged_at": "2026-09-11T17:23:00Z",
+    "merged_by": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    },
+    "number": 142,
+    "state": "closed",
+    "title": "CHG-2056: Add period lock check to manual journals",
+    "user": {
+      "id": 251020403,
+      "login": "mhaddad",
+      "type": "User"
+    }
+  }
+]

@@ -1,0 +1,11 @@
+report_name: Change requests, all statuses
+source_system: IT service management tool, CHG project (synthetic)
+parameters:
+  project: CHG
+  created_from: '2025-07-01'
+  created_to: '2026-12-18'
+  statuses: all
+  timezone: UTC
+generated_by: marcus.okafor@kestrelledger.example
+generated_at: '2026-12-18T20:10:00+00:00'
+provided_by: Marcus Okafor, IT Manager (marcus.okafor@kestrelledger.example)

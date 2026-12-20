@@ -1,0 +1,102 @@
+control_id: OP-05
+title: Incident and problem management
+domain: Computer operations
+objective: >-
+  IT incidents affecting financial systems are logged, prioritized and assigned, resolved
+  within the time set for their priority, and high-priority incidents have their root cause
+  documented so that the problem can be prevented from recurring.
+risk: >-
+  Incidents affecting financial systems are not tracked or resolved in time, or recur
+  because their cause is not addressed, so financial processing is disrupted and data is
+  lost, delayed or corrupted.
+frequency: recurring
+nature: IT-dependent manual
+control_type: Detective
+key_control: true
+control_owner: IT Operations Manager
+tested_in_full: false
+
+population:
+  description: >-
+    Every incident opened in the audit period on a system classified as financial in the
+    incident policy (every incident if no classification is configured), excluding
+    incidents cancelled as duplicates or false alarms.
+  sources:
+    - "Incident export (client-provided), all categories and statuses"
+    - "Incident policy in the run configuration: resolution times by priority, priorities needing a root cause, system classification"
+  sampling_unit: Incident
+  scope_exclusions:
+    - >-
+      Incidents on systems agreed with management as not affecting financial reporting
+      (listed in the run configuration and on the Population tab).
+    - >-
+      Whether the priority given matches the incident's impact is a judgment; it is
+      inspected for selected items but not tested automatically.
+
+test_procedures:
+  - >-
+    Validated the incident export (period covered, unique IDs, resolution times) and the
+    continuity of its incident numbers, and classified every incident by system
+    (see IPE Validation).
+  - >-
+    For each selected incident, inspected the priority, assignee and system recorded.
+  - >-
+    Compared the resolution time to the time set for the incident's priority, using the
+    business calendar, and treated incidents still open at extraction as unresolved.
+  - >-
+    For high-priority incidents, inspected the documented root cause.
+
+attributes:
+  - id: A
+    name: Logged and prioritized
+    description: The incident was recorded with a priority, the system affected and an assignee.
+    criteria: Priority, system and assignee are all recorded.
+    procedure: Inspect the incident record.
+    automated: true
+  - id: B
+    name: Resolved within SLA
+    description: The incident was resolved within the time set for its priority.
+    criteria: >-
+      Business days from opening to resolution do not exceed the resolution time for the
+      priority (default P1 1, P2 3, P3 5, P4 10); an incident still open at extraction is
+      measured to the extraction date.
+    procedure: Compare the opening and resolution times using the business calendar.
+    automated: true
+  - id: C
+    name: Root cause documented
+    description: High-priority incidents have their root cause documented.
+    criteria: Incidents of the configured priorities (default P1 and P2) record a root cause.
+    procedure: Inspect the root cause recorded on the incident.
+    automated: true
+
+ipe_checks:
+  - id: IPE-OP05-01
+    type: Integrity
+    description: >-
+      The incident export covers the audit period, incident IDs are unique, and every
+      resolved incident has a resolution time after it opened.
+    alternative_procedures:
+      - Rerun the incident report with the control owner and agree it to the export provided.
+  - id: IPE-OP05-02
+    type: Completeness
+    description: >-
+      Incident numbers in the export run without gaps from the first to the last, so no
+      incident has been deleted or left out of the report.
+    alternative_procedures:
+      - >-
+        Inspect the ticketing tool's audit log for the missing numbers, or obtain the
+        vendor's explanation of how numbers are assigned.
+  - id: IPE-OP05-03
+    type: Completeness
+    description: >-
+      Every incident opened in the period is either in the population, on a system agreed as
+      not affecting financial reporting, or cancelled; no system is left unclassified.
+    alternative_procedures:
+      - >-
+        Classify the unlisted systems with the control owner and add their incidents to the
+        population where they support financial reporting.
+
+deviation_effect: >-
+  An incident affecting a financial system was not prioritized and tracked, not resolved in
+  time, or its cause was not identified, so disruption to financial processing could last
+  longer or recur.

@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-10-03T14:00:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2025-10-03T14:00:00Z",
+          "name": "esantos-data"
+        },
+        "message": "WIP CHG-2037: Validate currency codes on import"
+      },
+      "committer": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "64f81ef192df05a93e47576a034129433cbaf4c9"
+        }
+      ],
+      "sha": "2d7bf475ebef68969d740726757b76ff81a11525"
+    },
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-10-04T09:00:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2025-10-04T09:00:00Z",
+          "name": "esantos-data"
+        },
+        "message": "CHG-2037: Validate currency codes on import"
+      },
+      "committer": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "2d7bf475ebef68969d740726757b76ff81a11525"
+        }
+      ],
+      "sha": "7197dab2bad3aea6c9d9e8e2656ed53e18abfcb6"
+    }
+  ]
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2013\n\nTesting: CI suites.",
+    "closed_at": "2026-02-02T17:07:00Z",
+    "created_at": "2026-01-31T17:07:00Z",
+    "head": {
+      "ref": "feature/chg-2013",
+      "sha": "b3f00f1e8a950b24c32003e02d25cb383c532c50"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/423",
+    "merge_commit_sha": "65495f20d40c30fc682e34062983c24c0d8e5700",
+    "merged": true,
+    "merged_at": "2026-02-02T17:07:00Z",
+    "merged_by": {
+      "id": 161788446,
+      "login": "dibrahim",
+      "type": "User"
+    },
+    "number": 423,
+    "state": "closed",
+    "title": "CHG-2013: Cache chart of accounts lookups",
+    "user": {
+      "id": 123344465,
+      "login": "abrooks-kl",
+      "type": "User"
+    }
+  }
+]

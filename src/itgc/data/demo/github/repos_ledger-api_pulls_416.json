@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2007\n\nTesting: CI suites.",
+    "closed_at": "2025-11-17T14:08:00Z",
+    "created_at": "2025-11-15T14:08:00Z",
+    "head": {
+      "ref": "feature/chg-2007",
+      "sha": "1c027e3846faa0ede79c570b7dc2384e3f412d90"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/416",
+    "merge_commit_sha": "da87a9074b5cb1677c12d117870c55d5f2ca98e8",
+    "merged": true,
+    "merged_at": "2025-11-17T14:08:00Z",
+    "merged_by": {
+      "id": 251020403,
+      "login": "mhaddad",
+      "type": "User"
+    },
+    "number": 416,
+    "state": "closed",
+    "title": "CHG-2007: Paginate trial balance export",
+    "user": {
+      "id": 85064910,
+      "login": "fnakamura",
+      "type": "User"
+    }
+  }
+]

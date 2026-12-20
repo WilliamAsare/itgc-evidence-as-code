@@ -1,0 +1,104 @@
+control_id: CM-02
+title: Segregation of duties in change management
+domain: Program changes
+objective: >-
+  No developer can both approve and deploy their own change: every change to production
+  is approved by someone who did not write it, and is merged by someone other than its
+  author.
+risk: >-
+  A single individual introduces and deploys an unauthorized or erroneous change to a
+  financially significant application without independent review.
+frequency: recurring
+nature: Automated
+control_type: Preventive
+key_control: true
+control_owner: Director of Engineering
+tested_in_full: false
+
+population:
+  description: >-
+    Every change that reached the production branch of an in-scope repository during the
+    audit period: pull requests merged into the production branch and commits pushed to it
+    without a pull request. This is the same population as CM-01, built from the branch
+    history and sampled independently.
+  sources:
+    - "GitHub: GET /repos/{org}/{repo}/pulls (state=closed) and /commits (production branch)"
+    - "GitHub: GET /repos/{org}/{repo}/pulls/{number} (merged_by), /reviews and /commits"
+    - "HR identity correlation register (links GitHub logins to people)"
+  sampling_unit: Change merged or pushed to the production branch
+  scope_exclusions:
+    - >-
+      Authors are the pull request author and every author of a commit in the pull request,
+      compared as people through the identity correlation register where a login is linked
+      to an employee. A reviewer who pushed code to the pull request is an author.
+    - >-
+      Each reviewer's latest review state counts (a later "changes requested" or a dismissal
+      cancels an approval). The pull request commit listing is limited by GitHub to 250
+      commits.
+
+test_procedures:
+  - >-
+    Built the change population from the production branch history and validated the
+    pull request data used for testing (see IPE Validation).
+  - >-
+    For each selected change, compared the people who approved the pull request to the
+    people who authored it (pull request author and commit authors).
+  - For each selected change, compared the person who merged it to its authors.
+  - >-
+    For each selected change, identified approvals by non-authors submitted before the
+    merge on the final commit (the pull request head).
+
+attributes:
+  - id: A
+    name: Author is not an approver
+    description: Nobody who wrote the change approved it.
+    criteria: >-
+      No reviewer whose latest review is an approval is the pull request author or an author
+      of a commit in the pull request.
+    procedure: Compare approvers to the pull request author and commit authors.
+    automated: true
+  - id: B
+    name: Author is not the merger
+    description: The change was deployed by someone other than its author.
+    criteria: >-
+      The user who merged the pull request (merged_by) is not one of its authors. A commit
+      pushed directly to the production branch is deployed by its author and fails.
+    procedure: Compare merged_by (or the pusher) to the authors.
+    automated: true
+  - id: C
+    name: At least one independent approval
+    description: Someone other than the authors approved the final change before deployment.
+    criteria: >-
+      At least one reviewer who is not an author has an approval as their latest review,
+      submitted before the merge, on the pull request's final commit.
+    procedure: Inspect reviews for an independent approval of the head commit before the merge.
+    automated: true
+
+ipe_checks:
+  - id: IPE-CM02-01
+    type: Completeness
+    description: >-
+      Per repository, commits on the production branch in the period reconcile to merged
+      pull requests; every commit is either a pull request merge or is added to the
+      population as a direct push.
+    alternative_procedures:
+      - Clone the repository and list first-parent history of the production branch (git log --first-parent) for the period, then reperform the reconciliation.
+  - id: IPE-CM02-02
+    type: Accuracy
+    description: >-
+      Per repository, the merge time, merge commit and head commit of every merged pull
+      request agree between the pull request list and the individual pull request records
+      that supply merged_by.
+    alternative_procedures:
+      - Inspect the differing pull requests in GitHub with the control owner and reperform the tests on the corrected data.
+  - id: IPE-CM02-03
+    type: Integrity
+    description: >-
+      Per repository, every merged pull request's commit listing ends at its head commit,
+      so the commit authors used to identify authors are complete.
+    alternative_procedures:
+      - Clone the repository and list the pull request's commits (git log base..head) to identify all authors, then reperform.
+
+deviation_effect: >-
+  A change may have been approved or deployed by its own author, so it reached production
+  without independent review.

@@ -1,0 +1,67 @@
+[
+  {
+    "Events": [
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"affedddd-ee8e-d19b-e539-26e55c9720ae\",\"eventName\":\"DescribeTrails\",\"eventSource\":\"cloudtrail.amazonaws.com\",\"eventTime\":\"2026-12-19T15:30:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"includeShadowTrails\":true},\"sourceIPAddress\":\"203.0.113.176\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/ITGC-Audit-ReadOnly\",\"type\":\"IAMUser\",\"userName\":\"ITGC-Audit-ReadOnly\"}}",
+        "EventId": "affedddd-ee8e-d19b-e539-26e55c9720ae",
+        "EventName": "DescribeTrails",
+        "EventSource": "cloudtrail.amazonaws.com",
+        "EventTime": "2026-12-19T15:30:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "ITGC-Audit-ReadOnly"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"6121ace6-5d70-ca99-f0b3-1e20dcd619ac\",\"eventName\":\"PutEventSelectors\",\"eventSource\":\"cloudtrail.amazonaws.com\",\"eventTime\":\"2026-06-01T14:00:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"trailName\":\"arn:aws:cloudtrail:us-east-1:210987654321:trail/ledger-api-data-events\"},\"sourceIPAddress\":\"203.0.113.98\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/w.chen\",\"type\":\"IAMUser\",\"userName\":\"w.chen\"}}",
+        "EventId": "6121ace6-5d70-ca99-f0b3-1e20dcd619ac",
+        "EventName": "PutEventSelectors",
+        "EventSource": "cloudtrail.amazonaws.com",
+        "EventTime": "2026-06-01T14:00:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "arn:aws:cloudtrail:us-east-1:210987654321:trail/ledger-api-data-events",
+            "ResourceType": "AWS::CloudTrail::Trail"
+          }
+        ],
+        "Username": "w.chen"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"71dfe3a4-b9e8-1549-e1ca-30720aeb1882\",\"eventName\":\"StartLogging\",\"eventSource\":\"cloudtrail.amazonaws.com\",\"eventTime\":\"2026-03-14T09:45:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"name\":\"arn:aws:cloudtrail:us-east-1:210987654321:trail/org-security-trail\"},\"sourceIPAddress\":\"203.0.113.114\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/p.osei\",\"type\":\"IAMUser\",\"userName\":\"p.osei\"}}",
+        "EventId": "71dfe3a4-b9e8-1549-e1ca-30720aeb1882",
+        "EventName": "StartLogging",
+        "EventSource": "cloudtrail.amazonaws.com",
+        "EventTime": "2026-03-14T09:45:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "arn:aws:cloudtrail:us-east-1:210987654321:trail/org-security-trail",
+            "ResourceType": "AWS::CloudTrail::Trail"
+          }
+        ],
+        "Username": "p.osei"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"93a4f8dd-bc88-56e3-567b-5f92fe845302\",\"eventName\":\"StopLogging\",\"eventSource\":\"cloudtrail.amazonaws.com\",\"eventTime\":\"2026-03-14T02:10:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"name\":\"arn:aws:cloudtrail:us-east-1:210987654321:trail/org-security-trail\"},\"sourceIPAddress\":\"203.0.113.148\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/p.osei\",\"type\":\"IAMUser\",\"userName\":\"p.osei\"}}",
+        "EventId": "93a4f8dd-bc88-56e3-567b-5f92fe845302",
+        "EventName": "StopLogging",
+        "EventSource": "cloudtrail.amazonaws.com",
+        "EventTime": "2026-03-14T02:10:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "arn:aws:cloudtrail:us-east-1:210987654321:trail/org-security-trail",
+            "ResourceType": "AWS::CloudTrail::Trail"
+          }
+        ],
+        "Username": "p.osei"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "52e7a9ab71264f5f53c97ca782cac6ba",
+      "RetryAttempts": 0
+    }
+  }
+]

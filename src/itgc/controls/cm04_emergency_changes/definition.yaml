@@ -1,0 +1,97 @@
+control_id: CM-04
+title: Emergency changes
+domain: Program changes
+objective: >-
+  Changes deployed to production without prior approval, whether declared emergencies or
+  changes that bypassed review, have a documented reason and are approved after the fact
+  within the defined time.
+risk: >-
+  The emergency route, or a bypass of review, is used to deploy unauthorized changes to
+  financially significant applications without detection or later review.
+frequency: recurring
+nature: IT-dependent manual
+control_type: Detective
+key_control: true
+control_owner: Director of Engineering
+tested_in_full: false
+
+population:
+  description: >-
+    Every change to the production branch of an in-scope repository during the audit
+    period (the CM-01 population) that either references a change ticket classified as
+    Emergency, or reached the branch without an approving review from someone other than
+    its author before the merge. Direct pushes are always included.
+  sources:
+    - "GitHub: GET /repos/{org}/{repo}/pulls and /commits (the CM-01 change population)"
+    - "GitHub: GET /repos/{org}/{repo}/pulls/{number}/reviews"
+    - "Change ticket export (client-provided), including change type and emergency reason"
+    - "HR worker roster and identity correlation register (client-provided)"
+  sampling_unit: Emergency change or change deployed without prior approval
+  scope_exclusions:
+    - >-
+      Changes with an approving review before the merge that were reviewed on an earlier
+      commit are tested under CM-02 (attribute C), not here.
+    - >-
+      Infrastructure changes made outside the repositories are not in this population.
+
+test_procedures:
+  - >-
+    Built the change population from the production branch history (see CM-01) and selected
+    changes with an Emergency ticket or without an approving review by someone other than
+    the author before the merge.
+  - >-
+    Agreed the emergency tickets in the change ticket export to the population, so emergency
+    changes cannot be missed because their pull request was reviewed (see IPE Validation).
+  - >-
+    For each selected change, inspected the change ticket for an approval by someone other
+    than the author within the SLA after deployment, and for a documented emergency reason.
+
+attributes:
+  - id: A
+    name: Retrospective approval within SLA
+    description: The change was approved, at the latest within the SLA after deployment.
+    criteria: >-
+      The referenced change ticket is approved, not by the change author, no later than the
+      configured number of business days after the merge (default 2).
+    procedure: >-
+      Compare the ticket approval date to the merge date using the business calendar, and the
+      approver to the author.
+    automated: true
+  - id: B
+    name: Reason documented
+    description: The reason for bypassing prior approval is documented.
+    criteria: >-
+      The change ticket is classified as Emergency and records why the change could not wait
+      for approval.
+    procedure: Inspect the ticket's change type and emergency reason.
+    automated: true
+
+ipe_checks:
+  - id: IPE-CM04-01
+    type: Completeness
+    description: >-
+      Commits on the production branch in the period agree to the merge commits of pull
+      requests merged in the period; direct pushes are added to the change population.
+    alternative_procedures:
+      - Obtain the deployment log for the period and agree it to the change population.
+  - id: IPE-CM04-02
+    type: Completeness
+    description: >-
+      Every Emergency ticket for an in-scope repository created in the period is linked to a
+      change in the population, and every Emergency ticket the population references is in
+      the export.
+    alternative_procedures:
+      - >-
+        Inquire of the change manager about each unmatched emergency ticket and inspect the
+        deployment it relates to.
+  - id: IPE-CM04-03
+    type: Integrity
+    description: >-
+      The change ticket export covers the audit period, ticket IDs are unique, and every
+      approval has both an approver and a time.
+    alternative_procedures:
+      - Rerun the ticket report with the control owner and agree it to the export provided.
+
+deviation_effect: >-
+  A change reached production without approval and was not authorized or justified
+  afterwards, so an unauthorized change could go undetected.

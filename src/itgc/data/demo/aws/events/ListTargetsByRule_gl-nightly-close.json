@@ -1,0 +1,17 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "d66e3ef3c419e5e77d4a96359bb843ed",
+      "RetryAttempts": 0
+    },
+    "Targets": [
+      {
+        "Arn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "Id": "gl-nightly-batch-target",
+        "RoleArn": "arn:aws:iam::210987654321:role/eventbridge-start-jobs"
+      }
+    ]
+  }
+]

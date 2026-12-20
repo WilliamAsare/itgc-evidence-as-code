@@ -1,0 +1,111 @@
+# Copy to itgc.yaml (git-ignored) and edit for your engagement.
+# Credentials are never read from this file: AWS uses your profile or
+# environment; GitHub (Phase 1, CM-01) uses GITHUB_TOKEN.
+
+engagement:
+  entity: "Example Corp"
+  prepared_by: "Jane Auditor"
+
+period:
+  start: 2025-01-01
+  end: 2025-12-31
+  label: FY2025
+
+sampling:
+  seed: 12345          # record this in the engagement file; selection is reproducible from it
+  sizes:               # optional; defaults shown
+    annual: 1
+    quarterly: 2
+    monthly: 2
+    weekly: 5
+    daily: 20
+    recurring: 25
+
+sla:
+  access_review_signoff_days: 30
+  access_review_removal_business_days: 5
+  termination_removal_business_days: 1
+  emergency_change_approval_business_days: 2
+  backup_failure_resolution_business_days: 2
+  job_failure_resolution_business_days: 1
+
+provisioning:
+  authorized_approvers:   # line manager or one of these may approve (AC-04)
+    - it.manager@example.com
+    - security.lead@example.com
+  grant_window_days: 7
+
+credential_policy:
+  access_key_max_age_days: 90
+  unused_credential_days: 45
+  owner_tag: owner
+  credential_report_max_age_hours: 4
+
+authentication:
+  # Company authentication standard. AC-06 compares system settings to it.
+  password_min_length: 14
+  require_uppercase: true
+  require_lowercase: true
+  require_numbers: true
+  require_symbols: true
+  password_max_age_days: 90       # null if the policy does not require rotation
+  password_reuse_prevention: 24   # null if not required
+  require_mfa: true
+  require_github_2fa: true
+
+restore_testing:
+  frequency_months: 3        # a restore test per backed-up resource each quarter (OP-02)
+  review_business_days: 10
+
+incident_management:
+  resolution_business_days: {P1: 1, P2: 3, P3: 5, P4: 10}
+  root_cause_priorities: [P1, P2]
+  financial_systems: []   # systems whose incidents are tested (OP-05); empty = all incidents
+  other_systems: []       # systems agreed as not affecting financial reporting
+
+release_management:
+  go_live_approvers: []   # who may approve go-live (SD-01); empty = any named approver
+  it_departments: [Engineering, IT, Data, Security]
+  date_tolerance_days: 3
+  control_total_tolerance: 0.00   # source vs target after rejections (SD-02)
+
+audit_logging:
+  # Company logging standard. AC-09 compares CloudTrail and its log bucket to it.
+  log_retention_days: 365        # keep CloudTrail log files at least this long
+  max_delivery_lag_hours: 24     # latest delivery must be this recent at extraction
+
+holidays: []           # dates excluded from business-day SLA calculations
+
+aws:
+  profile: audit-readonly   # needs SecurityAudit (IAM, CloudTrail and RDS reads) only
+  region: us-east-1
+  production_tag: environment=production   # marks production RDS databases (AC-07)
+
+github:
+  org: example-corp         # token from GITHUB_TOKEN (read:org is sufficient)
+  production_repos: []
+  production_branch: main
+  required_approvals: 1              # branch protection must require at least this many (CM-03)
+  require_stale_review_dismissal: true
+
+sources:                    # client-provided reports; paths relative to this file
+  hr_roster: client/hr_roster.csv
+  hr_headcount_rollforward: client/hr_headcount_rollforward.csv   # payroll summary (AC-02 IPE)
+  identity_map: client/identity_map.csv
+  access_review_header: client/access_review_header.csv
+  access_review_lines: client/access_review_lines.csv
+  privileged_access_register: client/privileged_access_register.csv
+  root_usage_log: client/root_usage_log.csv
+  change_tickets: client/change_tickets.csv  # optional configuration_item column names the rule changed (OP-04)
+  access_requests: client/access_requests.csv
+  db_accounts: client/db_accounts.csv   # database users and privileges (AC-07)
+  backup_job_report: client/backup_job_report.csv  # backup job history for the period (OP-01)
+  incidents: client/incidents.csv   # IT incident and operations tickets (OP-01, OP-03, OP-05)
+  restore_test_log: client/restore_test_log.csv  # restore tests performed (OP-02)
+  job_execution_history: client/job_execution_history.csv  # Step Functions executions for the period (OP-03)
+  release_register: client/release_register.csv  # project and release register (SD-01)
+  migration_log: client/migration_log.csv  # migration reconciliations; extract files beside it (SD-02)
+
+# Built-in mappings to COBIT 2019 and NIST SP 800-53 Rev. 5 are always loaded. Add your own
+# framework (same format as src/itgc/data/frameworks/*.yaml); paths relative to this file.
+framework_mappings: []   # e.g. [frameworks/iso27001_2022.yaml]

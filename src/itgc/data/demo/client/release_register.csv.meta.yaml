@@ -1,0 +1,9 @@
+report_name: Project and release register
+source_system: PMO project portfolio tracker (synthetic)
+parameters:
+  go_live_from: '2025-01-01'
+  go_live_to: '2026-12-18'
+  statuses: all
+generated_by: marcus.okafor@kestrelledger.example
+generated_at: '2026-12-18T20:30:00+00:00'
+provided_by: Marcus Okafor, IT Manager (marcus.okafor@kestrelledger.example)

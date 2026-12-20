@@ -1,0 +1,13 @@
+[
+  {
+    "default_repository_permission": "read",
+    "id": 91827364,
+    "login": "kestrel-ledger",
+    "members_can_create_repositories": false,
+    "plan": {
+      "name": "enterprise"
+    },
+    "two_factor_requirement_enabled": false,
+    "type": "Organization"
+  }
+]

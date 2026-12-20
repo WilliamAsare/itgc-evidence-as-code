@@ -1,0 +1,103 @@
+control_id: OP-02
+title: Backup restore testing
+domain: Computer operations
+objective: >-
+  Backups of each production resource are restored and validated at the frequency the
+  backup policy requires, results are documented and reviewed, and failed tests are
+  followed up until a restore succeeds.
+risk: >-
+  Backups cannot be restored when needed, because restores are not tested or failed tests
+  are not acted on, so financial data is lost after an incident.
+frequency: quarterly
+nature: IT-dependent manual
+control_type: Detective
+key_control: true
+control_owner: IT Operations Manager
+tested_in_full: false
+
+population:
+  description: >-
+    Every restore test the policy requires in the audit period: one per resource assigned to
+    a backup plan for each policy window (default quarterly, counted from the period start).
+    A resource is required from the first window that begins after it was assigned. Built
+    from the backup plans, so a window with no test is part of the population instead of
+    silently missing.
+  sources:
+    - "Restore test log (client-provided)"
+    - "AWS Backup: ListRestoreJobs, and DescribeRestoreJob for logged jobs not listed"
+    - "AWS Backup: ListBackupPlans, GetBackupPlan, ListBackupSelections, GetBackupSelection"
+    - "Backup job history for the period with recovery point ARNs (see OP-01)"
+    - "Incident export (client-provided)"
+  sampling_unit: Required restore test (resource and policy window)
+  scope_exclusions:
+    - >-
+      The adequacy of each validation step (row counts, checksums, application checks) is
+      inspected as documented, not reperformed.
+    - >-
+      Windows that start before a resource was assigned to a backup plan are not required.
+
+test_procedures:
+  - >-
+    Built the required tests from the backup plan assignments and the policy frequency, and
+    agreed the restore test log to the AWS Backup restore jobs (see IPE Validation).
+  - >-
+    For each selected resource and window, traced the logged test to an AWS Backup restore
+    job and its recovery point to a backup of that resource in the job history.
+  - >-
+    Inspected the documented result and validation, compared the result to the restore job
+    status, the reviewer to the tester, and traced failed tests to an incident and a
+    successful retest in the same window.
+
+attributes:
+  - id: A
+    name: Restore test performed per policy
+    description: A restore of the resource's backup was performed in the window.
+    criteria: >-
+      At least one logged test in the window is supported by an AWS Backup restore job
+      created in the window from a recovery point of a backup of that resource.
+    procedure: Agree the log entry to the restore job and the recovery point to the job history.
+    automated: true
+  - id: B
+    name: Result documented and reviewed
+    description: The result is documented, consistent with AWS Backup, and reviewed.
+    criteria: >-
+      The last supported test in the window passed: the log records Pass and the validation
+      performed, the restore job COMPLETED and did not fail AWS validation, and someone other
+      than the tester reviewed it within the configured business days (default 10). Earlier
+      failed tests in the window refer to an incident.
+    procedure: >-
+      Inspect the log entry, restore job status and validation status, reviewer and review
+      date, and the incident for any failed test.
+    automated: true
+
+ipe_checks:
+  - id: IPE-OP02-01
+    type: Integrity
+    description: >-
+      The restore test log covers the audit period, test IDs are unique, and every test
+      names its restore job and recovery point.
+    alternative_procedures:
+      - Rerun the restore test log extract with the control owner and agree it to the log provided.
+  - id: IPE-OP02-02
+    type: Accuracy
+    description: >-
+      Every logged restore job exists in AWS Backup with the logged recovery point and a
+      creation date on the test date, and every restore job in the period is either logged
+      as a test or tied to an incident as an operational restore.
+    alternative_procedures:
+      - >-
+        For restore jobs AWS Backup no longer returns, inspect the restored resource's
+        creation event in CloudTrail and the tester's working papers.
+  - id: IPE-OP02-03
+    type: Completeness
+    description: >-
+      The resources requiring tests (explicit backup plan assignments) agree to the resources
+      in the restore test log, and no assignment is by tag or condition.
+    alternative_procedures:
+      - >-
+        Obtain the resources matching each tag-based assignment from the control owner and
+        add them to the required tests.
+
+deviation_effect: >-
+  The ability to restore the resource's backups was not demonstrated for the window, so a
+  backup that cannot be restored could go undetected.

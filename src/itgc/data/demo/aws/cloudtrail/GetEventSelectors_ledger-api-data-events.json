@@ -1,0 +1,22 @@
+{
+  "AdvancedEventSelectors": [
+    {
+      "FieldSelectors": [
+        {
+          "Equals": [
+            "Data"
+          ],
+          "Field": "eventCategory"
+        },
+        {
+          "Equals": [
+            "AWS::S3::Object"
+          ],
+          "Field": "resources.type"
+        }
+      ],
+      "Name": "ledger-api S3 objects"
+    }
+  ],
+  "TrailARN": "arn:aws:cloudtrail:us-east-1:210987654321:trail/ledger-api-data-events"
+}

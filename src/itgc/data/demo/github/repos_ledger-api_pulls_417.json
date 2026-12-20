@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2008\n\nTesting: CI suites.",
+    "closed_at": "2025-11-28T15:25:00Z",
+    "created_at": "2025-11-26T15:25:00Z",
+    "head": {
+      "ref": "feature/chg-2008",
+      "sha": "493534a392eb6ba976fc3678dc06d48e00608e44"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/417",
+    "merge_commit_sha": "984dc20f9f91f73cd57edfcb6644d2a7c33d50c3",
+    "merged": true,
+    "merged_at": "2025-11-28T15:25:00Z",
+    "merged_by": {
+      "id": 34907289,
+      "login": "nberg-kl",
+      "type": "User"
+    },
+    "number": 417,
+    "state": "closed",
+    "title": "CHG-2008: Fix accrual reversal date handling",
+    "user": {
+      "id": 23830682,
+      "login": "irossi",
+      "type": "User"
+    }
+  }
+]

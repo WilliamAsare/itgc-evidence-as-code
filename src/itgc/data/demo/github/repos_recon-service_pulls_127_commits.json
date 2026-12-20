@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-01-01T15:25:00Z",
+          "name": "jmurphy-kl"
+        },
+        "committer": {
+          "date": "2026-01-01T15:25:00Z",
+          "name": "jmurphy-kl"
+        },
+        "message": "WIP CHG-2042: Round FX revaluation to 2 dp"
+      },
+      "committer": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "64f81ef192df05a93e47576a034129433cbaf4c9"
+        }
+      ],
+      "sha": "42b644b7d8afba88bc79f065541fb68f9cce0981"
+    },
+    {
+      "author": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-01-02T10:25:00Z",
+          "name": "jmurphy-kl"
+        },
+        "committer": {
+          "date": "2026-01-02T10:25:00Z",
+          "name": "jmurphy-kl"
+        },
+        "message": "CHG-2042: Round FX revaluation to 2 dp"
+      },
+      "committer": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "42b644b7d8afba88bc79f065541fb68f9cce0981"
+        }
+      ],
+      "sha": "04024323c4576d557b6cad81a4332f1f4598afe3"
+    }
+  ]
+]

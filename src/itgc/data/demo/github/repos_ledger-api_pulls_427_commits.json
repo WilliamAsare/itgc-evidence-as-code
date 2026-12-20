@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 85064910,
+        "login": "fnakamura",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-03-17T17:15:00Z",
+          "name": "fnakamura"
+        },
+        "committer": {
+          "date": "2026-03-17T17:15:00Z",
+          "name": "fnakamura"
+        },
+        "message": "WIP CHG-2017: Validate currency codes on import"
+      },
+      "committer": {
+        "id": 85064910,
+        "login": "fnakamura",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "a1181c2cb094c156bbe518eb4625d9f44440cafe"
+    },
+    {
+      "author": {
+        "id": 85064910,
+        "login": "fnakamura",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-03-18T12:15:00Z",
+          "name": "fnakamura"
+        },
+        "committer": {
+          "date": "2026-03-18T12:15:00Z",
+          "name": "fnakamura"
+        },
+        "message": "CHG-2017: Validate currency codes on import"
+      },
+      "committer": {
+        "id": 85064910,
+        "login": "fnakamura",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "a1181c2cb094c156bbe518eb4625d9f44440cafe"
+        }
+      ],
+      "sha": "1ffee8ca1ae8f2a0e33051d29566faf20e33adf1"
+    }
+  ]
+]

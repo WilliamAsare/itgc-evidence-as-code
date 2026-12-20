@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 23830682,
+        "login": "irossi",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-27T17:39:00Z",
+          "name": "irossi"
+        },
+        "committer": {
+          "date": "2026-07-27T17:39:00Z",
+          "name": "irossi"
+        },
+        "message": "WIP CHG-2029: Validate currency codes on import"
+      },
+      "committer": {
+        "id": 23830682,
+        "login": "irossi",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "0ac4ed63822f3e79723b1df562eae2aa7b41f693"
+    },
+    {
+      "author": {
+        "id": 23830682,
+        "login": "irossi",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-28T12:39:00Z",
+          "name": "irossi"
+        },
+        "committer": {
+          "date": "2026-07-28T12:39:00Z",
+          "name": "irossi"
+        },
+        "message": "CHG-2029: Validate currency codes on import"
+      },
+      "committer": {
+        "id": 23830682,
+        "login": "irossi",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "0ac4ed63822f3e79723b1df562eae2aa7b41f693"
+        }
+      ],
+      "sha": "b03fbfa1d7d88a8542649ca7ca3db4b24ddf1fcb"
+    }
+  ]
+]

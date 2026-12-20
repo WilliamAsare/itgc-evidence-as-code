@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 123344465,
+        "login": "abrooks-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-06-02T16:14:00Z",
+          "name": "abrooks-kl"
+        },
+        "committer": {
+          "date": "2026-06-02T16:14:00Z",
+          "name": "abrooks-kl"
+        },
+        "message": "WIP CHG-2024: Add period lock check to manual journals"
+      },
+      "committer": {
+        "id": 123344465,
+        "login": "abrooks-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "a4ec0e426c4459a98ab0e1a07531fda5c9af5d29"
+    },
+    {
+      "author": {
+        "id": 123344465,
+        "login": "abrooks-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-06-03T11:14:00Z",
+          "name": "abrooks-kl"
+        },
+        "committer": {
+          "date": "2026-06-03T11:14:00Z",
+          "name": "abrooks-kl"
+        },
+        "message": "CHG-2024: Add period lock check to manual journals"
+      },
+      "committer": {
+        "id": 123344465,
+        "login": "abrooks-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "a4ec0e426c4459a98ab0e1a07531fda5c9af5d29"
+        }
+      ],
+      "sha": "f6cebe7553cde6d8f24a2a51f84e5df519879724"
+    }
+  ]
+]

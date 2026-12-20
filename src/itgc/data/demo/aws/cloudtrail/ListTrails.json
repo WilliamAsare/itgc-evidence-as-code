@@ -1,0 +1,21 @@
+[
+  {
+    "Trails": [
+      {
+        "HomeRegion": "us-east-1",
+        "Name": "org-security-trail",
+        "TrailARN": "arn:aws:cloudtrail:us-east-1:210987654321:trail/org-security-trail"
+      },
+      {
+        "HomeRegion": "us-east-1",
+        "Name": "ledger-api-data-events",
+        "TrailARN": "arn:aws:cloudtrail:us-east-1:210987654321:trail/ledger-api-data-events"
+      },
+      {
+        "HomeRegion": "eu-west-1",
+        "Name": "eu-sandbox-trail",
+        "TrailARN": "arn:aws:cloudtrail:eu-west-1:210987654321:trail/eu-sandbox-trail"
+      }
+    ]
+  }
+]

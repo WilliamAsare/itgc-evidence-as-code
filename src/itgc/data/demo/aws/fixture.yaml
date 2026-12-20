@@ -1,0 +1,34 @@
+description: Synthetic AWS account for Kestrel Ledger, Inc. (fictional). Responses
+  are shaped exactly like boto3 paginator output.
+account_id: '210987654321'
+caller_identity: arn:aws:sts::210987654321:assumed-role/ITGC-Audit-ReadOnly/itgc-evidence
+captured_at: '2026-12-19T15:30:14+00:00'
+credential_report_generated_at: '2026-12-19T15:29:58+00:00'
+call_times:
+  ListUsers: '2026-12-19T15:30:14+00:00'
+  ListRoles: '2026-12-19T15:30:16+00:00'
+  GetAccountAuthorizationDetails: '2026-12-19T15:30:19+00:00'
+  GetAccountPasswordPolicy: '2026-12-19T15:30:21+00:00'
+  GetAccountSummary: '2026-12-19T15:30:22+00:00'
+  DescribeDBInstances: '2026-12-19T15:30:24+00:00'
+  DescribeDBParameters: '2026-12-19T15:30:25+00:00'
+  DescribeTrails: '2026-12-19T15:30:27+00:00'
+  ListTrails: '2026-12-19T15:30:27+00:00'
+  GetTrailStatus: '2026-12-19T15:30:28+00:00'
+  GetEventSelectors: '2026-12-19T15:30:28+00:00'
+  ListBackupJobs: '2026-12-19T15:30:30+00:00'
+  ListBackupPlans: '2026-12-19T15:30:31+00:00'
+  GetBackupPlan: '2026-12-19T15:30:31+00:00'
+  ListBackupSelections: '2026-12-19T15:30:32+00:00'
+  GetBackupSelection: '2026-12-19T15:30:32+00:00'
+  ListRestoreJobs: '2026-12-19T15:30:33+00:00'
+  DescribeRestoreJob: '2026-12-19T15:30:33+00:00'
+  ListRules: '2026-12-19T15:30:35+00:00'
+  ListTargetsByRule: '2026-12-19T15:30:35+00:00'
+  ListStateMachines: '2026-12-19T15:30:36+00:00'
+  ListExecutions: '2026-12-19T15:30:37+00:00'
+event_history_start: '2025-09-01T00:00:00+00:00'
+event_history_note: 'Synthetic assumption: CloudTrail management-event history is
+  available from 2025-09-01 (e.g. an organization trail queried through CloudTrail
+  Lake). Live LookupEvents only returns 90 days; earlier removals then raise an IPE
+  exception.'

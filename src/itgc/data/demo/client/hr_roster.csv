@@ -1,0 +1,61 @@
+emp_id,full_name,email,department,title,manager_emp_id,hire_date,termination_date,status
+E1001,Victor Marsh,victor.marsh@kestrelledger.example,Sales,VP Sales,E1001,2019-01-01,,Active
+E1002,Avery Brooks,avery.brooks@kestrelledger.example,Engineering,Software Engineer,E1027,2019-01-02,,Active
+E1003,Chloe Martin,chloe.martin@kestrelledger.example,Operations,Office Manager,E1031,2019-01-07,,Active
+E1004,Priya Raman,priya.raman@kestrelledger.example,Finance,Chief Financial Officer,,2019-02-04,,Active
+E1005,Felix Nakamura,felix.nakamura@kestrelledger.example,Engineering,Software Engineer,E1027,2019-02-12,,Active
+E1006,Marcus Okafor,marcus.okafor@kestrelledger.example,IT,IT Manager,E1004,2019-03-01,,Active
+E1007,Kevin Walsh,kevin.walsh@kestrelledger.example,Engineering,Software Engineer,E1027,2019-03-22,,Active
+E1008,Paula Silva,paula.silva@kestrelledger.example,Finance,Payroll Specialist,E1016,2019-04-07,,Active
+E1009,Uche Eze,uche.eze@kestrelledger.example,Engineering,Software Engineer,E1027,2019-05-17,,Active
+E1010,Ella Grant,ella.grant@kestrelledger.example,HR,HR Generalist,E1055,2019-07-04,,Active
+E1011,Rosa Castillo,rosa.castillo@kestrelledger.example,Finance,Accountant,E1016,2020-02-03,2026-02-27,Terminated
+E1012,Amara Obi,amara.obi@kestrelledger.example,Sales,Account Executive,E1001,2020-04-06,,Active
+E1013,Isaac Boateng,isaac.boateng@kestrelledger.example,Finance,AP Specialist,E1016,2020-04-12,,Active
+E1014,Ben Choi,ben.choi@kestrelledger.example,Engineering,Software Engineer,E1027,2020-06-09,,Active
+E1015,Lena Fischer,lena.fischer@kestrelledger.example,Security,Security Lead,E1006,2020-06-15,,Active
+E1016,Grace Lee,grace.lee@kestrelledger.example,Finance,Controller,E1004,2020-07-19,,Active
+E1017,Lucie Moreau,lucie.moreau@kestrelledger.example,Security,Security Analyst,E1015,2020-08-04,,Active
+E1018,Javier Alvarez,javier.alvarez@kestrelledger.example,Sales,Sales Operations Analyst,E1001,2020-09-14,,Active
+E1019,Qing Zhang,qing.zhang@kestrelledger.example,Data,Data Engineering Manager,E1031,2020-09-14,,Active
+E1020,Henrik Lindqvist,henrik.lindqvist@kestrelledger.example,Engineering,Senior Software Engineer,E1027,2020-10-05,2026-09-11,Terminated
+E1021,Tariq Aziz,tariq.aziz@kestrelledger.example,Legal,General Counsel,E1031,2020-10-09,,Active
+E1022,Vera Horvat,vera.horvat@kestrelledger.example,Finance,Revenue Accountant,E1016,2020-10-24,,Active
+E1023,Maya Haddad,maya.haddad@kestrelledger.example,Engineering,Staff Software Engineer,E1027,2021-01-11,,Active
+E1024,Ruth Klein,ruth.klein@kestrelledger.example,Legal,Paralegal,E1031,2021-01-14,,Active
+E1025,Samuel Mensah,samuel.mensah@kestrelledger.example,Data,Data Analyst,E1019,2021-01-18,2025-11-07,Terminated
+E1026,Rahul Khan,rahul.khan@kestrelledger.example,Engineering,Software Engineer,E1027,2021-02-21,,Active
+E1027,Wei Chen,wei.chen@kestrelledger.example,Engineering,Director of Engineering,E1031,2021-03-06,,Active
+E1028,Thanh Nguyen,thanh.nguyen@kestrelledger.example,Engineering,Software Engineer,E1027,2021-04-12,2026-05-15,Terminated
+E1029,Kieran Brennan,kieran.brennan@kestrelledger.example,Support,Customer Support Lead,E1001,2021-06-01,,Active
+E1030,Liam Doyle,liam.doyle@kestrelledger.example,Sales,Sales Development Rep,E1001,2021-07-11,,Active
+E1031,Zoe Fraser,zoe.fraser@kestrelledger.example,Executive,Chief Executive Officer,,2021-07-17,,Active
+E1032,Patrick Osei,patrick.osei@kestrelledger.example,IT,Cloud Platform Engineer,E1006,2021-09-07,,Active
+E1033,Carla Ward,carla.ward@kestrelledger.example,Engineering,Senior Software Engineer,E1027,2021-11-16,,Active
+E1034,Hannah Kim,hannah.kim@kestrelledger.example,Finance,Senior Accountant,E1016,2021-12-26,,Active
+E1035,Remy Dubois,remy.dubois@kestrelledger.example,IT,Site Reliability Engineer,E1006,2022-01-10,,Active
+E1036,Anna Kowalski,anna.kowalski@kestrelledger.example,Engineering,QA Engineer,E1027,2022-03-07,2026-01-16,Terminated
+E1037,Owen Price,owen.price@kestrelledger.example,Support,Support Specialist,E1001,2022-04-19,,Active
+E1038,Daniel Ibrahim,daniel.ibrahim@kestrelledger.example,Engineering,Software Engineer,E1027,2022-04-23,,Active
+E1039,Ivan Rossi,ivan.rossi@kestrelledger.example,Engineering,Software Engineer,E1027,2022-05-08,,Active
+E1040,Nils Berg,nils.berg@kestrelledger.example,Engineering,Software Engineer,E1027,2022-06-18,,Active
+E1041,Sofia Novak,sofia.novak@kestrelledger.example,Engineering,Software Engineer,E1027,2022-07-03,,Active
+E1042,Brian Holt,brian.holt@kestrelledger.example,Engineering,Software Engineer,E1027,2022-07-11,2026-08-14,Terminated
+E1043,Ximena Ortiz,ximena.ortiz@kestrelledger.example,Data,Data Analyst,E1019,2022-08-13,,Active
+E1044,Sara Lindgren,sara.lindgren@kestrelledger.example,Marketing,Marketing Manager,E1031,2022-10-16,,Active
+E1045,Andre Lopes,andre.lopes@kestrelledger.example,Sales,Account Executive,E1001,2022-10-22,,Active
+E1046,Mateo Cruz,mateo.cruz@kestrelledger.example,Marketing,Content Specialist,E1031,2023-01-21,,Active
+E1047,Clara Duarte,clara.duarte@kestrelledger.example,Data,Data Engineer,E1019,2023-02-13,2026-04-24,Terminated
+E1048,Gabriel Ferreira,gabriel.ferreira@kestrelledger.example,IT,IT Support Specialist,E1006,2023-05-01,2026-06-30,Terminated
+E1049,Mei Lin,mei.lin@kestrelledger.example,Support,Support Specialist,E1001,2023-07-24,,Active
+E1050,Elena Santos,elena.santos@kestrelledger.example,Data,Data Engineer,E1019,2023-09-05,,Active
+E1051,Julia Murphy,julia.murphy@kestrelledger.example,Data,Analytics Engineer,E1019,2023-10-15,,Active
+E1052,Oscar Reyes,oscar.reyes@kestrelledger.example,IT,Systems Administrator,E1006,2023-11-25,,Active
+E1053,Tom Baker,tom.baker@kestrelledger.example,IT,IT Support Specialist,E1006,2023-12-10,,Active
+E1054,Olu Adeyemi,olu.adeyemi@kestrelledger.example,Sales,Account Executive,E1001,2024-01-08,2026-03-20,Terminated
+E1055,Noor Hassan,noor.hassan@kestrelledger.example,HR,HR Director,E1055,2024-04-26,,Active
+E1056,Jonas Weber,jonas.weber@kestrelledger.example,Operations,Operations Manager,E1031,2024-10-02,,Active
+E1057,Nikhil Patel,nikhil.patel@kestrelledger.example,Engineering,Software Engineer,E1027,2026-02-09,,Active
+E1058,Emma Morrison,emma.morrison@kestrelledger.example,Finance,Financial Analyst,E1016,2026-05-18,,Active
+E1059,Dana Whitfield,dana.whitfield@kestrelledger.example,Data,Senior Data Engineer,E1019,2026-08-03,,Active
+E1060,Yuki Tanaka,yuki.tanaka@kestrelledger.example,Engineering,Software Engineer,E1027,2026-11-02,,Active

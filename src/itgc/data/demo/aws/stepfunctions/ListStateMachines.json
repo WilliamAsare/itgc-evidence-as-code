@@ -1,0 +1,30 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "09aa5b77abb28e3f8a9f0e26144e07ac",
+      "RetryAttempts": 0
+    },
+    "stateMachines": [
+      {
+        "creationDate": "2024-03-11T16:20:00+00:00",
+        "name": "gl-nightly-batch",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "type": "STANDARD"
+      },
+      {
+        "creationDate": "2024-09-02T11:05:00+00:00",
+        "name": "ar-invoice-sync",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:ar-invoice-sync",
+        "type": "STANDARD"
+      },
+      {
+        "creationDate": "2026-01-15T10:02:00+00:00",
+        "name": "accruals-posting",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:accruals-posting",
+        "type": "STANDARD"
+      }
+    ]
+  }
+]

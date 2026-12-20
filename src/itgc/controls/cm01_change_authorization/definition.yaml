@@ -1,0 +1,113 @@
+control_id: CM-01
+title: Change authorization and testing
+domain: Program changes
+objective: >-
+  Changes to production application code are documented in a change ticket, tested,
+  and approved before they are deployed.
+risk: >-
+  Unauthorized or untested changes to financially significant applications are deployed
+  to production, resulting in inaccurate processing of financial data.
+frequency: recurring
+nature: IT-dependent manual
+control_type: Preventive
+key_control: true
+control_owner: Director of Engineering
+tested_in_full: false
+
+population:
+  description: >-
+    Every change that reached the production branch of an in-scope repository during the
+    audit period: each pull request merged into the production branch (by merge date,
+    UTC) and each commit pushed directly to the production branch without a pull request.
+    The population is built from the branch history itself, so changes that bypassed the
+    pull request process are included rather than silently missed.
+  sources:
+    - "GitHub: GET /orgs/{org}/repos (repository scope)"
+    - "GitHub: GET /repos/{org}/{repo}/pulls (state=closed, base=production branch)"
+    - "GitHub: GET /repos/{org}/{repo}/commits (sha=production branch, since/until = audit period)"
+    - "GitHub: GET /repos/{org}/{repo}/commits/{sha}/pulls and /check-runs"
+    - "Change ticket export (client-provided)"
+    - "HR worker roster and identity correlation register (client-provided)"
+  sampling_unit: Change merged or pushed to the production branch
+  scope_exclusions:
+    - >-
+      Deployment is taken to be the merge to the production branch: the in-scope
+      repositories deploy continuously from that branch. Where deployment is a separate
+      step, the deployment log should be agreed to the merge population.
+    - >-
+      Infrastructure changes made outside the repositories (console or API changes
+      recorded only in CloudTrail) are not in this population.
+
+test_procedures:
+  - >-
+    Confirmed the in-scope repositories by agreeing the configured list to the repositories
+    tagged as production in GitHub (see IPE Validation).
+  - >-
+    Built the population from the production branch commit history for the audit period and
+    agreed it to merged pull requests; commits without a pull request were added as changes.
+  - >-
+    For each selected change, identified the change ticket referenced in the pull request
+    title, branch or description (or commit message) and agreed it to the change ticket
+    export.
+  - >-
+    For each selected change, inspected the CI check runs recorded against the tested commit
+    for evidence that automated tests ran and passed.
+  - >-
+    For each selected change, compared the ticket approval timestamp to the merge timestamp
+    and the approver to the change author.
+
+attributes:
+  - id: A
+    name: Change ticket exists
+    description: The change is documented in an authorized change ticket.
+    criteria: >-
+      The pull request (or commit) references a ticket ID that exists in the change ticket
+      export and the ticket was not rejected or cancelled.
+    procedure: Search title, branch and description for the ticket ID; agree it to the export.
+    automated: true
+  - id: B
+    name: Testing evidence exists
+    description: The change was tested before deployment.
+    criteria: >-
+      At least one CI check run completed successfully on the commit that was merged, and
+      no check run failed, was cancelled or timed out.
+    procedure: Inspect GitHub check runs for the pull request head commit (or pushed commit).
+    automated: true
+  - id: C
+    name: Approved before deployment
+    description: The change was approved by someone other than its author before deployment.
+    criteria: >-
+      The ticket has an approver and an approval timestamp earlier than the merge timestamp,
+      and the approver is not the author of the change. Emergency changes are approved after
+      the fact and are tested under CM-04 (attribute not applicable here).
+    procedure: Compare ticket approval time to merge time and approver to author.
+    automated: true
+
+ipe_checks:
+  - id: IPE-CM01-01
+    type: Completeness
+    description: >-
+      The repositories configured as in scope agree to the repositories GitHub tags as
+      production code (topic), so no production repository is left out of the population.
+    alternative_procedures:
+      - Obtain management's list of applications and their repositories, agree it to GitHub, and extend the population to any missing repository.
+  - id: IPE-CM01-02
+    type: Completeness
+    description: >-
+      Per repository, commits on the production branch in the period reconcile to merged
+      pull requests; every commit is either a pull request merge or is added to the
+      population as a direct push.
+    alternative_procedures:
+      - Clone the repository and list first-parent history of the production branch (git log --first-parent) for the period, then reperform the reconciliation.
+  - id: IPE-CM01-03
+    type: Integrity
+    description: >-
+      The change ticket export is complete and internally consistent: the extract window
+      covers the audit period, ticket IDs are unique, and every approved ticket has both an
+      approver and an approval time.
+    alternative_procedures:
+      - Re-run the ticket report with parameters covering the audit period and observe the extraction; agree a sample of tickets to the ticketing system screens.
+
+deviation_effect: >-
+  Changes may have reached production without documentation, testing or approval,
+  increasing the risk that unauthorized or erroneous changes affect financial processing.

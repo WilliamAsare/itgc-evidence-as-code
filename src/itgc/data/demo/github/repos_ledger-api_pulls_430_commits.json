@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 123761450,
+        "login": "kwalsh-dev",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-04-08T15:49:00Z",
+          "name": "kwalsh-dev"
+        },
+        "committer": {
+          "date": "2026-04-08T15:49:00Z",
+          "name": "kwalsh-dev"
+        },
+        "message": "WIP CHG-2019: Fix accrual reversal date handling"
+      },
+      "committer": {
+        "id": 123761450,
+        "login": "kwalsh-dev",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "034100d628027854bcf3da0bedbc758f42ea69eb"
+    },
+    {
+      "author": {
+        "id": 123761450,
+        "login": "kwalsh-dev",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-04-09T10:49:00Z",
+          "name": "kwalsh-dev"
+        },
+        "committer": {
+          "date": "2026-04-09T10:49:00Z",
+          "name": "kwalsh-dev"
+        },
+        "message": "CHG-2019: Fix accrual reversal date handling"
+      },
+      "committer": {
+        "id": 123761450,
+        "login": "kwalsh-dev",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "034100d628027854bcf3da0bedbc758f42ea69eb"
+        }
+      ],
+      "sha": "f55f117472c233d81eae9fd9ead4c5e1f3836b90"
+    }
+  ]
+]

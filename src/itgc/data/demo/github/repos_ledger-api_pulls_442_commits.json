@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-08-18T15:13:00Z",
+          "name": "mhaddad"
+        },
+        "committer": {
+          "date": "2026-08-18T15:13:00Z",
+          "name": "mhaddad"
+        },
+        "message": "WIP CHG-2031: Fix accrual reversal date handling"
+      },
+      "committer": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "14888d9778e4bb3fc0a55920149c12415ac100a6"
+    },
+    {
+      "author": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-08-19T10:13:00Z",
+          "name": "mhaddad"
+        },
+        "committer": {
+          "date": "2026-08-19T10:13:00Z",
+          "name": "mhaddad"
+        },
+        "message": "CHG-2031: Fix accrual reversal date handling"
+      },
+      "committer": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "14888d9778e4bb3fc0a55920149c12415ac100a6"
+        }
+      ],
+      "sha": "cda570383aba095b6121ebbb754f2ce978724679"
+    }
+  ]
+]

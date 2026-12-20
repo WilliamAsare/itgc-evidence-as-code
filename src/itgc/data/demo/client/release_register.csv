@@ -1,0 +1,10 @@
+release_id,system,repository,version,release_type,status,go_live_date,uat_signed_off_by_email,uat_signed_off_at,go_live_approved_by_email,go_live_approved_at,data_conversion,conversion_validated_by_email,conversion_validated_at,conversion_ref
+REL-100,ledger-api,ledger-api,2.0.0,Major release,Live,2025-06-09,grace.lee@kestrelledger.example,2025-06-04,marcus.okafor@kestrelledger.example,2025-06-05,No,,,
+REL-101,ledger-api,ledger-api,3.0.0,Major release,Live,2025-11-17,grace.lee@kestrelledger.example,2025-11-12,marcus.okafor@kestrelledger.example,2025-11-13,No,,,
+REL-102,Billing platform,,,New system,Live,2026-02-02,hannah.kim@kestrelledger.example,2026-01-27,priya.raman@kestrelledger.example,2026-01-29,Yes,vera.horvat@kestrelledger.example,2026-01-31,MIG-201
+REL-103,recon-service,recon-service,2.0.0,Major release,Live,2026-03-23,maya.haddad@kestrelledger.example,2026-03-19,marcus.okafor@kestrelledger.example,2026-03-20,No,,,
+REL-104,ledger-api,ledger-api,4.0.0,Major release,Live,2026-06-15,grace.lee@kestrelledger.example,2026-06-10,priya.raman@kestrelledger.example,2026-06-11,Yes,hannah.kim@kestrelledger.example,2026-06-18,MIG-202
+REL-105,recon-service,recon-service,3.0.0,Minor release,Live,2026-07-20,vera.horvat@kestrelledger.example,2026-07-15,marcus.okafor@kestrelledger.example,2026-07-22,No,,,
+REL-106,Expense management,,,New system,Cancelled,2026-05-04,,,,,No,,,
+REL-107,ledger-api,ledger-api,3.1.0,Minor release,Live,2026-01-12,,,marcus.okafor@kestrelledger.example,2026-01-09,No,,,
+REL-108,ledger-api,ledger-api,5.1.0,Minor release,Live,2026-11-09,,,marcus.okafor@kestrelledger.example,2026-11-05,No,,,

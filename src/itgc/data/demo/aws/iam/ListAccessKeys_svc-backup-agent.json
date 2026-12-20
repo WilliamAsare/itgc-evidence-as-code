@@ -1,0 +1,24 @@
+[
+  {
+    "AccessKeyMetadata": [
+      {
+        "AccessKeyId": "AKIAC12FECC8217AB8A2",
+        "CreateDate": "2026-10-20T09:00:00+00:00",
+        "Status": "Active",
+        "UserName": "svc-backup-agent"
+      },
+      {
+        "AccessKeyId": "AKIAB7184DA6D74D3C7C",
+        "CreateDate": "2026-10-12T10:00:00+00:00",
+        "Status": "Active",
+        "UserName": "svc-backup-agent"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "892782090f6d0f471f32d638d31f35e9",
+      "RetryAttempts": 0
+    }
+  }
+]

@@ -1,0 +1,112 @@
+# Demo run configuration. All data is synthetic; the entity is fictional.
+# Copy itgc.example.yaml for a real engagement.
+
+engagement:
+  entity: "Kestrel Ledger, Inc. (fictional demo entity)"
+
+period:
+  start: 2025-10-01
+  end: 2026-09-30
+  label: FY2026
+
+sampling:
+  # Documented demo seed. Chosen and recorded in docs/demo-data.md; selection
+  # for every control is reproducible from "<seed>:<control id>".
+  seed: 20261219
+
+sla:
+  access_review_signoff_days: 30
+  access_review_removal_business_days: 5
+  termination_removal_business_days: 1
+  emergency_change_approval_business_days: 2
+  backup_failure_resolution_business_days: 2
+  job_failure_resolution_business_days: 1
+
+provisioning:
+  authorized_approvers:
+    - marcus.okafor@kestrelledger.example
+    - lena.fischer@kestrelledger.example
+  grant_window_days: 7
+
+credential_policy:
+  access_key_max_age_days: 90
+  unused_credential_days: 45
+  owner_tag: owner
+  credential_report_max_age_hours: 4
+
+authentication:
+  # Company authentication standard. AC-06 compares system settings to it.
+  password_min_length: 14
+  require_uppercase: true
+  require_lowercase: true
+  require_numbers: true
+  require_symbols: true
+  password_max_age_days: 90       # null if the policy does not require rotation
+  password_reuse_prevention: 24   # null if not required
+  require_mfa: true
+  require_github_2fa: true
+
+restore_testing:
+  frequency_months: 3        # a restore test per backed-up resource each quarter (OP-02)
+  review_business_days: 10
+
+incident_management:
+  resolution_business_days: {P1: 1, P2: 3, P3: 5, P4: 10}
+  root_cause_priorities: [P1, P2]   # high priority: root cause must be documented (OP-05)
+  financial_systems: [ledger-api, recon-service, Billing platform, Bank feed, AWS Backup,
+                      Step Functions, EventBridge]
+  other_systems: [Corporate email, Laptop fleet, Office network, Marketing site]
+
+release_management:
+  go_live_approvers: [marcus.okafor@kestrelledger.example, priya.raman@kestrelledger.example]
+  it_departments: [Engineering, IT, Data, Security]   # UAT by these does not count (SD-01)
+  date_tolerance_days: 3
+  control_total_tolerance: 0.00   # source vs target after rejections (SD-02)
+
+audit_logging:
+  # Company logging standard. AC-09 compares CloudTrail and its log bucket to it.
+  log_retention_days: 365        # keep CloudTrail log files at least this long
+  max_delivery_lag_hours: 24     # latest delivery must be this recent at extraction
+
+holidays:
+  - 2025-11-27
+  - 2025-11-28
+  - 2025-12-25
+  - 2026-01-01
+  - 2026-01-19
+  - 2026-02-16
+  - 2026-05-25
+  - 2026-07-03
+  - 2026-09-07
+  - 2026-11-26
+  - 2026-11-27
+  - 2026-12-25
+
+aws:
+  region: us-east-1
+  production_tag: environment=production   # marks production RDS databases (AC-07)
+
+github:
+  org: kestrel-ledger
+  production_repos: [ledger-api, recon-service]
+  production_branch: main
+  required_approvals: 1              # branch protection must require at least this many (CM-03)
+  require_stale_review_dismissal: true
+
+sources:
+  hr_roster: client/hr_roster.csv
+  hr_headcount_rollforward: client/hr_headcount_rollforward.csv
+  identity_map: client/identity_map.csv
+  access_review_header: client/access_review_header.csv
+  access_review_lines: client/access_review_lines.csv
+  privileged_access_register: client/privileged_access_register.csv
+  root_usage_log: client/root_usage_log.csv
+  change_tickets: client/change_tickets.csv
+  access_requests: client/access_requests.csv
+  db_accounts: client/db_accounts.csv
+  backup_job_report: client/backup_job_report.csv
+  incidents: client/incidents.csv
+  restore_test_log: client/restore_test_log.csv
+  job_execution_history: client/job_execution_history.csv
+  release_register: client/release_register.csv
+  migration_log: client/migration_log.csv

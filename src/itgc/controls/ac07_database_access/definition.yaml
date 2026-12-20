@@ -1,0 +1,117 @@
+control_id: AC-07
+title: Privileged database access
+domain: Access to programs and data
+objective: >-
+  Direct write access to production databases is restricted to approved, individually
+  accountable principals, and their activity is logged.
+risk: >-
+  Financial data is changed directly in the database, bypassing application controls,
+  by someone without a business need, through a shared account that cannot be traced to a
+  person, or without a log that would detect it.
+frequency: continuous
+nature: IT-dependent manual
+control_type: Preventive
+key_control: true
+control_owner: Cloud Platform Lead
+tested_in_full: true
+
+population:
+  description: >-
+    Every principal that can write to a production database at extraction: database
+    accounts with write or administrative privileges (from the client's database account
+    export), and IAM users and roles whose policies allow SQL access (RDS Data API, IAM
+    database authentication) or a master password reset (rds:ModifyDBInstance /
+    ModifyDBCluster) on a production database. Production databases are RDS instances
+    carrying the configured production tag. The population is small and point-in-time,
+    so every item is tested (not sampled).
+  sources:
+    - "AWS RDS: DescribeDBInstances, DescribeDBParameters"
+    - "AWS IAM: ListUsers, ListRoles, GetAccountAuthorizationDetails, credential report"
+    - "Database account export (client-provided, PostgreSQL system catalogs)"
+    - "Privileged access register, HR roster and identity correlation register (client-provided)"
+  sampling_unit: Principal with write access to a production database (tested in full)
+  scope_exclusions:
+    - >-
+      Admin-equivalent IAM principals can reach any database. They are tested in AC-03 and
+      are not repeated here.
+    - >-
+      Accounts with SELECT only are read access and are excluded; they are listed in the
+      Population tab. Deny statements, permission boundaries and SCPs are not evaluated,
+      so the IAM population may be overstated, never understated.
+
+test_procedures:
+  - >-
+    Identified production databases from RDS tags, derived IAM write paths from policy
+    documents, and validated the database account export (see IPE Validation).
+  - Agreed each principal to the privileged access register for a justification and an
+    approver other than the holder.
+  - >-
+    Inspected the account type and owner of each principal to determine whether its
+    activity can be traced to one person or an accountable owner.
+  - >-
+    Inspected each reachable database's audit logging: Database Activity Streams, or the
+    engine audit log (pgaudit with write statements for PostgreSQL) exported to CloudWatch.
+
+attributes:
+  - id: A
+    name: Justification on file
+    description: The access has an approved business justification.
+    criteria: >-
+      The privileged access register lists the principal with a justification and an
+      approver who is not the holder or owner of the access.
+    procedure: Agree the principal to the privileged access register.
+    automated: true
+  - id: B
+    name: Access is not shared
+    description: Activity under the account can be traced to one person or an accountable owner.
+    criteria: >-
+      Database accounts: not a shared account; a named account belongs to an active
+      employee; service and master accounts have a documented owner or custodian. IAM
+      users: a named user linked to one employee, or a non-human user without a console
+      password. IAM roles issue per-session credentials attributed in CloudTrail.
+    procedure: Inspect the account type, owner and console access.
+    automated: true
+  - id: C
+    name: Activity is logged
+    description: Statements run with this access are recorded.
+    criteria: >-
+      Every production database the principal can run SQL against has Database Activity
+      Streams or engine audit logging of write statements exported to CloudWatch. A
+      master password reset is itself a CloudTrail management event; SQL run afterwards
+      runs as the master user, which is tested as its own item.
+    procedure: Inspect RDS log exports, parameter groups and activity stream status.
+    automated: true
+
+ipe_checks:
+  - id: IPE-AC07-01
+    type: Completeness
+    description: >-
+      The database account export covers every production database in RDS, and only
+      those databases.
+    alternative_procedures:
+      - Obtain the missing export, run by the DBA while observed, and reperform.
+  - id: IPE-AC07-02
+    type: Completeness
+    description: >-
+      Each production database's master user reported by RDS appears in the export as a
+      master account. The export was run against the right database and is not filtered.
+    alternative_procedures:
+      - Observe the export query being rerun against each database and reperform.
+  - id: IPE-AC07-03
+    type: Completeness
+    description: >-
+      Every IAM user and role has entitlement detail in GetAccountAuthorizationDetails, so
+      the IAM write paths are derived from complete policy data.
+    alternative_procedures:
+      - Re-extract authorization details and reperform the policy analysis.
+  - id: IPE-AC07-04
+    type: Accuracy
+    description: >-
+      Accounts the export shows as IAM-authenticated are only on databases where RDS shows
+      IAM database authentication enabled.
+    alternative_procedures:
+      - Inspect the database's role grants (rds_iam) with the DBA and correct the export.
+
+deviation_effect: >-
+  Financial data could be changed directly in a production database without an approved
+  need, without accountability to an individual, or without a record of the change.

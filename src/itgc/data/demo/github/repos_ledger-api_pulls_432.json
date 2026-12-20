@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2021\n\nTesting: CI suites.",
+    "closed_at": "2026-05-01T17:23:00Z",
+    "created_at": "2026-04-29T17:23:00Z",
+    "head": {
+      "ref": "feature/chg-2021",
+      "sha": "f3be8d5e044f6324c78b3e0be5c108ccd4cb4c5a"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/432",
+    "merge_commit_sha": "cf73351c9b5d088674baddf13e8141a3742acfd8",
+    "merged": true,
+    "merged_at": "2026-05-01T17:23:00Z",
+    "merged_by": {
+      "id": 123344465,
+      "login": "abrooks-kl",
+      "type": "User"
+    },
+    "number": 432,
+    "state": "closed",
+    "title": "CHG-2021: Add audit fields to vendor master",
+    "user": {
+      "id": 34907289,
+      "login": "nberg-kl",
+      "type": "User"
+    }
+  }
+]

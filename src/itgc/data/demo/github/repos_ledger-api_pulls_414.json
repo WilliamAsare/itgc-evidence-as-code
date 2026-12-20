@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2005\n\nTesting: CI suites.",
+    "closed_at": "2025-10-26T16:34:00Z",
+    "created_at": "2025-10-24T16:34:00Z",
+    "head": {
+      "ref": "feature/chg-2005",
+      "sha": "884f7561e284129e64da7fcf0490d494b592a59d"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/414",
+    "merge_commit_sha": "e3d652f12596f89f64a4d53d1d46bc4a6c175ccf",
+    "merged": true,
+    "merged_at": "2025-10-26T16:34:00Z",
+    "merged_by": {
+      "id": 23830682,
+      "login": "irossi",
+      "type": "User"
+    },
+    "number": 414,
+    "state": "closed",
+    "title": "CHG-2005: Add idempotency key to journal posting",
+    "user": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    }
+  }
+]

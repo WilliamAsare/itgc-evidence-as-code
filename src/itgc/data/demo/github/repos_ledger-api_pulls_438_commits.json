@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 161788446,
+        "login": "dibrahim",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-05T15:05:00Z",
+          "name": "dibrahim"
+        },
+        "committer": {
+          "date": "2026-07-05T15:05:00Z",
+          "name": "dibrahim"
+        },
+        "message": "WIP CHG-2027: Add metrics for posting latency"
+      },
+      "committer": {
+        "id": 161788446,
+        "login": "dibrahim",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "b2666732ec8429383972d0ed53a227027c18d685"
+    },
+    {
+      "author": {
+        "id": 161788446,
+        "login": "dibrahim",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-06T10:05:00Z",
+          "name": "dibrahim"
+        },
+        "committer": {
+          "date": "2026-07-06T10:05:00Z",
+          "name": "dibrahim"
+        },
+        "message": "CHG-2027: Add metrics for posting latency"
+      },
+      "committer": {
+        "id": 161788446,
+        "login": "dibrahim",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "b2666732ec8429383972d0ed53a227027c18d685"
+        }
+      ],
+      "sha": "1853beff71e2926ccc1cf161c3a2cabceb386083"
+    }
+  ]
+]

@@ -1,0 +1,141 @@
+control_id: AC-02
+title: Terminated user access removal
+domain: Access to programs and data
+objective: >-
+  Logical access to the in-scope AWS production account and the GitHub organization is
+  removed timely when employment ends.
+risk: >-
+  Former employees retain access and use it to view or change financial data, production
+  infrastructure or source code after leaving.
+frequency: recurring
+nature: IT-dependent manual
+control_type: Preventive
+key_control: true
+control_owner: IT Manager
+tested_in_full: false
+
+population:
+  description: >-
+    Employees whose termination date (last day worked, per the HR worker roster) falls
+    within the audit period. Each terminated employee is tested for every AWS IAM user
+    and GitHub organization account mapped to them in the identity correlation register.
+  sources:
+    - "HR worker roster (client-provided), validated to the payroll headcount roll-forward"
+    - "Identity correlation register (client-provided)"
+    - "AWS IAM: ListUsers, credential report"
+    - "AWS CloudTrail: LookupEvents (IAM changes; activity by each terminated user)"
+    - "GitHub: GET /orgs/{org}/members"
+  sampling_unit: Terminated employee (all mapped accounts tested)
+  scope_exclusions:
+    - >-
+      GitHub removal timing: current organization membership does not record when a
+      member was removed, and the organization audit log is not collected in Phase 1.
+      GitHub is tested for removal (attribute A) but not for timeliness (attribute B).
+    - >-
+      Contractors and non-employee workers are not in the HR roster used; access for
+      non-employees is addressed by AC-05 (service and generic accounts) and AC-04.
+
+test_procedures:
+  - >-
+    Obtained the HR population of terminations in the period and agreed the count to the
+    independent payroll headcount roll-forward; tested roster integrity (see IPE Validation).
+  - >-
+    For each terminated employee, identified mapped AWS IAM and GitHub accounts using the
+    identity correlation register, after validating that every current human IAM user and
+    every GitHub organization member maps to an employee.
+  - >-
+    Reperformed removal: confirmed each mapped IAM user no longer exists (or has no console
+    password and no active access key) and each GitHub login is no longer an organization
+    member, as at the extraction date.
+  - >-
+    Obtained the IAM removal date from CloudTrail (DeleteUser, or the last of
+    DeleteLoginProfile / DeleteAccessKey / UpdateAccessKey for disabled users) and
+    recalculated business days from the termination date.
+  - >-
+    Inspected CloudTrail events performed by each mapped IAM user, and credential report
+    last-used dates, for activity after the termination date.
+
+attributes:
+  - id: A
+    name: Accounts disabled or deleted
+    description: Every account mapped to the terminated employee is deleted or disabled.
+    criteria: >-
+      As at extraction, no mapped IAM user exists with a console password or an active
+      access key, and no mapped GitHub login is a member of the organization.
+    procedure: Reperform against current IAM, credential report and GitHub membership.
+    automated: true
+  - id: B
+    name: Removal within SLA
+    description: AWS access was removed within the required time after termination.
+    criteria: >-
+      IAM access is removed within 1 business day after the termination date
+      (configurable: sla.termination_removal_business_days), evidenced by CloudTrail.
+      Event dates are taken in UTC.
+    procedure: >-
+      Obtain the removal event from CloudTrail and recalculate business days from the
+      termination date.
+    automated: true
+  - id: C
+    name: No activity after termination
+    description: Mapped accounts were not used after the termination date.
+    criteria: >-
+      No CloudTrail event was performed by a mapped IAM user, and no console or access-key
+      use is reported, after the termination date (activity on the termination date itself
+      is permitted).
+    procedure: >-
+      Inspect CloudTrail events by user from the termination date, and credential report
+      last-used dates for users that still exist.
+    automated: true
+
+ipe_checks:
+  - id: IPE-AC02-01
+    type: Completeness
+    description: >-
+      Terminations in the period per the HR worker roster agree to the terminations reported
+      by the independent payroll headcount roll-forward, and the roll-forward foots
+      (opening + hires - terminations = closing) and agrees to the roster.
+    alternative_procedures:
+      - Obtain the payroll termination register for the period and agree it to the HR roster employee by employee.
+      - Investigate each difference with HR and document whether it is a timing or a data error.
+  - id: IPE-AC02-02
+    type: Integrity
+    description: >-
+      Roster status agrees to termination date for every worker (status Terminated if and
+      only if a termination date is recorded), and employee IDs are unique.
+    alternative_procedures:
+      - Obtain HR's explanation and supporting documents for each inconsistent record and correct the population.
+  - id: IPE-AC02-03
+    type: Completeness
+    description: IAM users per ListUsers reconcile to the IAM credential report.
+    alternative_procedures:
+      - Re-extract ListUsers and the credential report in the same session and reperform.
+  - id: IPE-AC02-04
+    type: Completeness
+    description: >-
+      Every current human IAM user maps to an employee in the HR roster, so no account of a
+      terminated employee can be missed through an incomplete identity register.
+    alternative_procedures:
+      - Obtain management's mapping of each unmapped user to a person and corroborate it to HR records.
+  - id: IPE-AC02-05
+    type: Completeness
+    description: >-
+      Every GitHub organization member maps to an employee in the HR roster via the
+      identity correlation register.
+    alternative_procedures:
+      - Obtain management's mapping of each unmapped GitHub login and corroborate it to HR records.
+  - id: IPE-AC02-06
+    type: Completeness
+    description: >-
+      The CloudTrail event history used for removal dates and activity covers the full
+      audit period (and each terminated user's post-termination window).
+    alternative_procedures:
+      - >-
+        Obtain CloudTrail log files for the period from the trail's S3 bucket (or a
+        CloudTrail Lake event data store) and reperform the removal-date and activity tests.
+      - >-
+        Where logs are unavailable, inspect access-removal tickets for each termination
+        and corroborate the removal date to other system evidence.
+
+deviation_effect: >-
+  Former employees may retain or use access to production systems after leaving,
+  increasing the risk of unauthorized changes to financial data, infrastructure or code.

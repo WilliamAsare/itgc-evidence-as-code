@@ -1,0 +1,6 @@
+# Synthetic evidence fixtures are hashed byte-for-byte. Never let git rewrite them.
+src/itgc/data/demo/** -text
+*.py text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.toml text eol=lf

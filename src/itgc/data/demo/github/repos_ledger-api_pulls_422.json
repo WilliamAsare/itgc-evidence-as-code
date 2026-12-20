@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2012\n\nTesting: CI suites.",
+    "closed_at": "2026-01-22T16:50:00Z",
+    "created_at": "2026-01-20T16:50:00Z",
+    "head": {
+      "ref": "feature/chg-2012",
+      "sha": "0daee26dea590ccab2df477ac122065cc64a91d7"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/422",
+    "merge_commit_sha": "30ea28fd0a8d14dca6981c00169ef487c8f4339f",
+    "merged": true,
+    "merged_at": "2026-01-22T16:50:00Z",
+    "merged_by": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    },
+    "number": 422,
+    "state": "closed",
+    "title": "CHG-2012: Add period lock check to manual journals",
+    "user": {
+      "id": 87631026,
+      "login": "ueze-kl",
+      "type": "User"
+    }
+  }
+]

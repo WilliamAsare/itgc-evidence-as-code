@@ -1,0 +1,164 @@
+# Mapping of the ITGC catalog to COBIT 2019 management practices.
+#
+# catalog:  every practice referenced below, with its title. Titles follow ISACA, "COBIT 2019
+#           Framework: Governance and Management Objectives" (2018); agree them to your licensed
+#           copy before relying on them in a deliverable.
+# mappings: control ID -> practices. strength is Direct when the practice's purpose is what the
+#           control tests, Partial when the control covers only part of the practice.
+#
+# The loader rejects a practice that is not in the catalog, and the test suite fails if a
+# registered control has no mapping. To add a framework, add a file like this one, or list
+# your own file under framework_mappings in the run config.
+
+framework: COBIT 2019
+short_name: COBIT
+publisher: ISACA
+version: "2019"
+reference: "COBIT 2019 Framework: Governance and Management Objectives (ISACA, 2018)"
+level: Management practice
+
+catalog:
+  BAI06.01: Evaluate, prioritize and authorize change requests
+  BAI06.02: Manage emergency changes
+  BAI06.04: Close and document the changes
+  BAI07.02: Plan business process, system and data conversion
+  BAI07.05: Perform acceptance tests
+  BAI07.06: Promote to production and manage releases
+  BAI10.02: Establish and maintain a configuration repository and baseline
+  DSS01.01: Perform operational procedures
+  DSS01.03: Monitor I&T infrastructure
+  DSS02.02: Record, classify and prioritize requests and incidents
+  DSS02.05: Resolve and recover from incidents
+  DSS03.02: Investigate and diagnose problems
+  DSS04.04: Exercise, test and review the business continuity plan (BCP) and disaster response plan (DRP)
+  DSS04.07: Manage backup arrangements
+  DSS05.04: Manage user identity and logical access
+  DSS05.07: Manage vulnerabilities and monitor the infrastructure for security-related events
+  DSS06.03: Manage roles, responsibilities, access privileges and levels of authority
+
+mappings:
+  AC-01:
+    - id: DSS05.04
+      strength: Direct
+      rationale: Periodic review of user access rights and removal of inappropriate access.
+    - id: DSS06.03
+      strength: Direct
+      rationale: Access privileges are reviewed by someone independent of the users reviewed.
+  AC-02:
+    - id: DSS05.04
+      strength: Direct
+      rationale: Access of leavers is removed promptly when employment ends.
+  AC-03:
+    - id: DSS05.04
+      strength: Direct
+      rationale: Privileged identities are restricted, justified and protected by MFA.
+    - id: DSS06.03
+      strength: Partial
+      rationale: Admin-equivalent privileges are allocated only with a business justification.
+  AC-04:
+    - id: DSS05.04
+      strength: Direct
+      rationale: Access is granted only on an approved request that matches what was granted.
+    - id: DSS06.03
+      strength: Partial
+      rationale: Approvers are appropriate for the access they authorize.
+  AC-05:
+    - id: DSS05.04
+      strength: Direct
+      rationale: Non-human identities are owned, their credentials rotated and unused keys disabled.
+  AC-06:
+    - id: DSS05.04
+      strength: Direct
+      rationale: Authentication settings (password policy, MFA, GitHub 2FA) enforce identity policy.
+  AC-07:
+    - id: DSS05.04
+      strength: Direct
+      rationale: Direct write access to production data is restricted to justified, named users.
+    - id: DSS06.03
+      strength: Partial
+      rationale: Database privileges are not shared and are logged.
+  AC-08:
+    - id: DSS05.04
+      strength: Partial
+      rationale: The access review covers every account in the system, so no access escapes review.
+  AC-09:
+    - id: DSS05.07
+      strength: Direct
+      rationale: Security-relevant activity is logged in every region and the logs are protected.
+  CM-01:
+    - id: BAI06.01
+      strength: Direct
+      rationale: Changes are authorized and tested before they are deployed to production.
+    - id: BAI06.04
+      strength: Partial
+      rationale: Each change has a ticket documenting its approval and testing.
+  CM-02:
+    - id: BAI06.01
+      strength: Direct
+      rationale: Changes are approved by someone other than the author before deployment.
+    - id: DSS06.03
+      strength: Partial
+      rationale: Developers cannot approve and deploy their own changes (segregation of duties).
+  CM-03:
+    - id: BAI06.01
+      strength: Partial
+      rationale: Branch protection enforces review and status checks before changes merge.
+    - id: BAI10.02
+      strength: Partial
+      rationale: The protection settings of production repositories are a configuration baseline.
+  CM-04:
+    - id: BAI06.02
+      strength: Direct
+      rationale: Emergency changes are documented and approved after the fact within the SLA.
+  OP-01:
+    - id: DSS04.07
+      strength: Direct
+      rationale: Backups run as scheduled, and failures are resolved.
+  OP-02:
+    - id: DSS04.07
+      strength: Direct
+      rationale: Backups are restored on a regular basis to show they can be recovered.
+    - id: DSS04.04
+      strength: Partial
+      rationale: Restore tests are part of exercising recovery arrangements.
+  OP-03:
+    - id: DSS01.01
+      strength: Direct
+      rationale: Scheduled jobs run as planned, and failures are identified and resolved.
+    - id: DSS01.03
+      strength: Partial
+      rationale: Job runs are monitored, and failures are raised as incidents.
+  OP-04:
+    - id: DSS01.01
+      strength: Direct
+      rationale: Changes to job schedules are authorized before they take effect.
+    - id: BAI06.01
+      strength: Partial
+      rationale: Schedule changes follow the change authorization process.
+  OP-05:
+    - id: DSS02.02
+      strength: Direct
+      rationale: Incidents are logged, classified by system and prioritized.
+    - id: DSS02.05
+      strength: Direct
+      rationale: Incidents are resolved within the SLA for their priority.
+    - id: DSS03.02
+      strength: Partial
+      rationale: Root cause is documented for high-priority incidents.
+  SD-01:
+    - id: BAI07.05
+      strength: Direct
+      rationale: New systems and major releases pass user acceptance testing signed off by the business.
+    - id: BAI07.06
+      strength: Direct
+      rationale: Go-live is approved before the release is promoted to production.
+    - id: BAI07.02
+      strength: Partial
+      rationale: Data converted into the new system is validated before go-live.
+  SD-02:
+    - id: BAI07.02
+      strength: Direct
+      rationale: Migrated data is reconciled by record counts, control totals and hash totals.
+    - id: BAI07.05
+      strength: Partial
+      rationale: The reconciliation is signed off independently before go-live.

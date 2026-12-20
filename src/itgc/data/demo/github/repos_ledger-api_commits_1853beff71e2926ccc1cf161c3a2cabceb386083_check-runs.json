@@ -1,0 +1,55 @@
+[
+  {
+    "check_runs": [
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2026-07-06T13:05:00Z",
+        "conclusion": "success",
+        "head_sha": "1853beff71e2926ccc1cf161c3a2cabceb386083",
+        "id": 28941058350,
+        "name": "build",
+        "started_at": "2026-07-06T12:59:00Z",
+        "status": "completed"
+      },
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2026-07-06T13:00:00Z",
+        "conclusion": "success",
+        "head_sha": "1853beff71e2926ccc1cf161c3a2cabceb386083",
+        "id": 48900919464,
+        "name": "unit-tests",
+        "started_at": "2026-07-06T12:54:00Z",
+        "status": "completed"
+      },
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2026-07-06T12:55:00Z",
+        "conclusion": "success",
+        "head_sha": "1853beff71e2926ccc1cf161c3a2cabceb386083",
+        "id": 63256308782,
+        "name": "integration-tests",
+        "started_at": "2026-07-06T12:49:00Z",
+        "status": "completed"
+      },
+      {
+        "app": {
+          "slug": "github-actions"
+        },
+        "completed_at": "2026-07-06T13:05:00Z",
+        "conclusion": "skipped",
+        "head_sha": "1853beff71e2926ccc1cf161c3a2cabceb386083",
+        "id": 37242271522,
+        "name": "codeql",
+        "started_at": "2026-07-06T12:59:00Z",
+        "status": "completed"
+      }
+    ],
+    "total_count": 4
+  }
+]

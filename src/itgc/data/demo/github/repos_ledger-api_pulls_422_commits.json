@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 87631026,
+        "login": "ueze-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-01-21T16:50:00Z",
+          "name": "ueze-kl"
+        },
+        "committer": {
+          "date": "2026-01-21T16:50:00Z",
+          "name": "ueze-kl"
+        },
+        "message": "WIP CHG-2012: Add period lock check to manual journals"
+      },
+      "committer": {
+        "id": 87631026,
+        "login": "ueze-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "c076f33b4269b76546d2ce0b84189629357df901"
+    },
+    {
+      "author": {
+        "id": 87631026,
+        "login": "ueze-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-01-22T11:50:00Z",
+          "name": "ueze-kl"
+        },
+        "committer": {
+          "date": "2026-01-22T11:50:00Z",
+          "name": "ueze-kl"
+        },
+        "message": "CHG-2012: Add period lock check to manual journals"
+      },
+      "committer": {
+        "id": 87631026,
+        "login": "ueze-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "c076f33b4269b76546d2ce0b84189629357df901"
+        }
+      ],
+      "sha": "0daee26dea590ccab2df477ac122065cc64a91d7"
+    }
+  ]
+]

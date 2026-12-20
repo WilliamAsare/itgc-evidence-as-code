@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2030\n\nTesting: CI suites.",
+    "closed_at": "2026-08-08T14:56:00Z",
+    "created_at": "2026-08-06T14:56:00Z",
+    "head": {
+      "ref": "feature/chg-2030",
+      "sha": "d5f06f2c5753af4ae279c66df862de7603317c80"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/441",
+    "merge_commit_sha": "474fa064e3d5029018f4d858a82c34392563db01",
+    "merged": true,
+    "merged_at": "2026-08-08T14:56:00Z",
+    "merged_by": {
+      "id": 50919503,
+      "login": "snovak",
+      "type": "User"
+    },
+    "number": 441,
+    "state": "closed",
+    "title": "CHG-2030: Paginate trial balance export",
+    "user": {
+      "id": 123761450,
+      "login": "kwalsh-dev",
+      "type": "User"
+    }
+  }
+]

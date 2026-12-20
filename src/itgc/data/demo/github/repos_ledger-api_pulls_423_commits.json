@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 123344465,
+        "login": "abrooks-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-02-01T17:07:00Z",
+          "name": "abrooks-kl"
+        },
+        "committer": {
+          "date": "2026-02-01T17:07:00Z",
+          "name": "abrooks-kl"
+        },
+        "message": "WIP CHG-2013: Cache chart of accounts lookups"
+      },
+      "committer": {
+        "id": 123344465,
+        "login": "abrooks-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "5a75966bf837328dc7f2a163ba8372c5d6fe40d0"
+    },
+    {
+      "author": {
+        "id": 123344465,
+        "login": "abrooks-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-02-02T12:07:00Z",
+          "name": "abrooks-kl"
+        },
+        "committer": {
+          "date": "2026-02-02T12:07:00Z",
+          "name": "abrooks-kl"
+        },
+        "message": "CHG-2013: Cache chart of accounts lookups"
+      },
+      "committer": {
+        "id": 123344465,
+        "login": "abrooks-kl",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "5a75966bf837328dc7f2a163ba8372c5d6fe40d0"
+        }
+      ],
+      "sha": "b3f00f1e8a950b24c32003e02d25cb383c532c50"
+    }
+  ]
+]

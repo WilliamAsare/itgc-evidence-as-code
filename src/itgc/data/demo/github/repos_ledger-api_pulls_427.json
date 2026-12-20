@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2017\n\nTesting: CI suites.",
+    "closed_at": "2026-03-18T17:15:00Z",
+    "created_at": "2026-03-16T17:15:00Z",
+    "head": {
+      "ref": "feature/chg-2017",
+      "sha": "1ffee8ca1ae8f2a0e33051d29566faf20e33adf1"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/427",
+    "merge_commit_sha": "db3ba84ad55f1bdde5ccde2b87d8b69012534f78",
+    "merged": true,
+    "merged_at": "2026-03-18T17:15:00Z",
+    "merged_by": {
+      "id": 251020403,
+      "login": "mhaddad",
+      "type": "User"
+    },
+    "number": 427,
+    "state": "closed",
+    "title": "CHG-2017: Validate currency codes on import",
+    "user": {
+      "id": 85064910,
+      "login": "fnakamura",
+      "type": "User"
+    }
+  }
+]

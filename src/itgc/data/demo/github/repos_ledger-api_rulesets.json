@@ -1,0 +1,13 @@
+{
+  "body": [
+    {
+      "enforcement": "active",
+      "id": 4101,
+      "name": "main protection",
+      "source": "kestrel-ledger/ledger-api",
+      "source_type": "Repository",
+      "target": "branch"
+    }
+  ],
+  "status": 200
+}

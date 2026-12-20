@@ -1,0 +1,62 @@
+[
+  {
+    "Events": [
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"987edd53-a0ee-b183-32d1-59d66a51342e\",\"eventName\":\"ListBuckets\",\"eventSource\":\"s3.amazonaws.com\",\"eventTime\":\"2026-07-22T03:18:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.153\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:root\",\"type\":\"Root\",\"userName\":\"root\"}}",
+        "EventId": "987edd53-a0ee-b183-32d1-59d66a51342e",
+        "EventName": "ListBuckets",
+        "EventSource": "s3.amazonaws.com",
+        "EventTime": "2026-07-22T03:18:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "root"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"330ff1a7-31ff-4638-0d79-26c3da134ea1\",\"eventName\":\"DescribeInstances\",\"eventSource\":\"ec2.amazonaws.com\",\"eventTime\":\"2026-07-22T03:16:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.52\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:root\",\"type\":\"Root\",\"userName\":\"root\"}}",
+        "EventId": "330ff1a7-31ff-4638-0d79-26c3da134ea1",
+        "EventName": "DescribeInstances",
+        "EventSource": "ec2.amazonaws.com",
+        "EventTime": "2026-07-22T03:16:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "root"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"eabfa577-7843-f4a0-9163-876019e7731f\",\"eventName\":\"ConsoleLogin\",\"eventSource\":\"signin.amazonaws.com\",\"eventTime\":\"2026-07-22T03:14:09Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.235\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:root\",\"type\":\"Root\",\"userName\":\"root\"}}",
+        "EventId": "eabfa577-7843-f4a0-9163-876019e7731f",
+        "EventName": "ConsoleLogin",
+        "EventSource": "signin.amazonaws.com",
+        "EventTime": "2026-07-22T03:14:09+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "root"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"e4409507-03a9-cee8-5ebb-81e5dc8f3488\",\"eventName\":\"PutContactInformation\",\"eventSource\":\"account.amazonaws.com\",\"eventTime\":\"2026-02-10T16:05:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.229\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:root\",\"type\":\"Root\",\"userName\":\"root\"}}",
+        "EventId": "e4409507-03a9-cee8-5ebb-81e5dc8f3488",
+        "EventName": "PutContactInformation",
+        "EventSource": "account.amazonaws.com",
+        "EventTime": "2026-02-10T16:05:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [],
+        "Username": "root"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"54eeefa5-648e-99f1-fa92-52b2a1b553e5\",\"eventName\":\"ConsoleLogin\",\"eventSource\":\"signin.amazonaws.com\",\"eventTime\":\"2026-02-10T16:02:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":true,\"recipientAccountId\":\"210987654321\",\"requestParameters\":null,\"sourceIPAddress\":\"203.0.113.85\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:root\",\"type\":\"Root\",\"userName\":\"root\"}}",
+        "EventId": "54eeefa5-648e-99f1-fa92-52b2a1b553e5",
+        "EventName": "ConsoleLogin",
+        "EventSource": "signin.amazonaws.com",
+        "EventTime": "2026-02-10T16:02:00+00:00",
+        "ReadOnly": "true",
+        "Resources": [],
+        "Username": "root"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "2388c3d2023f09b614e741da81cdd9e9",
+      "RetryAttempts": 0
+    }
+  }
+]

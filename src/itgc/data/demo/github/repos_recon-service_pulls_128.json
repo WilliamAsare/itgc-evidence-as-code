@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2043\n\nTesting: CI suites.",
+    "closed_at": "2026-01-20T16:42:00Z",
+    "created_at": "2026-01-18T16:42:00Z",
+    "head": {
+      "ref": "feature/chg-2043",
+      "sha": "d311bdd8f90e6fd7de5d3f5aefbd5e0d1702a852"
+    },
+    "html_url": "https://github.com/kestrel-ledger/recon-service/pull/128",
+    "merge_commit_sha": "59d4ff6aaf6818789bedbca50aaf1cc44c12a260",
+    "merged": true,
+    "merged_at": "2026-01-20T16:42:00Z",
+    "merged_by": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    },
+    "number": 128,
+    "state": "closed",
+    "title": "CHG-2043: Retry bank feed download on 503",
+    "user": {
+      "id": 137958455,
+      "login": "cward-kl",
+      "type": "User"
+    }
+  }
+]

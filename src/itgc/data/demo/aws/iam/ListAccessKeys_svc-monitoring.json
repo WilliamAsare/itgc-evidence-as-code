@@ -1,0 +1,18 @@
+[
+  {
+    "AccessKeyMetadata": [
+      {
+        "AccessKeyId": "AKIA85AF80B8EDD6DF94",
+        "CreateDate": "2026-12-01T09:00:00+00:00",
+        "Status": "Active",
+        "UserName": "svc-monitoring"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "7d83e113048a3b89c377d3e1911720b4",
+      "RetryAttempts": 0
+    }
+  }
+]

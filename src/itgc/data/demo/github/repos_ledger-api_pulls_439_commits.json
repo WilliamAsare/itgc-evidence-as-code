@@ -1,0 +1,62 @@
+[
+  [
+    {
+      "author": {
+        "id": 85064910,
+        "login": "fnakamura",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-16T16:22:00Z",
+          "name": "fnakamura"
+        },
+        "committer": {
+          "date": "2026-07-16T16:22:00Z",
+          "name": "fnakamura"
+        },
+        "message": "WIP CHG-2028: Add idempotency key to journal posting"
+      },
+      "committer": {
+        "id": 85064910,
+        "login": "fnakamura",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ed9b6a72b29c014b92249ea48adc6018ba162c12"
+        }
+      ],
+      "sha": "70776f032255d35e1d3502d89c39a4715f91814e"
+    },
+    {
+      "author": {
+        "id": 85064910,
+        "login": "fnakamura",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-17T11:22:00Z",
+          "name": "fnakamura"
+        },
+        "committer": {
+          "date": "2026-07-17T11:22:00Z",
+          "name": "fnakamura"
+        },
+        "message": "CHG-2028: Add idempotency key to journal posting"
+      },
+      "committer": {
+        "id": 85064910,
+        "login": "fnakamura",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "70776f032255d35e1d3502d89c39a4715f91814e"
+        }
+      ],
+      "sha": "247937aedf602535aa66441fdac5e9dfa7633366"
+    }
+  ]
+]

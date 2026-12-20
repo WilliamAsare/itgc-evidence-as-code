@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and type-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - name: ruff
+        run: ruff check src tests scripts
+      - name: mypy
+        run: mypy
+
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - name: pytest
+        run: pytest -q
+      - name: Demo data is reproducible
+        run: |
+          python scripts/generate_demo_data.py > /dev/null
+          git diff --exit-code --stat -- src/itgc/data/demo
+          test -z "$(git status --porcelain --untracked-files=all src/itgc/data/demo)"
+      - name: Demo run and evidence verification
+        run: |
+          itgc run --demo --full-population --out "$RUNNER_TEMP/runs"
+          itgc verify "$(ls -d "$RUNNER_TEMP"/runs/*/ | head -1)"

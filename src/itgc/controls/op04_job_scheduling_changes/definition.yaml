@@ -1,0 +1,107 @@
+control_id: OP-04
+title: Job scheduling changes
+domain: Computer operations
+objective: >-
+  Changes to the schedules of jobs that process financial data (new schedules, changed
+  timing or targets, jobs paused or deleted) are approved before they are made, by someone
+  other than the person making them.
+risk: >-
+  A job schedule is changed, paused or removed without approval, so financial processing
+  does not run, runs at the wrong time, or runs against the wrong data, and the change is
+  not visible to management.
+frequency: recurring
+nature: Manual
+control_type: Preventive
+key_control: true
+control_owner: IT Operations Manager
+tested_in_full: false
+
+population:
+  description: >-
+    Every change to an EventBridge schedule rule in the audit period, from CloudTrail
+    (PutRule, PutTargets, RemoveTargets, EnableRule, DisableRule, DeleteRule). Calls by
+    the same person on the same rule within 30 minutes are one change (for example, a rule
+    created with PutRule and PutTargets). Read-only calls are excluded.
+  sources:
+    - "AWS CloudTrail: LookupEvents EventSource=events.amazonaws.com"
+    - "Amazon EventBridge: ListRules, ListTargetsByRule (configuration at extraction)"
+    - "Change ticket export (client-provided), with the configuration item changed"
+    - "Identity map and HR roster (client-provided), to identify who made each change"
+  sampling_unit: Change to a schedule rule
+  scope_exclusions:
+    - >-
+      Rules on custom event buses and EventBridge Scheduler schedules are not in the
+      population; they are agreed with the control owner as out of scope.
+    - >-
+      Changes deployed by infrastructure-as-code pipelines are program changes and are
+      tested under CM-01 when the pipeline role makes them.
+
+test_procedures:
+  - >-
+    Obtained the rule changes from CloudTrail and agreed the last recorded change of each
+    rule to its configuration at extraction (see IPE Validation).
+  - >-
+    For each selected change, found the change ticket for the rule (configuration item),
+    and inspected the approval and its time against the time of the change.
+  - >-
+    Identified the person who made the change from CloudTrail and the identity map, and
+    compared them to the approver.
+
+attributes:
+  - id: A
+    name: Approved before the change
+    description: An approved change ticket for the rule existed before the change was made.
+    criteria: >-
+      A change ticket names the rule as its configuration item, is not rejected or
+      cancelled, and was approved at or before the time of the first API call of the change.
+    procedure: Match the change to tickets for the rule and compare the approval time.
+    automated: true
+  - id: B
+    name: Approved independently
+    description: The approver is not the person who made the change.
+    criteria: >-
+      The person who made the change (CloudTrail user, mapped to an employee) is not the
+      approver of the ticket.
+    procedure: Compare the employee mapped to the CloudTrail user to the ticket approver.
+    automated: true
+
+ipe_checks:
+  - id: IPE-OP04-01
+    type: Completeness
+    description: >-
+      CloudTrail covers the audit period, and the last change it records for each rule
+      agrees to the rule's configuration at extraction (schedule, state, targets, and
+      whether the rule still exists).
+    alternative_procedures:
+      - >-
+        Obtain the AWS Config configuration history for the rules, or the trail's log files
+        in S3, and agree the changes to them.
+  - id: IPE-OP04-02
+    type: Integrity
+    description: >-
+      The change ticket export covers the audit period, ticket IDs are unique, and every
+      approval has both an approver and a time.
+    alternative_procedures:
+      - Rerun the change report with the control owner and agree it to the export provided.
+  - id: IPE-OP04-03
+    type: Completeness
+    description: >-
+      Every ticket for a schedule rule created in the period matches a change in CloudTrail,
+      unless it was cancelled or rejected.
+    alternative_procedures:
+      - >-
+        Inquire of the control owner about approved tickets with no change, and inspect the
+        rule configuration for changes made outside CloudTrail's coverage.
+  - id: IPE-OP04-04
+    type: Accuracy
+    description: >-
+      Every CloudTrail user who changed a schedule rule is mapped to an employee in the HR
+      roster, so the approver can be compared to the person who made the change.
+    alternative_procedures:
+      - >-
+        Obtain the owner of each unmapped user from the control owner and corroborate it to
+        the user's creation request.
+
+deviation_effect: >-
+  A job schedule was changed without approval, or approved by the person making it, so an
+  unauthorized change to financial processing could go undetected.

@@ -1,0 +1,2109 @@
+[
+  {
+    "GroupDetailList": [
+      {
+        "Arn": "arn:aws:iam::210987654321:group/Admins",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "PolicyName": "AdministratorAccess"
+          }
+        ],
+        "CreateDate": "2019-04-02T10:00:00+00:00",
+        "GroupId": "AGPA8273A67B55A7D7DA6",
+        "GroupName": "Admins",
+        "GroupPolicyList": [],
+        "Path": "/"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:group/DataEngineering",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/DataPlatformAccess",
+            "PolicyName": "DataPlatformAccess"
+          }
+        ],
+        "CreateDate": "2019-04-02T10:00:00+00:00",
+        "GroupId": "AGPA7F37D518066E0227C",
+        "GroupName": "DataEngineering",
+        "GroupPolicyList": [],
+        "Path": "/"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:group/Engineering",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/EngineeringDeveloper",
+            "PolicyName": "EngineeringDeveloper"
+          }
+        ],
+        "CreateDate": "2019-04-02T10:00:00+00:00",
+        "GroupId": "AGPA729BB48D0F86A9E24",
+        "GroupName": "Engineering",
+        "GroupPolicyList": [],
+        "Path": "/"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:group/FinanceReporting",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/FinanceReportingReadOnly",
+            "PolicyName": "FinanceReportingReadOnly"
+          }
+        ],
+        "CreateDate": "2019-04-02T10:00:00+00:00",
+        "GroupId": "AGPA96500F509B0310F01",
+        "GroupName": "FinanceReporting",
+        "GroupPolicyList": [],
+        "Path": "/"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:group/ITSupport",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/ITSupportOperations",
+            "PolicyName": "ITSupportOperations"
+          }
+        ],
+        "CreateDate": "2019-04-02T10:00:00+00:00",
+        "GroupId": "AGPA8D67EC74C7C564177",
+        "GroupName": "ITSupport",
+        "GroupPolicyList": [],
+        "Path": "/"
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:group/SecurityAudit",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/SecurityAudit",
+            "PolicyName": "SecurityAudit"
+          }
+        ],
+        "CreateDate": "2019-04-02T10:00:00+00:00",
+        "GroupId": "AGPABA1333EF11B5925FF",
+        "GroupName": "SecurityAudit",
+        "GroupPolicyList": [],
+        "Path": "/"
+      }
+    ],
+    "IsTruncated": false,
+    "Policies": [
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/BackupAgent",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPAF5F4DD9447C1A113E",
+        "PolicyName": "BackupAgent",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "backup:StartBackupJob",
+                    "backup:Describe*"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/CIDeployPipeline",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPAEEBAC08DC4B55CDD4",
+        "PolicyName": "CIDeployPipeline",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "ecs:UpdateService",
+                    "ecr:PutImage",
+                    "iam:PassRole"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/DataPlatformAccess",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPA08EE10E9B4171979D",
+        "PolicyName": "DataPlatformAccess",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "glue:*",
+                    "athena:*",
+                    "s3:GetObject",
+                    "s3:PutObject",
+                    "s3:ListBucket"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "arn:aws:s3:::kestrel-datalake*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/DatadogIntegration",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPAD7701837AE3091355",
+        "PolicyName": "DatadogIntegration",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "cloudwatch:Get*",
+                    "tag:GetResources"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/EngineeringDeveloper",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPA9A0A8F5FD348F01F6",
+        "PolicyName": "EngineeringDeveloper",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "ecs:Describe*",
+                    "ecs:List*",
+                    "logs:Get*",
+                    "logs:FilterLogEvents",
+                    "s3:GetObject",
+                    "s3:ListBucket"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/FinanceReportingReadOnly",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPAF683593AB0D06699F",
+        "PolicyName": "FinanceReportingReadOnly",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "quicksight:Describe*",
+                    "quicksight:List*",
+                    "s3:GetObject"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "arn:aws:s3:::kestrel-finance-reports*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/GlueReporting",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPA021699D640D113DB0",
+        "PolicyName": "GlueReporting",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "glue:StartJobRun",
+                    "glue:Get*"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/ITSupportOperations",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPA7C4CD7825FC89DF30",
+        "PolicyName": "ITSupportOperations",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "ec2:Describe*",
+                    "ec2:StartInstances",
+                    "ec2:StopInstances",
+                    "ssm:StartSession"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/LegacyFtpDrop",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPAAF3DBE6D139481701",
+        "PolicyName": "LegacyFtpDrop",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "s3:PutObject"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "arn:aws:s3:::kestrel-ftp-drop/*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/MonitoringRead",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPAB10E67D4C4CEE469C",
+        "PolicyName": "MonitoringRead",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "cloudwatch:Get*",
+                    "cloudwatch:List*"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/QuickSightFinance",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPA3784FB4E713651A6A",
+        "PolicyName": "QuickSightFinance",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "quicksight:*"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/ReconBatchRuntime",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPA51D1B5802C4EEB08F",
+        "PolicyName": "ReconBatchRuntime",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:PutObject",
+                    "sqs:SendMessage"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "arn:aws:s3:::kestrel-recon*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/ReportingExtract",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPA2E43A0FDEEB63923A",
+        "PolicyName": "ReportingExtract",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "rds-data:ExecuteStatement"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "arn:aws:rds:us-east-1:210987654321:db:ledger-prod"
+                },
+                {
+                  "Action": [
+                    "s3:PutObject"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:policy/TerraformPlanApply",
+        "AttachmentCount": 1,
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPAED3CF4EAC521E2316",
+        "PolicyName": "TerraformPlanApply",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "ec2:*",
+                    "ecs:*",
+                    "rds:*",
+                    "s3:*",
+                    "iam:PassRole"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+        "AttachmentCount": 1,
+        "CreateDate": "2015-02-06T18:40:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPABD08088C959D0EA3E",
+        "PolicyName": "AdministratorAccess",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": "*",
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::aws:policy/ReadOnlyAccess",
+        "AttachmentCount": 1,
+        "CreateDate": "2015-02-06T18:40:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPA2A3BDA39E1552CB22",
+        "PolicyName": "ReadOnlyAccess",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "*:Describe*",
+                    "*:Get*",
+                    "*:List*"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::aws:policy/SecurityAudit",
+        "AttachmentCount": 1,
+        "CreateDate": "2015-02-06T18:40:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/",
+        "PolicyId": "ANPAECBFB9D76BAAF68FD",
+        "PolicyName": "SecurityAudit",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "iam:Get*",
+                    "iam:List*",
+                    "cloudtrail:Describe*",
+                    "config:Describe*"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup",
+        "AttachmentCount": 1,
+        "CreateDate": "2015-02-06T18:40:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/service-role/",
+        "PolicyId": "ANPA0BF29881D4746F30B",
+        "PolicyName": "AWSBackupServiceRolePolicyForBackup",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "backup:*",
+                    "rds:CreateDBSnapshot",
+                    "ec2:CreateSnapshot"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+        "AttachmentCount": 1,
+        "CreateDate": "2015-02-06T18:40:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/service-role/",
+        "PolicyId": "ANPA33C56892FCB754FE9",
+        "PolicyName": "AWSLambdaBasicExecutionRole",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "logs:CreateLogGroup",
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
+        "AttachmentCount": 1,
+        "CreateDate": "2015-02-06T18:40:00+00:00",
+        "DefaultVersionId": "v1",
+        "IsAttachable": true,
+        "Path": "/service-role/",
+        "PolicyId": "ANPAB4516F1A7409B0EAF",
+        "PolicyName": "AmazonECSTaskExecutionRolePolicy",
+        "PolicyVersionList": [
+          {
+            "CreateDate": "2019-03-04T16:00:00+00:00",
+            "Document": {
+              "Statement": [
+                {
+                  "Action": [
+                    "ecr:GetAuthorizationToken",
+                    "ecr:BatchGetImage",
+                    "logs:PutLogEvents"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "IsDefaultVersion": true,
+            "VersionId": "v1"
+          }
+        ]
+      }
+    ],
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "a1ffebf1edab1fbc2ddaeee6e38d986b",
+      "RetryAttempts": 0
+    },
+    "RoleDetailList": [
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-03-07T16:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/aws-service-role/ecs.amazonaws.com/",
+        "RoleId": "AROA37D5B7B78DC5B8426",
+        "RoleName": "AWSServiceRoleForECS",
+        "RolePolicyList": [],
+        "Tags": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "organizations.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-03-06T16:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/aws-service-role/organizations.amazonaws.com/",
+        "RoleId": "AROAB8A2A440DD27CE2C2",
+        "RoleName": "AWSServiceRoleForOrganizations",
+        "RolePolicyList": [],
+        "Tags": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "rds.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-03-08T16:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/aws-service-role/rds.amazonaws.com/",
+        "RoleId": "AROAC75192C245BCE70E9",
+        "RoleName": "AWSServiceRoleForRDS",
+        "RolePolicyList": [],
+        "Tags": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "support.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-03-04T16:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/aws-service-role/support.amazonaws.com/",
+        "RoleId": "AROA0131634BD6204E604",
+        "RoleName": "AWSServiceRoleForSupport",
+        "RolePolicyList": [],
+        "Tags": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "trustedadvisor.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-03-05T16:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/aws-service-role/trustedadvisor.amazonaws.com/",
+        "RoleId": "AROAB88739559A39E2AFF",
+        "RoleName": "AWSServiceRoleForTrustedAdvisor",
+        "RolePolicyList": [],
+        "Tags": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/ITGC-Audit-ReadOnly",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/SecurityAudit",
+            "PolicyName": "SecurityAudit"
+          },
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess",
+            "PolicyName": "ReadOnlyAccess"
+          }
+        ],
+        "CreateDate": "2026-12-01T15:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROABD72AB8B295247A7A",
+        "RoleName": "ITGC-Audit-ReadOnly",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "lena.fischer@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/OrganizationAccountAccessRole",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "Bool": {
+                  "aws:MultiFactorAuthPresent": "true"
+                }
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::100000000001:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "PolicyName": "AdministratorAccess"
+          }
+        ],
+        "CreateDate": "2019-03-04T16:05:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA75DD4E2B0B2191A3B",
+        "RoleName": "OrganizationAccountAccessRole",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "lena.fischer@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/backup-service-role",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "backup.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup",
+            "PolicyName": "AWSBackupServiceRolePolicyForBackup"
+          }
+        ],
+        "CreateDate": "2020-08-19T12:30:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA633C4C2DF3360863A",
+        "RoleName": "backup-service-role",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "oscar.reyes@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/break-glass-admin",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "Bool": {
+                  "aws:MultiFactorAuthPresent": "true"
+                }
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "PolicyName": "AdministratorAccess"
+          }
+        ],
+        "CreateDate": "2020-01-20T12:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA86EF2602441AE115F",
+        "RoleName": "break-glass-admin",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "lena.fischer@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/ci-deploy-role",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "codebuild.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/CIDeployPipeline",
+            "PolicyName": "CIDeployPipeline"
+          }
+        ],
+        "CreateDate": "2021-02-01T12:30:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA592E54C18CC818624",
+        "RoleName": "ci-deploy-role",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "wei.chen@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/data-lake-reader",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/DataPlatformAccess",
+            "PolicyName": "DataPlatformAccess"
+          }
+        ],
+        "CreateDate": "2022-06-13T12:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA8F48C3EF53DC501D9",
+        "RoleName": "data-lake-reader",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "qing.zhang@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/finance-quicksight",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "quicksight.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/QuickSightFinance",
+            "PolicyName": "QuickSightFinance"
+          }
+        ],
+        "CreateDate": "2023-01-09T12:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA8269DA14A159855CF",
+        "RoleName": "finance-quicksight",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "grace.lee@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/ledger-api-ecs-task",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
+            "PolicyName": "AmazonECSTaskExecutionRolePolicy"
+          }
+        ],
+        "CreateDate": "2021-05-17T12:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA5CE2582F5A533B25D",
+        "RoleName": "ledger-api-ecs-task",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "wei.chen@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/monitoring-readonly",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/MonitoringRead",
+            "PolicyName": "MonitoringRead"
+          }
+        ],
+        "CreateDate": "2021-11-09T12:30:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA35618867E4EC58532",
+        "RoleName": "monitoring-readonly",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "lena.fischer@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/recon-lambda-exec",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+            "PolicyName": "AWSLambdaBasicExecutionRole"
+          },
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/ReconBatchRuntime",
+            "PolicyName": "ReconBatchRuntime"
+          }
+        ],
+        "CreateDate": "2022-02-08T12:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROAD92F24D61A6120A51",
+        "RoleName": "recon-lambda-exec",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "qing.zhang@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/reporting-glue-role",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "glue.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/GlueReporting",
+            "PolicyName": "GlueReporting"
+          }
+        ],
+        "CreateDate": "2022-04-04T12:30:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA6CDE98CF9AC72EF30",
+        "RoleName": "reporting-glue-role",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "qing.zhang@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/sso-readonly",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "arn:aws:iam::210987654321:saml-provider/KestrelSSO"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess",
+            "PolicyName": "ReadOnlyAccess"
+          }
+        ],
+        "CreateDate": "2023-08-21T12:00:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA29B636595EFA0C9F8",
+        "RoleName": "sso-readonly",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "lena.fischer@kestrelledger.example"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:role/terraform-execution",
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::210987654321:root"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/TerraformPlanApply",
+            "PolicyName": "TerraformPlanApply"
+          }
+        ],
+        "CreateDate": "2022-09-26T12:30:00+00:00",
+        "InstanceProfileList": [],
+        "Path": "/",
+        "RoleId": "AROA55AAEE9415FED8B31",
+        "RoleName": "terraform-execution",
+        "RolePolicyList": [],
+        "Tags": [
+          {
+            "Key": "owner",
+            "Value": "wei.chen@kestrelledger.example"
+          }
+        ]
+      }
+    ],
+    "UserDetailList": [
+      {
+        "Arn": "arn:aws:iam::210987654321:user/a.brooks",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-01-02T09:00:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1002"
+          }
+        ],
+        "UserId": "AIDA2304A67525A0644BB",
+        "UserName": "a.brooks",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/b.choi",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2020-06-09T10:13:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1014"
+          }
+        ],
+        "UserId": "AIDA3A24684DAA9E221B4",
+        "UserName": "b.choi",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/c.ward",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2021-11-16T11:26:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1033"
+          }
+        ],
+        "UserId": "AIDAC19711F342CF93A89",
+        "UserName": "c.ward",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/d.ibrahim",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2022-04-23T12:39:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1038"
+          }
+        ],
+        "UserId": "AIDAAF2339E68A726E789",
+        "UserName": "d.ibrahim",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/d.whitfield",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2026-08-03T16:21:00+00:00",
+        "GroupList": [
+          "DataEngineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1059"
+          }
+        ],
+        "UserId": "AIDAD2B5FDA65BD262C9C",
+        "UserName": "d.whitfield",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/e.morrison",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2026-05-18T13:30:00+00:00",
+        "GroupList": [
+          "FinanceReporting"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1058"
+          }
+        ],
+        "UserId": "AIDABA998B3978B9067E0",
+        "UserName": "e.morrison",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/e.santos",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2023-09-05T13:52:00+00:00",
+        "GroupList": [
+          "DataEngineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1050"
+          }
+        ],
+        "UserId": "AIDA228C6D5DEF17543A0",
+        "UserName": "e.santos",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/f.nakamura",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-02-12T14:05:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1005"
+          }
+        ],
+        "UserId": "AIDA5F5E9FF7753BAC273",
+        "UserName": "f.nakamura",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/g.lee",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2020-07-19T15:18:00+00:00",
+        "GroupList": [
+          "FinanceReporting"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1016"
+          }
+        ],
+        "UserId": "AIDACBC46DD2E41172E7C",
+        "UserName": "g.lee",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/h.kim",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2021-12-26T16:31:00+00:00",
+        "GroupList": [
+          "FinanceReporting"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1034"
+          }
+        ],
+        "UserId": "AIDAB40AB72B944443592",
+        "UserName": "h.kim",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/i.rossi",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2022-05-08T09:44:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1039"
+          }
+        ],
+        "UserId": "AIDAB0302E4A70FE9FC5F",
+        "UserName": "i.rossi",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/j.murphy",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2023-10-15T10:57:00+00:00",
+        "GroupList": [
+          "DataEngineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1051"
+          }
+        ],
+        "UserId": "AIDA96D19819F0D0FA037",
+        "UserName": "j.murphy",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/k.walsh",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-03-22T11:10:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1007"
+          }
+        ],
+        "UserId": "AIDA86EF6DA744E0853D6",
+        "UserName": "k.walsh",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/l.fischer",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2020-06-15T13:03:00+00:00",
+        "GroupList": [
+          "Admins",
+          "SecurityAudit"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1015"
+          }
+        ],
+        "UserId": "AIDA8C2B09E7B8BF0BA8A",
+        "UserName": "l.fischer",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/l.moreau",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2020-08-04T12:23:00+00:00",
+        "GroupList": [
+          "SecurityAudit"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1017"
+          }
+        ],
+        "UserId": "AIDA215C26FDB83F3E8E5",
+        "UserName": "l.moreau",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/m.haddad",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2021-01-11T13:36:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1023"
+          }
+        ],
+        "UserId": "AIDA706FBF07C79BA76CB",
+        "UserName": "m.haddad",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/m.okafor",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-03-05T10:12:00+00:00",
+        "GroupList": [
+          "Admins"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1006"
+          }
+        ],
+        "UserId": "AIDAA06A74A4F63E2FD47",
+        "UserName": "m.okafor",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/n.berg",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2022-06-18T14:49:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1040"
+          }
+        ],
+        "UserId": "AIDA06672919B8D8D5777",
+        "UserName": "n.berg",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/n.patel",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2026-02-09T14:02:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1057"
+          }
+        ],
+        "UserId": "AIDA4858FDFE49F2625E7",
+        "UserName": "n.patel",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/o.reyes",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2023-11-25T15:02:00+00:00",
+        "GroupList": [
+          "Admins"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1052"
+          }
+        ],
+        "UserId": "AIDAF9461192ED284E4B5",
+        "UserName": "o.reyes",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/p.osei",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2021-09-08T09:30:00+00:00",
+        "GroupList": [
+          "Admins"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1032"
+          }
+        ],
+        "UserId": "AIDA4008A756FF9FFFA21",
+        "UserName": "p.osei",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/p.raman",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-03-11T14:00:00+00:00",
+        "GroupList": [
+          "FinanceReporting"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1004"
+          }
+        ],
+        "UserId": "AIDA0024A39A1650DFEC8",
+        "UserName": "p.raman",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/p.silva",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-04-07T16:15:00+00:00",
+        "GroupList": [
+          "FinanceReporting"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1008"
+          }
+        ],
+        "UserId": "AIDA8B8DE237293BB3606",
+        "UserName": "p.silva",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/q.zhang",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2020-09-14T09:28:00+00:00",
+        "GroupList": [
+          "DataEngineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1019"
+          }
+        ],
+        "UserId": "AIDAEA3082EBCB3E9D19D",
+        "UserName": "q.zhang",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/r.dubois",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2022-01-10T15:47:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1035"
+          }
+        ],
+        "UserId": "AIDA0E9435DD25FBF6422",
+        "UserName": "r.dubois",
+        "UserPolicyList": [
+          {
+            "PolicyDocument": {
+              "Statement": [
+                {
+                  "Action": "*",
+                  "Effect": "Allow",
+                  "Resource": "*"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "PolicyName": "ops-break-glass-temp"
+          }
+        ]
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/r.khan",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2021-02-21T10:41:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1026"
+          }
+        ],
+        "UserId": "AIDA02B4D6A06AA96496D",
+        "UserName": "r.khan",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/s.novak",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2022-07-03T11:54:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1041"
+          }
+        ],
+        "UserId": "AIDA07DEC3ACC5131F5A4",
+        "UserName": "s.novak",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-backup-agent",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/BackupAgent",
+            "PolicyName": "BackupAgent"
+          }
+        ],
+        "CreateDate": "2020-08-19T12:00:00+00:00",
+        "GroupList": [],
+        "Path": "/service/",
+        "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "BackupAgent"
+          },
+          {
+            "Key": "owner",
+            "Value": "oscar.reyes@kestrelledger.example"
+          }
+        ],
+        "UserId": "AIDAC12FECC8217AB8A21",
+        "UserName": "svc-backup-agent",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-ci-deploy",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/CIDeployPipeline",
+            "PolicyName": "CIDeployPipeline"
+          }
+        ],
+        "CreateDate": "2021-02-01T12:00:00+00:00",
+        "GroupList": [],
+        "Path": "/service/",
+        "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "CIDeployPipeline"
+          },
+          {
+            "Key": "owner",
+            "Value": "wei.chen@kestrelledger.example"
+          }
+        ],
+        "UserId": "AIDAB58185DE373C5F34F",
+        "UserName": "svc-ci-deploy",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-datadog-int",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/DatadogIntegration",
+            "PolicyName": "DatadogIntegration"
+          }
+        ],
+        "CreateDate": "2023-03-14T12:00:00+00:00",
+        "GroupList": [],
+        "Path": "/service/",
+        "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "DatadogIntegration"
+          }
+        ],
+        "UserId": "AIDA82B81A4176643EDC1",
+        "UserName": "svc-datadog-int",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-legacy-ftp",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/LegacyFtpDrop",
+            "PolicyName": "LegacyFtpDrop"
+          }
+        ],
+        "CreateDate": "2019-06-03T12:00:00+00:00",
+        "GroupList": [],
+        "Path": "/service/",
+        "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "LegacyFtpDrop"
+          },
+          {
+            "Key": "owner",
+            "Value": "oscar.reyes@kestrelledger.example"
+          }
+        ],
+        "UserId": "AIDA7E082103E2358FEE6",
+        "UserName": "svc-legacy-ftp",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-monitoring",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/MonitoringRead",
+            "PolicyName": "MonitoringRead"
+          }
+        ],
+        "CreateDate": "2021-11-09T12:00:00+00:00",
+        "GroupList": [],
+        "Path": "/service/",
+        "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "MonitoringRead"
+          },
+          {
+            "Key": "owner",
+            "Value": "henrik.lindqvist@kestrelledger.example"
+          }
+        ],
+        "UserId": "AIDA85AF80B8EDD6DF941",
+        "UserName": "svc-monitoring",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-recon-batch",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/ReconBatchRuntime",
+            "PolicyName": "ReconBatchRuntime"
+          }
+        ],
+        "CreateDate": "2026-09-15T18:02:00+00:00",
+        "GroupList": [],
+        "Path": "/service/",
+        "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "ReconBatchRuntime"
+          },
+          {
+            "Key": "owner",
+            "Value": "qing.zhang@kestrelledger.example"
+          }
+        ],
+        "UserId": "AIDAC3AA1111A88F5FBD8",
+        "UserName": "svc-recon-batch",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-reporting-etl",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/ReportingExtract",
+            "PolicyName": "ReportingExtract"
+          }
+        ],
+        "CreateDate": "2022-04-04T12:00:00+00:00",
+        "GroupList": [],
+        "Path": "/service/",
+        "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "ReportingExtract"
+          },
+          {
+            "Key": "owner",
+            "Value": "qing.zhang@kestrelledger.example"
+          }
+        ],
+        "UserId": "AIDA08D503F88C66A48EE",
+        "UserName": "svc-reporting-etl",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/service/svc-terraform",
+        "AttachedManagedPolicies": [
+          {
+            "PolicyArn": "arn:aws:iam::210987654321:policy/TerraformPlanApply",
+            "PolicyName": "TerraformPlanApply"
+          }
+        ],
+        "CreateDate": "2022-09-26T12:00:00+00:00",
+        "GroupList": [],
+        "Path": "/service/",
+        "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "TerraformPlanApply"
+          },
+          {
+            "Key": "owner",
+            "Value": "wei.chen@kestrelledger.example"
+          }
+        ],
+        "UserId": "AIDA96450F69E6B50291B",
+        "UserName": "svc-terraform",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/t.baker",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2023-12-10T12:07:00+00:00",
+        "GroupList": [
+          "ITSupport"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1053"
+          }
+        ],
+        "UserId": "AIDA662630657F9395AA5",
+        "UserName": "t.baker",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/t.nguyen",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2021-04-12T11:08:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1028"
+          }
+        ],
+        "UserId": "AIDA4DFE0167E30939568",
+        "UserName": "t.nguyen",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/u.eze",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2019-05-17T13:20:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1009"
+          }
+        ],
+        "UserId": "AIDAEB1F1652338AFBE13",
+        "UserName": "u.eze",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/v.horvat",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2020-10-24T14:33:00+00:00",
+        "GroupList": [
+          "FinanceReporting"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1022"
+          }
+        ],
+        "UserId": "AIDA07029F0CC7BD0DC76",
+        "UserName": "v.horvat",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/w.chen",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2021-03-06T15:46:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1027"
+          }
+        ],
+        "UserId": "AIDAF7E8E7EC7A257323A",
+        "UserName": "w.chen",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/x.ortiz",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2022-08-13T16:59:00+00:00",
+        "GroupList": [
+          "DataEngineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1043"
+          }
+        ],
+        "UserId": "AIDA5AC44F1F244A13BA9",
+        "UserName": "x.ortiz",
+        "UserPolicyList": []
+      },
+      {
+        "Arn": "arn:aws:iam::210987654321:user/y.tanaka",
+        "AttachedManagedPolicies": [],
+        "CreateDate": "2026-11-02T15:15:00+00:00",
+        "GroupList": [
+          "Engineering"
+        ],
+        "Path": "/",
+        "Tags": [
+          {
+            "Key": "employee_id",
+            "Value": "E1060"
+          }
+        ],
+        "UserId": "AIDAA43AE5542C5B13BBE",
+        "UserName": "y.tanaka",
+        "UserPolicyList": []
+      }
+    ]
+  }
+]

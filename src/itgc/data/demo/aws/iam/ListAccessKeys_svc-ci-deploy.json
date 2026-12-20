@@ -1,0 +1,18 @@
+[
+  {
+    "AccessKeyMetadata": [
+      {
+        "AccessKeyId": "AKIAB58185DE373C5F34",
+        "CreateDate": "2026-11-03T09:00:00+00:00",
+        "Status": "Active",
+        "UserName": "svc-ci-deploy"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "25f9fafbb2e41646b8c346814f1fca89",
+      "RetryAttempts": 0
+    }
+  }
+]

@@ -1,0 +1,131 @@
+control_id: AC-03
+title: Privileged access
+domain: Access to programs and data
+objective: >-
+  Privileged access to the in-scope AWS production account and the GitHub organization
+  is restricted to appropriate, approved personnel and protected by strong
+  authentication, and the AWS root user is not used for routine activity.
+risk: >-
+  Unauthorized or unprotected administrative access allows changes to financial data,
+  infrastructure, security settings or source code that bypass other controls.
+frequency: continuous
+nature: IT-dependent manual
+control_type: Preventive
+key_control: true
+control_owner: Security Lead
+tested_in_full: true
+
+population:
+  description: >-
+    All principals holding admin-equivalent privileges at extraction, derived by the
+    auditor from system data rather than from management's register: AWS IAM users and
+    roles whose direct, group-inherited or inline policies are admin-equivalent, the AWS
+    root user, and GitHub organization owners. The population is small and point-in-time,
+    so every item is tested (not sampled).
+  sources:
+    - "AWS IAM: ListUsers, ListRoles, GetAccountAuthorizationDetails, credential report"
+    - "AWS CloudTrail: LookupEvents Username=root"
+    - "GitHub: GET /orgs/{org}/members (role=all, role=admin, filter=2fa_disabled)"
+    - "Privileged access register and root usage log (client-provided)"
+    - "HR worker roster and identity correlation register (client-provided)"
+  sampling_unit: Privileged principal (tested in full)
+  scope_exclusions:
+    - >-
+      Admin-equivalent is defined as an unconditional Allow on Resource * of Action *,
+      Action iam:*, or NotAction. Narrower privilege-escalation paths (for example
+      iam:PassRole combined with compute permissions) are not evaluated in Phase 1.
+    - >-
+      AWS service-linked roles are managed by AWS, cannot be assumed by people and are
+      excluded. Permission boundaries and SCPs are not evaluated as mitigations.
+
+test_procedures:
+  - >-
+    Derived the privileged population by analysing every policy attached to each IAM user
+    (directly, through groups and inline) and role, and obtained the root user's status
+    and GitHub organization owners; validated the completeness of the underlying data
+    (see IPE Validation).
+  - >-
+    For each privileged principal, inspected the privileged access register for a
+    business justification and an approval by someone other than the holder.
+  - >-
+    For each privileged principal, inspected MFA status: credential report MFA for IAM
+    users and root, an aws:MultiFactorAuthPresent condition in the trust policy for roles
+    assumable by people, and GitHub's 2FA-disabled member list for owners.
+  - >-
+    Obtained all CloudTrail events performed by root during the audit period and agreed
+    each day of use to an approved entry with a ticket in the root usage log.
+  - Inspected the credential report for active root access keys.
+
+attributes:
+  - id: A
+    name: Business justification and approval on file
+    description: The privileged access is justified and approved by someone other than the holder.
+    criteria: >-
+      The principal appears in the privileged access register with a business
+      justification, an approver and an approval date, and the approver is not the person
+      holding the access.
+    procedure: Agree each privileged principal to the register; compare approver to holder.
+    automated: true
+  - id: B
+    name: MFA enforced
+    description: Privileged access requires multi-factor authentication.
+    criteria: >-
+      IAM users and root have an MFA device (credential report mfa_active); roles assumable
+      by AWS principals require aws:MultiFactorAuthPresent in the trust policy; GitHub
+      owners are not on the 2FA-disabled list.
+    procedure: Inspect credential report, role trust policies and GitHub 2FA status.
+    automated: true
+  - id: C
+    name: Root not used for routine activity
+    description: Every use of the root user is an approved, documented break-glass event.
+    criteria: >-
+      Each UTC day on which CloudTrail records root activity during the audit period has an
+      entry in the root usage log with a ticket and an approver; the credential report's
+      root sign-in is accounted for by CloudTrail.
+    procedure: Agree root activity days from CloudTrail to the root usage log.
+    automated: true
+  - id: D
+    name: Root has no access keys
+    description: The root user has no active access keys.
+    criteria: Credential report shows access_key_1_active and access_key_2_active false for root.
+    procedure: Inspect the credential report root row.
+    automated: true
+
+ipe_checks:
+  - id: IPE-AC03-01
+    type: Completeness
+    description: IAM users per ListUsers reconcile to the IAM credential report.
+    alternative_procedures:
+      - Re-extract ListUsers and the credential report in the same session and reperform.
+  - id: IPE-AC03-02
+    type: Completeness
+    description: >-
+      Users and roles per ListUsers/ListRoles reconcile to the entitlement snapshot
+      (GetAccountAuthorizationDetails), so every principal's policies were analysed.
+    alternative_procedures:
+      - Re-extract GetAccountAuthorizationDetails and reperform.
+  - id: IPE-AC03-03
+    type: Integrity
+    description: >-
+      The entitlement snapshot is internally complete: every attached managed policy has a
+      default policy version document, every group a user belongs to is present, and the
+      credential report contains exactly one root row.
+    alternative_procedures:
+      - Obtain the missing policy documents or group details (iam:GetPolicyVersion, iam:GetGroup) and reperform the privilege analysis.
+  - id: IPE-AC03-04
+    type: Integrity
+    description: >-
+      GitHub organization owners and members without 2FA are subsets of the organization
+      member list.
+    alternative_procedures:
+      - Re-extract the GitHub member lists with an organization owner token and reperform.
+  - id: IPE-AC03-05
+    type: Completeness
+    description: The CloudTrail event history used for root activity covers the full audit period.
+    alternative_procedures:
+      - Obtain CloudTrail log files for the period from the trail's S3 bucket (or CloudTrail Lake) and reperform the root usage test.
+
+deviation_effect: >-
+  Privileged access may be held without justification or adequate protection, or root may
+  be used outside approved break-glass procedures, increasing the risk of unauthorized
+  changes that bypass other controls.

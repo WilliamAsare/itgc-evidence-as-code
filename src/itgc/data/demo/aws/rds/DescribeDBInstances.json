@@ -1,0 +1,85 @@
+[
+  {
+    "DBInstances": [
+      {
+        "DBInstanceArn": "arn:aws:rds:us-east-1:210987654321:db:analytics-dev",
+        "DBInstanceClass": "db.r6g.large",
+        "DBInstanceIdentifier": "analytics-dev",
+        "DBParameterGroups": [
+          {
+            "DBParameterGroupName": "default.postgres15",
+            "ParameterApplyStatus": "in-sync"
+          }
+        ],
+        "DbiResourceId": "db-47FC2D86DBA29928A89D771966",
+        "DeletionProtection": false,
+        "Engine": "postgres",
+        "EngineVersion": "15.7",
+        "IAMDatabaseAuthenticationEnabled": false,
+        "MasterUsername": "postgres",
+        "StorageEncrypted": true,
+        "TagList": [
+          {
+            "Key": "environment",
+            "Value": "development"
+          }
+        ]
+      },
+      {
+        "DBInstanceArn": "arn:aws:rds:us-east-1:210987654321:db:ledger-prod",
+        "DBInstanceClass": "db.r6g.large",
+        "DBInstanceIdentifier": "ledger-prod",
+        "DBParameterGroups": [
+          {
+            "DBParameterGroupName": "ledger-prod-pg15",
+            "ParameterApplyStatus": "in-sync"
+          }
+        ],
+        "DbiResourceId": "db-4EE6E1032F9AF226B74FE1FE39",
+        "DeletionProtection": true,
+        "EnabledCloudwatchLogsExports": [
+          "postgresql",
+          "upgrade"
+        ],
+        "Engine": "postgres",
+        "EngineVersion": "15.7",
+        "IAMDatabaseAuthenticationEnabled": true,
+        "MasterUsername": "postgres",
+        "StorageEncrypted": true,
+        "TagList": [
+          {
+            "Key": "environment",
+            "Value": "production"
+          }
+        ]
+      },
+      {
+        "DBInstanceArn": "arn:aws:rds:us-east-1:210987654321:db:recon-prod",
+        "DBInstanceClass": "db.r6g.large",
+        "DBInstanceIdentifier": "recon-prod",
+        "DBParameterGroups": [
+          {
+            "DBParameterGroupName": "default.postgres15",
+            "ParameterApplyStatus": "in-sync"
+          }
+        ],
+        "DbiResourceId": "db-DFCFB36BE04A1896C0EB5A9D6F",
+        "DeletionProtection": true,
+        "EnabledCloudwatchLogsExports": [
+          "postgresql"
+        ],
+        "Engine": "postgres",
+        "EngineVersion": "15.7",
+        "IAMDatabaseAuthenticationEnabled": false,
+        "MasterUsername": "postgres",
+        "StorageEncrypted": true,
+        "TagList": [
+          {
+            "Key": "environment",
+            "Value": "production"
+          }
+        ]
+      }
+    ]
+  }
+]

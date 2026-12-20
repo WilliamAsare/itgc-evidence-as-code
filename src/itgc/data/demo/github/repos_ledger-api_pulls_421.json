@@ -1,0 +1,31 @@
+[
+  {
+    "base": {
+      "ref": "main"
+    },
+    "body": "Change ticket: CHG-2011\n\nTesting: CI suites.",
+    "closed_at": "2026-01-11T15:33:00Z",
+    "created_at": "2026-01-09T15:33:00Z",
+    "head": {
+      "ref": "feature/chg-2011",
+      "sha": "59f7dd7d96f1ebba0bdada22e67da1934abe783d"
+    },
+    "html_url": "https://github.com/kestrel-ledger/ledger-api/pull/421",
+    "merge_commit_sha": "ace9e9115f4c33fa02b9a0ff7890ea86ccc63981",
+    "merged": true,
+    "merged_at": "2026-01-11T15:33:00Z",
+    "merged_by": {
+      "id": 39821305,
+      "login": "bchoi",
+      "type": "User"
+    },
+    "number": 421,
+    "state": "closed",
+    "title": "CHG-2011: Retry bank feed download on 503",
+    "user": {
+      "id": 50919503,
+      "login": "snovak",
+      "type": "User"
+    }
+  }
+]

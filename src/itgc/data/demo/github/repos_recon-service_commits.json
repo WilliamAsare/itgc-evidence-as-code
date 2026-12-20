@@ -1,0 +1,613 @@
+[
+  [
+    {
+      "author": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-09-11T17:23:00Z",
+          "name": "mhaddad"
+        },
+        "committer": {
+          "date": "2026-09-11T17:23:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2056: Add period lock check to manual journals (#142)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "63b5c318355fb7961dd52c8954d2b2758a0286c0"
+        }
+      ],
+      "sha": "bb61b29c1bcba689548242432ffcc0eeec8fd676"
+    },
+    {
+      "author": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-08-24T16:06:00Z",
+          "name": "cward-kl"
+        },
+        "committer": {
+          "date": "2026-08-24T16:06:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2055: Retry bank feed download on 503 (#141)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "0a1caaaedd6609724815099e522a73ba73bc577a"
+        }
+      ],
+      "sha": "63b5c318355fb7961dd52c8954d2b2758a0286c0"
+    },
+    {
+      "author": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-08-06T15:49:00Z",
+          "name": "jmurphy-kl"
+        },
+        "committer": {
+          "date": "2026-08-06T15:49:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2054: Round FX revaluation to 2 dp (#140)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "eab8166f3ab7cd41b8e8d632062cc5133a592589"
+        }
+      ],
+      "sha": "0a1caaaedd6609724815099e522a73ba73bc577a"
+    },
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-19T14:32:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2026-07-19T14:32:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2053: Add audit fields to vendor master (#139)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "ce4596b69ba98f1bb589433f4a1211800d804f0e"
+        }
+      ],
+      "sha": "eab8166f3ab7cd41b8e8d632062cc5133a592589"
+    },
+    {
+      "author": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-07-01T17:15:00Z",
+          "name": "mhaddad"
+        },
+        "committer": {
+          "date": "2026-07-01T17:15:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2052: Upgrade PostgreSQL driver (#138)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "37081c091b1d17997c63c83ed8c4c48a2d2a9059"
+        }
+      ],
+      "sha": "ce4596b69ba98f1bb589433f4a1211800d804f0e"
+    },
+    {
+      "author": {
+        "id": 200777464,
+        "login": "posei-ops",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-06-18T22:41:00Z",
+          "name": "posei-ops"
+        },
+        "committer": {
+          "date": "2026-06-18T22:41:00Z",
+          "name": "posei-ops"
+        },
+        "message": "Increase reconciliation batch timeout to 900s"
+      },
+      "committer": {
+        "id": 200777464,
+        "login": "posei-ops",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "feb12801b0653e25bb89af6054a87bfe695995bf"
+        }
+      ],
+      "sha": "37081c091b1d17997c63c83ed8c4c48a2d2a9059"
+    },
+    {
+      "author": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-06-13T16:58:00Z",
+          "name": "cward-kl"
+        },
+        "committer": {
+          "date": "2026-06-13T16:58:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2051: Fix accrual reversal date handling (#137)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "918f40a826e4594766ab19cbfa0dbb18258f777f"
+        }
+      ],
+      "sha": "feb12801b0653e25bb89af6054a87bfe695995bf"
+    },
+    {
+      "author": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-05-26T15:41:00Z",
+          "name": "jmurphy-kl"
+        },
+        "committer": {
+          "date": "2026-05-26T15:41:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2050: Paginate trial balance export (#136)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "b9ef164a548f7a255ed2abb41fb3b9b5acd720dc"
+        }
+      ],
+      "sha": "918f40a826e4594766ab19cbfa0dbb18258f777f"
+    },
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-05-08T14:24:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2026-05-08T14:24:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2049: Validate currency codes on import (#135)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "01e1ab9236a5764462d8b6210f22e1b09e43572a"
+        }
+      ],
+      "sha": "b9ef164a548f7a255ed2abb41fb3b9b5acd720dc"
+    },
+    {
+      "author": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-04-20T17:07:00Z",
+          "name": "mhaddad"
+        },
+        "committer": {
+          "date": "2026-04-20T17:07:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2048: Add idempotency key to journal posting (#134)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "238325aa3caff972cdb18158942739dc3ea86209"
+        }
+      ],
+      "sha": "01e1ab9236a5764462d8b6210f22e1b09e43572a"
+    },
+    {
+      "author": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-04-02T16:50:00Z",
+          "name": "cward-kl"
+        },
+        "committer": {
+          "date": "2026-04-02T16:50:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2047: Add metrics for posting latency (#132)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "5a9eab091ecee688de26b9dad11c3838fba49c4e"
+        }
+      ],
+      "sha": "238325aa3caff972cdb18158942739dc3ea86209"
+    },
+    {
+      "author": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-03-15T15:33:00Z",
+          "name": "jmurphy-kl"
+        },
+        "committer": {
+          "date": "2026-03-15T15:33:00Z",
+          "name": "GitHub"
+        },
+        "message": "Harden CSV parser against BOM (#131)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "5c9dda3c9ed93e3dbf4618ab213be3e28b4f1fee"
+        }
+      ],
+      "sha": "5a9eab091ecee688de26b9dad11c3838fba49c4e"
+    },
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-02-25T14:16:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2026-02-25T14:16:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2045: Cache chart of accounts lookups (#130)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "a4a8fc28fb0b3c3f11b75922374fcd0f22396022"
+        }
+      ],
+      "sha": "5c9dda3c9ed93e3dbf4618ab213be3e28b4f1fee"
+    },
+    {
+      "author": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-02-07T17:59:00Z",
+          "name": "mhaddad"
+        },
+        "committer": {
+          "date": "2026-02-07T17:59:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2044: Add period lock check to manual journals (#129)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "59d4ff6aaf6818789bedbca50aaf1cc44c12a260"
+        }
+      ],
+      "sha": "a4a8fc28fb0b3c3f11b75922374fcd0f22396022"
+    },
+    {
+      "author": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-01-20T16:42:00Z",
+          "name": "cward-kl"
+        },
+        "committer": {
+          "date": "2026-01-20T16:42:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2043: Retry bank feed download on 503 (#128)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "0c337636166dc02a3f3d1c96ea85ea27574976df"
+        }
+      ],
+      "sha": "59d4ff6aaf6818789bedbca50aaf1cc44c12a260"
+    },
+    {
+      "author": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2026-01-02T15:25:00Z",
+          "name": "jmurphy-kl"
+        },
+        "committer": {
+          "date": "2026-01-02T15:25:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2042: Round FX revaluation to 2 dp (#127)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "94041ce771767fd4ffc64aab123eef3f226ac029"
+        }
+      ],
+      "sha": "0c337636166dc02a3f3d1c96ea85ea27574976df"
+    },
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-12-15T14:08:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2025-12-15T14:08:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2041: Add audit fields to vendor master (#126)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "d4d2ed474a25b6287be54e1cfe7e0d233998ad30"
+        }
+      ],
+      "sha": "94041ce771767fd4ffc64aab123eef3f226ac029"
+    },
+    {
+      "author": {
+        "id": 251020403,
+        "login": "mhaddad",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-11-27T17:51:00Z",
+          "name": "mhaddad"
+        },
+        "committer": {
+          "date": "2025-11-27T17:51:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2040: Upgrade PostgreSQL driver (#125)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "5d3d555804afa42b2b869c9f930fc47033274ae6"
+        }
+      ],
+      "sha": "d4d2ed474a25b6287be54e1cfe7e0d233998ad30"
+    },
+    {
+      "author": {
+        "id": 137958455,
+        "login": "cward-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-11-09T16:34:00Z",
+          "name": "cward-kl"
+        },
+        "committer": {
+          "date": "2025-11-09T16:34:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2039: Fix accrual reversal date handling (#124)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "507adc69ed0828211785e04308ef06afbfecbc27"
+        }
+      ],
+      "sha": "5d3d555804afa42b2b869c9f930fc47033274ae6"
+    },
+    {
+      "author": {
+        "id": 174368695,
+        "login": "jmurphy-kl",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-10-22T15:17:00Z",
+          "name": "jmurphy-kl"
+        },
+        "committer": {
+          "date": "2025-10-22T15:17:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2038: Paginate trial balance export (#123)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "6c44ffe264860a7e6997b8a10dbd9c1834866567"
+        }
+      ],
+      "sha": "507adc69ed0828211785e04308ef06afbfecbc27"
+    },
+    {
+      "author": {
+        "id": 75235883,
+        "login": "esantos-data",
+        "type": "User"
+      },
+      "commit": {
+        "author": {
+          "date": "2025-10-04T14:00:00Z",
+          "name": "esantos-data"
+        },
+        "committer": {
+          "date": "2025-10-04T14:00:00Z",
+          "name": "GitHub"
+        },
+        "message": "CHG-2037: Validate currency codes on import (#122)"
+      },
+      "committer": {
+        "id": 19864447,
+        "login": "web-flow",
+        "type": "User"
+      },
+      "parents": [
+        {
+          "sha": "64f81ef192df05a93e47576a034129433cbaf4c9"
+        }
+      ],
+      "sha": "6c44ffe264860a7e6997b8a10dbd9c1834866567"
+    }
+  ]
+]

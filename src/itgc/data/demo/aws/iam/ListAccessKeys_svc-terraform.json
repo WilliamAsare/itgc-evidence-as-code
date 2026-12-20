@@ -1,0 +1,18 @@
+[
+  {
+    "AccessKeyMetadata": [
+      {
+        "AccessKeyId": "AKIA96450F69E6B50291",
+        "CreateDate": "2026-10-30T09:00:00+00:00",
+        "Status": "Active",
+        "UserName": "svc-terraform"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "03e61057dfa87c4cea8ae30ef75ad467",
+      "RetryAttempts": 0
+    }
+  }
+]

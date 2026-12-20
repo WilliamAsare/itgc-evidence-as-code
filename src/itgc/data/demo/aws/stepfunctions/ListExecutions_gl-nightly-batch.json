@@ -1,0 +1,732 @@
+[
+  {
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "085dd922c78ff3c61a6afbc9a1475c3c",
+      "RetryAttempts": 0
+    },
+    "executions": [
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:a91a5278-d405-4e5a-4ce9-6e7a6a444b9c",
+        "name": "a91a5278-d405-4e5a-4ce9-6e7a6a444b9c",
+        "startDate": "2026-12-19T02:30:28+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-19T03:22:54.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:981bfe0e-d742-48e8-5631-92208f8fe9fc",
+        "name": "981bfe0e-d742-48e8-5631-92208f8fe9fc",
+        "startDate": "2026-12-18T02:30:12+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-18T03:22:10.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:73da381b-4a26-d853-ea1c-3100f6663ed2",
+        "name": "73da381b-4a26-d853-ea1c-3100f6663ed2",
+        "startDate": "2026-12-17T02:30:13+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-17T03:12:59.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:db63a5db-e2cd-ad3d-3359-4b9fcd79b706",
+        "name": "db63a5db-e2cd-ad3d-3359-4b9fcd79b706",
+        "startDate": "2026-12-16T02:30:01+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-16T03:19:14.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:af83af31-4847-e46e-5d1c-463601ff5bb7",
+        "name": "af83af31-4847-e46e-5d1c-463601ff5bb7",
+        "startDate": "2026-12-15T02:30:25+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-15T03:21:01+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:3622299c-4d24-607d-8bea-dea5c06d2b34",
+        "name": "3622299c-4d24-607d-8bea-dea5c06d2b34",
+        "startDate": "2026-12-14T02:30:34+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-14T03:25:18.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:a38642a7-0db8-e0d1-608b-c73c3734fbf6",
+        "name": "a38642a7-0db8-e0d1-608b-c73c3734fbf6",
+        "startDate": "2026-12-13T02:30:38+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-13T03:21:14+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:e02d2032-21f6-3f61-9dd1-a08cb290f522",
+        "name": "e02d2032-21f6-3f61-9dd1-a08cb290f522",
+        "startDate": "2026-12-12T02:30:02+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-12T03:20:10.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:6da90274-5819-66cf-bf0f-7d41baedb43b",
+        "name": "6da90274-5819-66cf-bf0f-7d41baedb43b",
+        "startDate": "2026-12-11T02:30:26+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-11T03:10:54.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:2502c777-5b5c-e02a-8127-dfe34418ef72",
+        "name": "2502c777-5b5c-e02a-8127-dfe34418ef72",
+        "startDate": "2026-12-10T02:30:13+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-10T03:08:23.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:4bb09400-2214-0240-10a7-b2f2b4f091b9",
+        "name": "4bb09400-2214-0240-10a7-b2f2b4f091b9",
+        "startDate": "2026-12-09T02:30:26+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-09T03:17:21.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:4524fbb7-5d60-ba39-3a59-e6d1dcde1036",
+        "name": "4524fbb7-5d60-ba39-3a59-e6d1dcde1036",
+        "startDate": "2026-12-08T02:30:19+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-08T03:17:14.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:2676d131-584c-cec6-5e0a-f5705a154ac5",
+        "name": "2676d131-584c-cec6-5e0a-f5705a154ac5",
+        "startDate": "2026-12-07T02:30:10+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-07T03:12:01.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:a4bd2ffc-8c5d-e24c-2934-f458300e2ead",
+        "name": "a4bd2ffc-8c5d-e24c-2934-f458300e2ead",
+        "startDate": "2026-12-06T02:30:23+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-06T03:25:07.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:af456fc1-77c3-d922-9bee-e414ddd7cc3b",
+        "name": "af456fc1-77c3-d922-9bee-e414ddd7cc3b",
+        "startDate": "2026-12-05T02:30:27+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-05T03:15:31.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:d8e29cc2-3afe-a694-5a47-9f6df39a3b08",
+        "name": "d8e29cc2-3afe-a694-5a47-9f6df39a3b08",
+        "startDate": "2026-12-04T02:30:35+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-04T03:21:38.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:75cc190b-eceb-1fec-45a1-53cc7e7e5c9e",
+        "name": "75cc190b-eceb-1fec-45a1-53cc7e7e5c9e",
+        "startDate": "2026-12-03T02:30:21+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-03T03:12:12.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:6e92d535-640a-ed11-9799-0528b50e6cec",
+        "name": "6e92d535-640a-ed11-9799-0528b50e6cec",
+        "startDate": "2026-12-02T02:30:14+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-02T03:16:14+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:7b5ae60c-07ec-1413-9514-78b557115a05",
+        "name": "7b5ae60c-07ec-1413-9514-78b557115a05",
+        "startDate": "2026-12-01T02:30:26+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-12-01T03:11:50+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:95464ab9-8a92-40c7-3ae1-7837a9c503c8",
+        "name": "95464ab9-8a92-40c7-3ae1-7837a9c503c8",
+        "startDate": "2026-11-30T02:30:33+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-30T03:19:18.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:e87c87a2-765c-93b9-f7be-544a85296e6a",
+        "name": "e87c87a2-765c-93b9-f7be-544a85296e6a",
+        "startDate": "2026-11-29T02:30:27+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-29T03:23:21+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:83818a5b-aa8b-550c-ff9e-94e02b0ee5a6",
+        "name": "83818a5b-aa8b-550c-ff9e-94e02b0ee5a6",
+        "startDate": "2026-11-28T02:30:06+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-28T03:22:04.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:2224e05a-ce47-3562-b932-82eb22ca7d22",
+        "name": "2224e05a-ce47-3562-b932-82eb22ca7d22",
+        "startDate": "2026-11-27T02:30:20+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-27T03:20:56+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:982ed585-7489-e2e4-4011-84297b693b91",
+        "name": "982ed585-7489-e2e4-4011-84297b693b91",
+        "startDate": "2026-11-26T02:30:04+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-26T03:11:28+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:931bafb4-172c-1248-c6b1-dc7718b2805c",
+        "name": "931bafb4-172c-1248-c6b1-dc7718b2805c",
+        "startDate": "2026-11-25T02:30:15+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-25T03:20:23.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:4f3a79d7-31f8-bd14-f3c8-be623bd30766",
+        "name": "4f3a79d7-31f8-bd14-f3c8-be623bd30766",
+        "startDate": "2026-11-24T02:30:07+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-24T03:12:53.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:08db106f-277c-6b2a-590f-aab5c6d765f8",
+        "name": "08db106f-277c-6b2a-590f-aab5c6d765f8",
+        "startDate": "2026-11-23T02:30:01+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-23T03:10:02.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:ff7d6825-af7a-b9fb-e011-c58635939aeb",
+        "name": "ff7d6825-af7a-b9fb-e011-c58635939aeb",
+        "startDate": "2026-11-22T02:30:09+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-22T03:06:57+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:c7074722-7fb9-aaf7-590c-712239714d19",
+        "name": "c7074722-7fb9-aaf7-590c-712239714d19",
+        "startDate": "2026-11-21T02:30:26+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-21T03:19:39.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:e897269f-e5a9-1dbe-15d6-3b967f39c073",
+        "name": "e897269f-e5a9-1dbe-15d6-3b967f39c073",
+        "startDate": "2026-11-20T02:30:40+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-20T03:18:02.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:04b3fd68-b470-68f5-d572-8b9e7d32e776",
+        "name": "04b3fd68-b470-68f5-d572-8b9e7d32e776",
+        "startDate": "2026-11-19T02:30:20+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-19T03:12:39.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:17870efe-d5d0-e3a8-674c-456a667f8c3c",
+        "name": "17870efe-d5d0-e3a8-674c-456a667f8c3c",
+        "startDate": "2026-11-18T02:30:22+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-18T03:13:08.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:486dce61-9918-d7f3-578a-553dd68a7c79",
+        "name": "486dce61-9918-d7f3-578a-553dd68a7c79",
+        "startDate": "2026-11-17T02:30:24+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-17T03:21:27.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:f798e9c9-0e5f-ff9c-9047-e5eae858da74",
+        "name": "f798e9c9-0e5f-ff9c-9047-e5eae858da74",
+        "startDate": "2026-11-16T02:30:40+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-16T03:17:07.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:aa7e037f-db6c-a31c-3d69-e966bb15346c",
+        "name": "aa7e037f-db6c-a31c-3d69-e966bb15346c",
+        "startDate": "2026-11-15T02:30:32+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-15T03:16:59.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:4dbdc7c5-90ab-cabb-058f-40bd7c2a9120",
+        "name": "4dbdc7c5-90ab-cabb-058f-40bd7c2a9120",
+        "startDate": "2026-11-14T02:30:13+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-14T03:11:37+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:f38c00c5-7992-7582-2a44-589ba78eed7b",
+        "name": "f38c00c5-7992-7582-2a44-589ba78eed7b",
+        "startDate": "2026-11-13T02:30:36+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-13T03:19:49.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:a39e4b16-12c5-afd0-c009-2a23e3947814",
+        "name": "a39e4b16-12c5-afd0-c009-2a23e3947814",
+        "startDate": "2026-11-12T02:30:24+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-12T03:11:20.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:8317f1bc-499a-80c6-1824-5ba1824f0e45",
+        "name": "8317f1bc-499a-80c6-1824-5ba1824f0e45",
+        "startDate": "2026-11-11T02:30:21+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-11T03:09:54.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:55da253e-79ee-85ed-a60d-5e55ced5b27d",
+        "name": "55da253e-79ee-85ed-a60d-5e55ced5b27d",
+        "startDate": "2026-11-10T02:30:13+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-10T03:13:55+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:4bcb885a-2b9b-7674-08fa-52eeb774e455",
+        "name": "4bcb885a-2b9b-7674-08fa-52eeb774e455",
+        "startDate": "2026-11-09T02:30:08+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-09T03:15:40.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:630da47c-d497-83ea-581c-2a0d16c163fd",
+        "name": "630da47c-d497-83ea-581c-2a0d16c163fd",
+        "startDate": "2026-11-08T02:30:13+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-08T03:12:32.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:368b3e4e-a561-8ec3-00b7-89d592c0a8da",
+        "name": "368b3e4e-a561-8ec3-00b7-89d592c0a8da",
+        "startDate": "2026-11-07T02:30:36+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-07T03:23:02.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:caa00b89-a159-c22e-3460-06f9455fe7d5",
+        "name": "caa00b89-a159-c22e-3460-06f9455fe7d5",
+        "startDate": "2026-11-06T02:30:19+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-06T03:08:57.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:1b6912e9-e41c-7c53-a970-45d606876234",
+        "name": "1b6912e9-e41c-7c53-a970-45d606876234",
+        "startDate": "2026-11-05T02:30:37+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-05T03:25:21.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:42d0a469-9384-9685-bb34-cb71b9f36d4e",
+        "name": "42d0a469-9384-9685-bb34-cb71b9f36d4e",
+        "startDate": "2026-11-04T02:30:13+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-04T03:22:39.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:f6420163-109c-f7db-a655-dc1e0426194b",
+        "name": "f6420163-109c-f7db-a655-dc1e0426194b",
+        "startDate": "2026-11-03T02:30:39+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-03T03:11:07.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:2386fd02-2180-bc7f-5eae-17757998761a",
+        "name": "2386fd02-2180-bc7f-5eae-17757998761a",
+        "startDate": "2026-11-02T02:30:02+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-02T03:11:26+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:f0f5044c-e79d-1926-07fe-17f8cd06d1c6",
+        "name": "f0f5044c-e79d-1926-07fe-17f8cd06d1c6",
+        "startDate": "2026-11-01T02:30:37+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-11-01T03:22:35.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:f38a9203-644d-d66f-0861-b7cf420bb1e0",
+        "name": "f38a9203-644d-d66f-0861-b7cf420bb1e0",
+        "startDate": "2026-10-31T02:30:13+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-31T03:23:07+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:ccbf1f6c-8c08-957a-edce-e59cb91fbe77",
+        "name": "ccbf1f6c-8c08-957a-edce-e59cb91fbe77",
+        "startDate": "2026-10-30T02:30:08+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-30T03:15:40.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:2bc95d75-51db-7a53-8e4a-e6073e051320",
+        "name": "2bc95d75-51db-7a53-8e4a-e6073e051320",
+        "startDate": "2026-10-29T02:30:31+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-29T03:22:02.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:2a1cf21d-f64d-fb80-79b7-cabfa2a10484",
+        "name": "2a1cf21d-f64d-fb80-79b7-cabfa2a10484",
+        "startDate": "2026-10-28T02:30:22+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-28T03:20:02.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:77471b5e-9237-9508-d178-3a536b3bbd99",
+        "name": "77471b5e-9237-9508-d178-3a536b3bbd99",
+        "startDate": "2026-10-27T02:30:37+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-27T03:07:25+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:2ce469ef-0be0-b962-8b9e-ff696913142d",
+        "name": "2ce469ef-0be0-b962-8b9e-ff696913142d",
+        "startDate": "2026-10-26T02:30:20+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-26T03:24:09.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:cad33644-b7ce-ec64-fbe9-546dcaaeda2d",
+        "name": "cad33644-b7ce-ec64-fbe9-546dcaaeda2d",
+        "startDate": "2026-10-25T02:30:10+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-25T03:12:56.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:9f30227b-9c63-a5b8-d541-6e221a42d413",
+        "name": "9f30227b-9c63-a5b8-d541-6e221a42d413",
+        "startDate": "2026-10-24T02:30:23+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-24T03:20:59+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:f8729e21-3079-b4e0-143a-03f2507afc47",
+        "name": "f8729e21-3079-b4e0-143a-03f2507afc47",
+        "startDate": "2026-10-23T02:30:20+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-23T03:22:46.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:6a87f030-fe7c-0521-23be-b5ebe71f001f",
+        "name": "6a87f030-fe7c-0521-23be-b5ebe71f001f",
+        "startDate": "2026-10-22T02:30:01+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-22T03:11:52.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:af783ed3-a7a7-e4b1-5389-f70ce673430a",
+        "name": "af783ed3-a7a7-e4b1-5389-f70ce673430a",
+        "startDate": "2026-10-21T02:30:21+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-21T03:07:09+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:3665be5d-8212-4c85-09a9-4c2e5d57d952",
+        "name": "3665be5d-8212-4c85-09a9-4c2e5d57d952",
+        "startDate": "2026-10-20T02:30:37+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-20T03:18:55+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:f982e9bd-c236-bbc6-a7a4-dabb3c898063",
+        "name": "f982e9bd-c236-bbc6-a7a4-dabb3c898063",
+        "startDate": "2026-10-19T02:30:02+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-19T03:19:15.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:afb180b1-375e-54c2-a2ab-787ed862f922",
+        "name": "afb180b1-375e-54c2-a2ab-787ed862f922",
+        "startDate": "2026-10-18T02:30:15+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-18T03:16:15+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:6387557c-bb06-72b2-26cb-b2ec7959b7db",
+        "name": "6387557c-bb06-72b2-26cb-b2ec7959b7db",
+        "startDate": "2026-10-17T02:30:32+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-17T03:24:21.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:d421e24e-41ef-91b3-87c7-e608f0f76719",
+        "name": "d421e24e-41ef-91b3-87c7-e608f0f76719",
+        "startDate": "2026-10-16T02:30:04+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-16T03:20:40+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:2f6dbf85-9060-a3a5-9b29-52e31754f64f",
+        "name": "2f6dbf85-9060-a3a5-9b29-52e31754f64f",
+        "startDate": "2026-10-15T02:30:28+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-15T03:22:26.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:2565cdcc-463b-77c2-d7c3-15db5e1ebfac",
+        "name": "2565cdcc-463b-77c2-d7c3-15db5e1ebfac",
+        "startDate": "2026-10-14T02:30:19+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-14T03:09:25+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:34a012fb-ece7-bd0f-3fb1-c5bf8dc65ada",
+        "name": "34a012fb-ece7-bd0f-3fb1-c5bf8dc65ada",
+        "startDate": "2026-10-13T02:30:35+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-13T03:12:54.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:0dcebe3d-4557-6b6e-f52f-c4543f1dd15e",
+        "name": "0dcebe3d-4557-6b6e-f52f-c4543f1dd15e",
+        "startDate": "2026-10-12T02:30:24+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-12T03:19:09.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:d1d82c4c-25b7-6242-e68c-3e843224015e",
+        "name": "d1d82c4c-25b7-6242-e68c-3e843224015e",
+        "startDate": "2026-10-11T02:30:25+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-11T03:08:08.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:26921188-a1a9-ed12-cb8b-fd0b70eec5af",
+        "name": "26921188-a1a9-ed12-cb8b-fd0b70eec5af",
+        "startDate": "2026-10-10T02:30:02+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-10T03:12:48.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:1ea99910-fe6a-4eb4-1fc6-a4feca664f19",
+        "name": "1ea99910-fe6a-4eb4-1fc6-a4feca664f19",
+        "startDate": "2026-10-09T02:30:33+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-09T03:24:49.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:c003351c-17d2-1f97-f401-a3a58ca494a3",
+        "name": "c003351c-17d2-1f97-f401-a3a58ca494a3",
+        "startDate": "2026-10-08T02:30:01+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-08T03:12:20.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:b0e2f69e-6254-3495-dba1-b9575627e1cf",
+        "name": "b0e2f69e-6254-3495-dba1-b9575627e1cf",
+        "startDate": "2026-10-07T02:30:04+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-07T03:10:32.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:89eadd66-f4ed-2ef9-d0a7-158a0f6b0e04",
+        "name": "89eadd66-f4ed-2ef9-d0a7-158a0f6b0e04",
+        "startDate": "2026-10-06T02:30:15+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-06T03:22:41.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:091f9ea3-a30f-a5f6-43a0-7b99c073fd95",
+        "name": "091f9ea3-a30f-a5f6-43a0-7b99c073fd95",
+        "startDate": "2026-10-05T02:30:22+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-05T03:14:31.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:d93bb341-87b9-3c0a-a6c5-6ff869afef11",
+        "name": "d93bb341-87b9-3c0a-a6c5-6ff869afef11",
+        "startDate": "2026-10-04T02:30:30+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-04T03:16:02.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:8460c78a-199d-6217-be6c-28a5ad0450c3",
+        "name": "8460c78a-199d-6217-be6c-28a5ad0450c3",
+        "startDate": "2026-10-03T02:30:28+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-03T03:24:17.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:946e7da9-edeb-c9ba-4f0b-c79d76c5103c",
+        "name": "946e7da9-edeb-c9ba-4f0b-c79d76c5103c",
+        "startDate": "2026-10-02T02:30:10+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-02T03:21:13.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:57efcc69-fdf5-c473-c68e-62b01555af6f",
+        "name": "57efcc69-fdf5-c473-c68e-62b01555af6f",
+        "startDate": "2026-10-01T02:30:14+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-10-01T03:20:22.400000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:d2048b6d-c071-c522-51c6-b1e278908868",
+        "name": "d2048b6d-c071-c522-51c6-b1e278908868",
+        "startDate": "2026-09-30T02:30:02+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-30T03:07:17.600000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:834a7ddc-170c-a7b1-fbc0-cd6dbbcff98e",
+        "name": "834a7ddc-170c-a7b1-fbc0-cd6dbbcff98e",
+        "startDate": "2026-09-29T02:30:32+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-29T03:24:48.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:15c7bd73-4208-089d-7788-dcbe18d38209",
+        "name": "15c7bd73-4208-089d-7788-dcbe18d38209",
+        "startDate": "2026-09-28T02:30:35+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-28T03:11:03.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:554817f8-d648-962a-e77c-2a0c88dc1399",
+        "name": "554817f8-d648-962a-e77c-2a0c88dc1399",
+        "startDate": "2026-09-27T02:30:30+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-27T03:22:28.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:fb5f75df-56ff-58d4-2a08-8d99265cd827",
+        "name": "fb5f75df-56ff-58d4-2a08-8d99265cd827",
+        "startDate": "2026-09-26T02:30:21+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-26T03:10:49.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:c037a4a1-ab7c-8b0b-e139-29d665317b4e",
+        "name": "c037a4a1-ab7c-8b0b-e139-29d665317b4e",
+        "startDate": "2026-09-25T02:30:25+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-25T03:20:05.800000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:5bfd703c-7c24-84b5-579c-6e7ec7b2bcf4",
+        "name": "5bfd703c-7c24-84b5-579c-6e7ec7b2bcf4",
+        "startDate": "2026-09-24T02:30:05+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-24T03:07:48.200000+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:67454742-e0c7-9831-14c5-cf5472cdfcc3",
+        "name": "67454742-e0c7-9831-14c5-cf5472cdfcc3",
+        "startDate": "2026-09-23T02:30:19+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-23T03:14:01+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:798db4c5-dfba-901b-fa35-aeca850ed95c",
+        "name": "798db4c5-dfba-901b-fa35-aeca850ed95c",
+        "startDate": "2026-09-22T02:30:17+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-22T03:07:05+00:00"
+      },
+      {
+        "executionArn": "arn:aws:states:us-east-1:210987654321:execution:gl-nightly-batch:be51e67e-5b71-a296-8218-2ddf56d50526",
+        "name": "be51e67e-5b71-a296-8218-2ddf56d50526",
+        "startDate": "2026-09-21T02:30:11+00:00",
+        "stateMachineArn": "arn:aws:states:us-east-1:210987654321:stateMachine:gl-nightly-batch",
+        "status": "SUCCEEDED",
+        "stopDate": "2026-09-21T03:15:15.800000+00:00"
+      }
+    ]
+  }
+]

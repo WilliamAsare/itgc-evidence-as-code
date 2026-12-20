@@ -1,0 +1,18 @@
+[
+  {
+    "AccessKeyMetadata": [
+      {
+        "AccessKeyId": "AKIA7E082103E2358FEE",
+        "CreateDate": "2026-07-28T09:00:00+00:00",
+        "Status": "Active",
+        "UserName": "svc-legacy-ftp"
+      }
+    ],
+    "IsTruncated": false,
+    "ResponseMetadata": {
+      "HTTPStatusCode": 200,
+      "RequestId": "9c4f32150cbba2d059657ea6e4b6457f",
+      "RetryAttempts": 0
+    }
+  }
+]
