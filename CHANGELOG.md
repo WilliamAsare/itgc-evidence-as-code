@@ -9,6 +9,12 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+### Added
+
+- `CONTRIBUTING.md`: ground rules (read-only, no credentials, IPE before
+  testing), setup, the checks CI runs, adding a control or framework mapping,
+  demo data and the release process. Linked from the README.
+
 ## [1.0.2] - 2026-12-20
 
 Fixes demo results that changed depending on the day the demo was run.
