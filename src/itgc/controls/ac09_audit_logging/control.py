@@ -248,10 +248,10 @@ class AC09AuditLogging(Control[AC09Populations]):
             statuses=src.statuses(arns),
             selectors=src.selectors(arns),
             buckets={b: src.bucket(b) for b in sorted({t.bucket for t in trails.value})},
-            changes=sources.audit_log.trail_changes(start, ctx.started_at),
+            changes=sources.audit_log.trail_changes(start, ctx.as_of),
             period=cfg.period,
             policy=cfg.audit_logging,
-            extracted_at=ctx.started_at,
+            extracted_at=ctx.as_of,
             region=cfg.aws.region,
         )
 

@@ -268,6 +268,9 @@ def write_summary(wb: Workbook, cr: ControlResult, run: RunResult) -> None:
     sh.section("Run integrity")
     sh.kv("Run ID", run.ctx.run_id)
     sh.kv("Mode", run.ctx.mode)
+    sh.kv("Data as of (UTC)", run.ctx.as_of.strftime("%Y-%m-%d %H:%M:%S") + (
+        " (when the bundled demo data was captured)" if run.ctx.data_as_of else
+        " (run start; evidence extracted during the run)"))
     sh.kv("Run manifest SHA-256", run.manifest_sha256)
     sh.kv("Tool", f"itgc-evidence-as-code {__version__}")
     sh.kv("Evidence relied upon", ", ".join(e.evidence_id for e in cr.evidence))

@@ -236,6 +236,7 @@ def write_manifest(ctx: RunContext, control_ids: list[str]) -> str:
         "run_id": ctx.run_id,
         "mode": ctx.mode,
         "started_at_utc": ctx.started_at.isoformat(),
+        "data_as_of_utc": ctx.as_of.isoformat(),
         "tool": {"name": "itgc-evidence-as-code", "version": __version__, "git": _git_commit()},
         "python": platform.python_version(),
         "engagement": cfg.engagement.model_dump(mode="json"),
@@ -290,6 +291,8 @@ def run(
     sources = (
         sources_factory(cfg, store) if sources_factory else build_sources(cfg, store, demo=demo)
     )
+
+    ctx.data_as_of = sources.data_as_of
 
     # 1. Collect every population through the evidence store.
     collected: list[tuple[Control[Any], Any]] = []

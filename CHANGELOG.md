@@ -22,6 +22,17 @@ version of the tool behind a set of workpapers can always be looked up here.
   and for GitHub Actions, checked weekly. Minor and patch updates are grouped
   into one PR per ecosystem.
 
+### Fixed
+
+- **Demo results drifted with real time.** AC-02, AC-03, AC-04, AC-06, AC-08 and
+  AC-09 measured "now" from when the run started, but the bundled demo data is a
+  snapshot taken at a fixed time. From 2026-12-20, AC-09's log delivery check
+  reported every trail as stale, so the demo concluded AC-09 "Not concluded: IPE
+  exception unresolved" and CI failed. Controls now measure from `as_of`: the run
+  start for live runs (unchanged), and the snapshot time (2026-12-19 15:30:14
+  UTC) for the demo. The time is shown in each workpaper, `summary.md` and the run
+  manifest (`data_as_of_utc`).
+
 ## [1.0.1] - 2026-12-20
 
 No functional changes: the tool behaves exactly as in 1.0.0. This release
