@@ -9,6 +9,21 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+### Added
+
+- **Jira Cloud as an access request source** for AC-04, as an alternative to
+  the CSV export (`jira.access_requests` in the config). It works like the
+  Jira change ticket source: approval from the issue history by default, raw
+  responses saved and hashed as evidence, and the existing access request
+  export integrity check applied unchanged.
+  - Field IDs are configured for the system, account name, account type,
+    access requested and the person the access is for. Access requested can
+    be a multi-select or labels field, or text separated by `;` or new lines.
+  - Systems (AWS or GitHub), account types and statuses are mapped
+    explicitly. An unmapped value, a request with no account name or no
+    requested-for user, or a hidden email not in the account email file,
+    stops the run before testing and lists what to fix.
+
 ## [1.1.0] - 2026-12-21
 
 Adds Jira Cloud as a source for change tickets.

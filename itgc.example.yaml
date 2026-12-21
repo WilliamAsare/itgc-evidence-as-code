@@ -110,9 +110,10 @@ sources:                    # client-provided reports; paths relative to this fi
 # framework (same format as src/itgc/data/frameworks/*.yaml); paths relative to this file.
 framework_mappings: []   # e.g. [frameworks/iso27001_2022.yaml]
 
-# Change tickets straight from Jira Cloud instead of a CSV export (CM-01, CM-04, OP-04).
-# Remove sources.change_tickets above if you use this. Every Jira status and change type
-# found must be mapped, or the run stops before testing and lists what to map.
+# Change tickets (CM-01, CM-04, OP-04) and access requests (AC-04) straight from Jira
+# Cloud instead of CSV exports. Remove the matching sources: entry above for each one you
+# use. Every Jira value found must be mapped, or the run stops before testing and lists
+# what to map.
 # jira:
 #   url: https://example.atlassian.net
 #   change_tickets:
@@ -134,4 +135,17 @@ framework_mappings: []   # e.g. [frameworks/iso27001_2022.yaml]
 #     # approval: {method: fields, approver_field: customfield_10010,
 #     #            approved_at_field: customfield_10011}
 #     account_emails: client/jira_account_emails.csv   # account_id,email for hidden emails
+#   access_requests:                   # same options as change_tickets, plus:
+#     projects: [AR]
+#     jql: '"Request Type" = "System access"'
+#     fields:                          # required: field IDs for each attribute
+#       system: customfield_10020      # AWS or GitHub (map other values under systems)
+#       account_name: customfield_10021   # IAM user name or GitHub login, as created
+#       account_type: customfield_10022
+#       access_requested: customfield_10023   # multi-select, labels, or text split on ;
+#       requested_for: reporter        # user field for the person the access is for
+#     systems: {Amazon Web Services: AWS, GitHub: GitHub}
+#     account_types: {Employee: human, Service account: service, Contractor: external}
+#     statuses: {Open: Open, Approved: Approved, Done: Fulfilled, Closed: Closed,
+#                Declined: Rejected, Canceled: Cancelled}
 # change_ticket_keys: [CHG]          # ticket key prefixes; default: the Jira projects

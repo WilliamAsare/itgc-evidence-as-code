@@ -227,39 +227,78 @@ class JiraApproval(_Strict):
         return self
 
 
-class JiraChangeTickets(_Strict):
+def _check_map(name: str, mapping: dict[str, str], allowed: tuple[str, ...]) -> None:
+    bad = sorted({v for v in mapping.values() if v not in allowed})
+    if bad:
+        raise ValueError(f"jira {name} map to unknown value(s) {bad}; use {', '.join(allowed)}")
+
+
+class JiraIssueExtract(_Strict):
+    """What every Jira extraction shares: which issues, and how approval is recorded."""
+
     projects: list[str] = Field(min_length=1, description="Jira project keys, e.g. [CHG]")
     jql: str | None = Field(None, description="Extra JQL filter, ANDed, e.g. issuetype = Change")
     created_lookback_days: int = Field(
-        90, ge=0, description="Also extract tickets created this many days before the period "
-                              "(changes deployed in the period are often raised earlier)")
+        90, ge=0, description="Also extract issues created this many days before the period "
+                              "(work done in the period is often requested earlier)")
     created_lookahead_days: int = Field(
-        30, ge=0, description="... and this many days after it (retrospective emergency "
-                              "tickets)")
-    fields: JiraChangeFields = Field(
-        default_factory=lambda: JiraChangeFields.model_validate({}))
-    change_types: dict[str, str] = Field(
-        default_factory=lambda: {t: t for t in CHANGE_TYPES},
-        description="Jira change type value -> Standard, Normal or Emergency")
+        30, ge=0, description="... and this many days after it (retrospective tickets)")
     statuses: dict[str, str] = Field(
         default_factory=dict,
-        description="Jira status name -> Open, Approved, Implemented, Closed, Rejected or "
-                    "Cancelled. Every status found must be mapped.")
+        description="Jira status name -> the tool's status. Every status found must be mapped.")
     approval: JiraApproval = Field(default_factory=lambda: JiraApproval.model_validate({}))
     account_emails: Path | None = Field(
         None, description="Client-provided CSV (account_id,email) for users whose Jira email "
                           "is hidden; relative to the config file")
 
+
+class JiraChangeTickets(JiraIssueExtract):
+    fields: JiraChangeFields = Field(
+        default_factory=lambda: JiraChangeFields.model_validate({}))
+    change_types: dict[str, str] = Field(
+        default_factory=lambda: {t: t for t in CHANGE_TYPES},
+        description="Jira change type value -> Standard, Normal or Emergency")
+
     @model_validator(mode="after")
     def _targets(self) -> JiraChangeTickets:
-        bad = sorted({v for v in self.change_types.values() if v not in CHANGE_TYPES})
-        if bad:
-            raise ValueError(f"jira change_types map to unknown type(s) {bad}; "
-                             f"use {', '.join(CHANGE_TYPES)}")
-        bad = sorted({v for v in self.statuses.values() if v not in CHANGE_STATUSES})
-        if bad:
-            raise ValueError(f"jira statuses map to unknown status(es) {bad}; "
-                             f"use {', '.join(CHANGE_STATUSES)}")
+        _check_map("change_types", self.change_types, CHANGE_TYPES)
+        _check_map("statuses", self.statuses, CHANGE_STATUSES)
+        return self
+
+
+ACCESS_SYSTEMS = ("AWS", "GitHub")
+ACCOUNT_TYPES = ("human", "service", "external")
+REQUEST_STATUSES = ("Open", "Approved", "Fulfilled", "Closed", "Rejected", "Cancelled")
+
+
+class JiraAccessFields(_Strict):
+    """Jira field IDs that hold the access request attributes (AC-04)."""
+
+    system: str = Field(description="Field naming the system: AWS or GitHub")
+    account_name: str = Field(description="Field with the account name, e.g. IAM user or "
+                                          "GitHub login")
+    account_type: str = Field(description="Field with human, service or external")
+    access_requested: str = Field(
+        description="Field with the entitlements approved, e.g. group:Engineering. A "
+                    "multi-select or labels field, or text separated by ; or new lines")
+    requested_for: str = Field(
+        "reporter", description="User field for the person the access is for")
+
+
+class JiraAccessRequests(JiraIssueExtract):
+    fields: JiraAccessFields
+    systems: dict[str, str] = Field(
+        default_factory=lambda: {s: s for s in ACCESS_SYSTEMS},
+        description="Jira system value -> AWS or GitHub")
+    account_types: dict[str, str] = Field(
+        default_factory=lambda: {t: t for t in ACCOUNT_TYPES},
+        description="Jira account type value -> human, service or external")
+
+    @model_validator(mode="after")
+    def _targets(self) -> JiraAccessRequests:
+        _check_map("systems", self.systems, ACCESS_SYSTEMS)
+        _check_map("account_types", self.account_types, ACCOUNT_TYPES)
+        _check_map("statuses", self.statuses, REQUEST_STATUSES)
         return self
 
 
@@ -268,11 +307,12 @@ class JiraConfig(_Strict):
 
     url: str | None = Field(None, description="Site URL, e.g. https://example.atlassian.net")
     change_tickets: JiraChangeTickets | None = None
+    access_requests: JiraAccessRequests | None = None
 
     @model_validator(mode="after")
     def _url(self) -> JiraConfig:
-        if self.change_tickets and not self.url:
-            raise ValueError("jira.url is required when jira.change_tickets is configured")
+        if (self.change_tickets or self.access_requests) and not self.url:
+            raise ValueError("jira.url is required when a Jira source is configured")
         if self.url and not self.url.startswith("https://"):
             raise ValueError("jira.url must start with https://")
         return self
@@ -344,6 +384,10 @@ class RunConfig(_Strict):
         if self.jira.change_tickets and self.sources.change_tickets:
             raise ValueError("change tickets are configured twice: choose sources.change_tickets "
                              "(CSV export) or jira.change_tickets, not both")
+        if self.jira.access_requests and self.sources.access_requests:
+            raise ValueError("access requests are configured twice: choose "
+                             "sources.access_requests (CSV export) or jira.access_requests, "
+                             "not both")
         return self
 
     def ticket_key_prefixes(self) -> list[str]:
