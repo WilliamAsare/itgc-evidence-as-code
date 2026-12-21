@@ -67,7 +67,15 @@ def user(email: str, hidden: bool = False) -> dict[str, Any]:
 class FakeJira:
     """Jira Cloud's search/jql and changelog endpoints over a list of tickets."""
 
-    def __init__(self, tickets: list[ChangeTicket], hidden: set[str] = frozenset(),
+    project = "CHG"
+
+    def key_of(self, t: Any) -> str:
+        return str(t.ticket_id)
+
+    def created_of(self, t: Any) -> datetime:
+        return t.created_at  # type: ignore[no-any-return]
+
+    def __init__(self, tickets: list[Any], hidden: set[str] = frozenset(),
                  extra_fields: dict[str, dict[str, Any]] | None = None) -> None:
         self.tickets = tickets
         self.hidden = hidden
@@ -113,10 +121,10 @@ class FakeJira:
                                              "emailAddress": "auditor@example.com"})
         if path == "/rest/api/3/search/jql":
             m = re.search(r'created >= "([\d-]+)" AND created < "([\d-]+)"', q["jql"])
-            assert m and 'project in ("CHG")' in q["jql"]
+            assert m and f'project in ("{self.project}")' in q["jql"]
             lo, hi = date.fromisoformat(m[1]), date.fromisoformat(m[2])
-            hits = sorted((t for t in self.tickets if lo <= t.created_at.date() < hi),
-                          key=lambda t: int(t.ticket_id.split("-")[1]))
+            hits = sorted((t for t in self.tickets if lo <= self.created_of(t).date() < hi),
+                          key=lambda t: int(self.key_of(t).split("-")[1]))
             start = int(q.get("nextPageToken", "0"))
             page = hits[start:start + SEARCH_PAGE]
             body: dict[str, Any] = {"issues": [self.issue(t) for t in page]}
@@ -127,7 +135,7 @@ class FakeJira:
             return httpx.Response(200, json=body)
         m = re.fullmatch(r"/rest/api/3/issue/([A-Z]+-\d+)/changelog", path)
         if m:
-            t = next(x for x in self.tickets if x.ticket_id == m[1])
+            t = next(x for x in self.tickets if self.key_of(x) == m[1])
             h = self.history(t)
             start = int(q["startAt"])
             return httpx.Response(200, json={
@@ -329,10 +337,10 @@ def test_jql_and_config_rules(demo_cfg: RunConfig) -> None:
                      ({"change_tickets": jira["change_tickets"]}, "jira.url is required"),
                      ({"url": SITE, "change_tickets": {"projects": ["X"],
                                                        "statuses": {"Done": "Finished"}}},
-                      "unknown status"),
+                      "statuses map to unknown"),
                      ({"url": SITE, "change_tickets": {"projects": ["X"],
                                                        "change_types": {"Hot": "Urgent"}}},
-                      "unknown type"),
+                      "change_types map to unknown"),
                      ({"url": SITE, "change_tickets": {"projects": ["X"], "approval": {
                          "method": "fields"}}}, "approver_field"),
                      ({"url": SITE, "change_tickets": {"projects": ["X"], "approval": {

@@ -1,23 +1,25 @@
-"""Jira Cloud adapter for change tickets (implements ChangeTicketSource).
+"""Jira Cloud adapter for change tickets and access requests.
 
-The same controls that read the client's change ticket CSV export (CM-01, CM-04,
-OP-04) can read Jira directly. The extraction is the IPE:
+Implements ChangeTicketSource (CM-01, CM-04, OP-04) and AccessRequestSource
+(AC-04), so the controls that read the client's CSV exports can read Jira
+directly. The extraction is the IPE:
 
-- One JQL search over the configured projects, for a created-date window that
+- One JQL search per source over the configured projects, for a created-date window that
   covers the audit period plus a lookback and lookahead. The JQL, window and
   field mapping are recorded as the evidence parameters, so the existing ticket
   export integrity check (window covers the period, unique IDs, complete
   approvals) applies unchanged.
-- With the default `transition` approval method, each ticket's change history is
+- With the default `transition` approval method, each issue's change history is
   read too: approval is the first move into an approval status, made by the
   approver, at the time Jira recorded. Users cannot edit that history, unlike a
   free-text "approved by" field.
 - Search pages and change histories are saved together, exactly as returned,
   as one evidence file with its SHA-256, before anything is parsed.
 
-Jira values the controls cannot interpret (a status or change type missing from
-the configured mapping, a user whose email is hidden and not in the account
-email file) stop the run before any testing, naming the values to map.
+Jira values the controls cannot interpret (a status, change type, system or
+account type missing from the configured mapping, a user whose email is hidden
+and not in the account email file) stop the run before any testing, naming the
+values to map.
 
 The client is GET-only, like the GitHub adapter. Credentials come from the
 JIRA_EMAIL and JIRA_API_TOKEN environment variables, never from configuration.
@@ -29,15 +31,15 @@ import base64
 import os
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any, Protocol
+from typing import Any, ClassVar, Generic, Protocol, TypeVar
 from urllib.parse import urlsplit
 
 import httpx
 
 from itgc.adapters.aws_iam import _dt
-from itgc.adapters.capabilities import ChangeTicket
+from itgc.adapters.capabilities import AccessRequest, ChangeTicket
 from itgc.adapters.csv_reports import CsvReport, _Row
-from itgc.config import AuditPeriod, JiraChangeTickets
+from itgc.config import AuditPeriod, JiraAccessRequests, JiraChangeTickets, JiraIssueExtract
 from itgc.ipe.evidence_store import EvidenceStore, json_bytes
 from itgc.ipe.models import Sourced
 
@@ -92,7 +94,7 @@ class AccountEmailRow(_Row):
     email: str
 
 
-def jql_for(cfg: JiraChangeTickets, created_from: str, created_to_exclusive: str) -> str:
+def jql_for(cfg: JiraIssueExtract, created_from: str, created_to_exclusive: str) -> str:
     projects = ", ".join(f'"{p}"' for p in cfg.projects)
     jql = (f'project in ({projects}) AND created >= "{created_from}" '
            f'AND created < "{created_to_exclusive}"')
@@ -120,6 +122,14 @@ def _text(value: Any) -> str | None:
     return str(value)
 
 
+def _items(value: Any) -> tuple[str, ...]:
+    """A multi-value field as items: list entries, or text split on ; and new lines."""
+    if isinstance(value, list):
+        return tuple(t for t in (_text(v) for v in value) if t)
+    text = _text(value) or ""
+    return tuple(x.strip() for x in text.replace("\n", ";").split(";") if x.strip())
+
+
 def _adf_text(node: dict[str, Any]) -> str:
     if node.get("type") == "text":
         return str(node.get("text", ""))
@@ -131,20 +141,79 @@ def _adf_text(node: dict[str, Any]) -> str:
     return ("\n" if blocks else "").join(_adf_text(c) for c in kids).strip()
 
 
+T = TypeVar("T")
+
+
+class _Interpreter:
+    """Maps Jira values to the tool's vocabulary and collects what cannot be mapped."""
+
+    def __init__(self, section: str, emails: dict[str, str]) -> None:
+        self.section = section
+        self.emails = emails
+        self.unmapped: dict[str, set[str]] = {}
+        self.users: set[str] = set()
+
+    def mapped(self, what: str, setting: str, mapping: dict[str, str], raw: str
+               ) -> str | None:
+        hit = mapping.get(raw)
+        if hit is None:
+            self.unmapped.setdefault(f"{what} not mapped under jira.{self.section}.{setting}",
+                                     set()).add(raw or "(blank)")
+        return hit
+
+    def email(self, user: Any, what: str, key: str) -> str | None:
+        if not user:
+            return None
+        if user.get("emailAddress"):
+            return str(user["emailAddress"]).lower()
+        acct = str(user.get("accountId", ""))
+        if acct in self.emails:
+            return self.emails[acct]
+        self.users.add(f"{user.get('displayName', '?')} (account {acct}; {what} on {key})")
+        return None
+
+    def raise_if_any(self, label: str) -> None:
+        msgs = [f"{k}: {', '.join(sorted(v))}" for k, v in sorted(self.unmapped.items())]
+        if self.users:
+            msgs.append("users whose email Jira does not show; add them to "
+                        f"jira.{self.section}.account_emails: " + "; ".join(sorted(self.users)))
+        if msgs:
+            raise JiraDataError(f"Jira {label} cannot be interpreted, so the controls were "
+                                "not tested: " + " | ".join(msgs))
+
+
 @dataclass
-class JiraChangeTicketSource:
+class _JiraIssueSource(Generic[T]):
+    """One audited Jira extraction: search, issue histories, evidence, interpretation."""
+
     transport: JiraTransport
     store: EvidenceStore
     site_url: str
-    cfg: JiraChangeTickets
+    cfg: JiraIssueExtract
     period: AuditPeriod
     account_emails: CsvReport | None = None
-    _cache: dict[str, Sourced[list[ChangeTicket]]] = field(default_factory=dict)
+    _cache: dict[str, Sourced[list[T]]] = field(default_factory=dict)
 
-    # ------------------------------------------------------------------ public
-    def tickets(self) -> Sourced[list[ChangeTicket]]:
-        if "t" in self._cache:
-            hit = self._cache["t"]
+    section: ClassVar[str]  # config section under jira:, e.g. change_tickets
+    label: ClassVar[str]  # e.g. "change tickets"
+
+    # ------------------------------------------------------------ per source
+    def _record_fields(self) -> list[str | None]:
+        raise NotImplementedError
+
+    def _record(self, key: str, fl: dict[str, Any], status: str | None,
+                approver: str | None, approved_at: datetime | None,
+                it: _Interpreter) -> T | None:
+        """The record, or None if a value could not be interpreted (it recorded why)."""
+        raise NotImplementedError
+
+    def _id(self, record: T) -> str:
+        raise NotImplementedError
+
+    # ---------------------------------------------------------------- extract
+    def _load(self) -> Sourced[list[T]]:
+        if "r" in self._cache:
+            hit = self._cache["r"]
             self.store.tag_active(hit.evidence)
             return hit
         started = datetime.now(UTC)
@@ -160,7 +229,7 @@ class JiraChangeTicketSource:
         raw = json_bytes({"search_pages": pages, "changelogs": changelogs})
         host = urlsplit(self.site_url).hostname or self.site_url
         ev = self.store.capture(
-            relpath="jira/change_tickets.json", raw=raw,
+            relpath=f"jira/{self.section}.json", raw=raw,
             source_system=f"Jira Cloud ({host}), project(s) {', '.join(self.cfg.projects)}",
             adapter="jira",
             call=f"GET {SEARCH} ({len(pages)} page(s)): " + " ; ".join(urls)
@@ -178,18 +247,15 @@ class JiraChangeTicketSource:
                    f"{self.cfg.created_lookback_days} day(s) before and "
                    f"{self.cfg.created_lookahead_days} after the audit period."))
         self.store.tag_active(ev)
-        emails = self._account_emails()
-        tickets = self._parse(issues, changelogs, emails)
-        out: Sourced[list[ChangeTicket]] = Sourced(tickets, ev)
-        self._cache["t"] = out
+        records = self._parse(issues, changelogs, self._account_emails())
+        out: Sourced[list[T]] = Sourced(records, ev)
+        self._cache["r"] = out
         return out
 
-    # ---------------------------------------------------------------- extract
     def _fields(self) -> list[str]:
-        f, a = self.cfg.fields, self.cfg.approval
-        wanted = ["summary", "status", "created", "reporter", f.change_type, f.repository,
-                  f.emergency_reason, f.configuration_item, a.approver_field,
-                  a.approved_at_field]
+        a = self.cfg.approval
+        wanted = ["summary", "status", "created", "reporter", *self._record_fields(),
+                  a.approver_field, a.approved_at_field]
         return list(dict.fromkeys(x for x in wanted if x))
 
     def _caller(self) -> str:
@@ -240,69 +306,26 @@ class JiraChangeTicketSource:
 
     # ------------------------------------------------------------------ parse
     def _parse(self, issues: list[dict[str, Any]], changelogs: dict[str, list[dict[str, Any]]],
-               emails: dict[str, str]) -> list[ChangeTicket]:
-        problems: dict[str, set[str]] = {"status": set(), "change type": set(), "user": set()}
-
-        def email(user: Any, what: str, key: str) -> str | None:
-            if not user:
-                return None
-            if user.get("emailAddress"):
-                return str(user["emailAddress"]).lower()
-            acct = str(user.get("accountId", ""))
-            if acct in emails:
-                return emails[acct]
-            problems["user"].add(f"{user.get('displayName', '?')} (account {acct}; {what} "
-                                 f"on {key})")
-            return None
-
-        out: list[ChangeTicket] = []
-        f, a = self.cfg.fields, self.cfg.approval
+               emails: dict[str, str]) -> list[T]:
+        it = _Interpreter(self.section, emails)
+        a = self.cfg.approval
+        out: list[T] = []
         for i in issues:
             key, fl = i["key"], i.get("fields", {})
-            status_name = _text(fl.get("status")) or ""
-            status = self.cfg.statuses.get(status_name)
-            if status is None:
-                problems["status"].add(status_name or "(blank)")
-            ctype_raw = _text(fl.get(f.change_type)) or ""
-            ctype = self.cfg.change_types.get(ctype_raw)
-            if ctype is None:
-                problems["change type"].add(ctype_raw or "(blank)")
-            requested_by = email(fl.get("reporter"), "reporter", key)
+            status = it.mapped("statuses", "statuses", self.cfg.statuses,
+                               _text(fl.get("status")) or "")
             if a.method == "transition":
                 author, approved_at = self._approval_from_history(changelogs.get(key, []))
-                approver = email(author, "approver", key)
+                approver = it.email(author, "approver", key)
             else:
                 assert a.approver_field and a.approved_at_field
-                approver = email(fl.get(a.approver_field), "approver", key)
+                approver = it.email(fl.get(a.approver_field), "approver", key)
                 approved_at = _dt(fl.get(a.approved_at_field))
-            created = _dt(fl.get("created"))
-            if status is None or ctype is None or requested_by is None or created is None:
-                continue
-            out.append(ChangeTicket(
-                ticket_id=key, summary=_text(fl.get("summary")) or "", change_type=ctype,
-                repository=_text(fl.get(f.repository)) if f.repository else None,
-                requested_by_email=requested_by, created_at=created,
-                approved_by_email=approver, approved_at=approved_at, status=status,
-                emergency_reason=_text(fl.get(f.emergency_reason)) if f.emergency_reason
-                else None,
-                configuration_item=_text(fl.get(f.configuration_item))
-                if f.configuration_item else None))
-        msgs = []
-        if problems["status"]:
-            msgs.append("statuses not mapped under jira.change_tickets.statuses: "
-                        + ", ".join(sorted(problems["status"])))
-        if problems["change type"]:
-            msgs.append(f"change types (field {f.change_type}) not mapped under "
-                        "jira.change_tickets.change_types: "
-                        + ", ".join(sorted(problems["change type"])))
-        if problems["user"]:
-            msgs.append("users whose email Jira does not show; add them to "
-                        "jira.change_tickets.account_emails: "
-                        + "; ".join(sorted(problems["user"])))
-        if msgs:
-            raise JiraDataError("Jira change tickets cannot be interpreted, so the controls "
-                                "were not tested: " + " | ".join(msgs))
-        return sorted(out, key=lambda t: t.ticket_id)
+            rec = self._record(key, fl, status, approver, approved_at, it)
+            if rec is not None:
+                out.append(rec)
+        it.raise_if_any(self.label)
+        return sorted(out, key=self._id)
 
     def _approval_from_history(self, pages: list[dict[str, Any]]
                                ) -> tuple[dict[str, Any] | None, datetime | None]:
@@ -316,3 +339,86 @@ class JiraChangeTicketSource:
                         item.get("toString", "")).lower() in wanted:
                     return h.get("author") or {}, _dt(h.get("created"))
         return None, None
+
+
+@dataclass
+class JiraChangeTicketSource(_JiraIssueSource[ChangeTicket]):
+    """Change tickets (ChangeTicketSource) for CM-01, CM-04 and OP-04."""
+
+    cfg: JiraChangeTickets
+    section: ClassVar[str] = "change_tickets"
+    label: ClassVar[str] = "change tickets"
+
+    def tickets(self) -> Sourced[list[ChangeTicket]]:
+        return self._load()
+
+    def _record_fields(self) -> list[str | None]:
+        f = self.cfg.fields
+        return [f.change_type, f.repository, f.emergency_reason, f.configuration_item]
+
+    def _id(self, record: ChangeTicket) -> str:
+        return record.ticket_id
+
+    def _record(self, key: str, fl: dict[str, Any], status: str | None,
+                approver: str | None, approved_at: datetime | None,
+                it: _Interpreter) -> ChangeTicket | None:
+        f = self.cfg.fields
+        ctype = it.mapped(f"change types (field {f.change_type})", "change_types",
+                          self.cfg.change_types, _text(fl.get(f.change_type)) or "")
+        requested_by = it.email(fl.get("reporter"), "reporter", key)
+        created = _dt(fl.get("created"))
+        if status is None or ctype is None or requested_by is None or created is None:
+            return None
+        return ChangeTicket(
+            ticket_id=key, summary=_text(fl.get("summary")) or "", change_type=ctype,
+            repository=_text(fl.get(f.repository)) if f.repository else None,
+            requested_by_email=requested_by, created_at=created,
+            approved_by_email=approver, approved_at=approved_at, status=status,
+            emergency_reason=_text(fl.get(f.emergency_reason)) if f.emergency_reason else None,
+            configuration_item=_text(fl.get(f.configuration_item))
+            if f.configuration_item else None)
+
+
+@dataclass
+class JiraAccessRequestSource(_JiraIssueSource[AccessRequest]):
+    """Access requests (AccessRequestSource) for AC-04."""
+
+    cfg: JiraAccessRequests
+    section: ClassVar[str] = "access_requests"
+    label: ClassVar[str] = "access requests"
+
+    def requests(self) -> Sourced[list[AccessRequest]]:
+        return self._load()
+
+    def _record_fields(self) -> list[str | None]:
+        f = self.cfg.fields
+        return [f.system, f.account_name, f.account_type, f.access_requested, f.requested_for]
+
+    def _id(self, record: AccessRequest) -> str:
+        return record.request_id
+
+    def _record(self, key: str, fl: dict[str, Any], status: str | None,
+                approver: str | None, approved_at: datetime | None,
+                it: _Interpreter) -> AccessRequest | None:
+        f = self.cfg.fields
+        system = it.mapped(f"systems (field {f.system})", "systems", self.cfg.systems,
+                           _text(fl.get(f.system)) or "")
+        atype = it.mapped(f"account types (field {f.account_type})", "account_types",
+                          self.cfg.account_types, _text(fl.get(f.account_type)) or "")
+        account = _text(fl.get(f.account_name))
+        if not account:
+            it.unmapped.setdefault(f"requests with no account name (field {f.account_name})",
+                                   set()).add(key)
+        requested_for = it.email(fl.get(f.requested_for), "requested for", key)
+        if not fl.get(f.requested_for):
+            it.unmapped.setdefault(f"requests with no requested-for user (field "
+                                   f"{f.requested_for})", set()).add(key)
+        created = _dt(fl.get("created"))
+        if (status is None or system is None or atype is None or not account
+                or requested_for is None or created is None):
+            return None
+        return AccessRequest(
+            request_id=key, system=system, account_name=account, account_type=atype,
+            requested_for_email=requested_for,
+            access_requested=_items(fl.get(f.access_requested)), requested_at=created,
+            approved_by_email=approver, approved_at=approved_at, status=status)

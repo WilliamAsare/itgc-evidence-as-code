@@ -55,7 +55,11 @@ from itgc.adapters.csv_reports import (
     RootUsageLogCsv,
 )
 from itgc.adapters.github import FixtureGitHubTransport, GitHubOrg, LiveGitHubTransport
-from itgc.adapters.jira import JiraChangeTicketSource, LiveJiraTransport
+from itgc.adapters.jira import (
+    JiraAccessRequestSource,
+    JiraChangeTicketSource,
+    LiveJiraTransport,
+)
 from itgc.config import RunConfig
 from itgc.ipe.evidence_store import EvidenceStore
 
@@ -117,6 +121,17 @@ def _change_tickets(cfg: RunConfig, store: EvidenceStore, csv: CsvReport | None,
         _csv(cfg, jc.account_emails, store, "client/jira_account_emails.csv"))
 
 
+def _access_requests(cfg: RunConfig, store: EvidenceStore, csv: CsvReport | None, *,
+                     demo: bool) -> AccessRequestSource | None:
+    ja = cfg.jira.access_requests
+    if ja is None or demo:
+        return AccessRequestCsv(csv) if csv else None
+    assert cfg.jira.url
+    return JiraAccessRequestSource(
+        LiveJiraTransport(cfg.jira.url), store, cfg.jira.url, ja, cfg.period,
+        _csv(cfg, ja.account_emails, store, "client/jira_account_emails_access.csv"))
+
+
 def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> SourceBundle:
     aws: FixtureAwsTransport | LiveAwsTransport
     gh: FixtureGitHubTransport | LiveGitHubTransport | None = None
@@ -156,7 +171,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         privileged_register=PrivilegedRegisterCsv(pr) if pr else None,
         root_usage_log=RootUsageLogCsv(ru) if ru else None,
         change_tickets=_change_tickets(cfg, store, ct, demo=demo),
-        access_requests=AccessRequestCsv(ar) if ar else None,
+        access_requests=_access_requests(cfg, store, ar, demo=demo),
         databases=RdsInventory(aws, store, directory.caller, cfg.aws.region),
         db_accounts=DbAccountCsv(db) if db else None,
         trails=CloudTrailConfig(aws, store, directory.caller, cfg.aws.region),
