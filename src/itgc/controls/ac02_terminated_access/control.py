@@ -98,7 +98,7 @@ class AC02Populations:
 
     def events_for(self, user: str, names: set[str]) -> list[AuditEvent]:
         return [e for e in self.iam_changes.value.events
-                if e.event_name in names and user in e.targets(IAM_USER)]
+                if e.event_name in names and user in e.iam_names(IAM_USER)]
 
     def removal_event(self, user: str) -> AuditEvent | None:
         """The event that removed access: DeleteUser, else the last disabling event."""

@@ -9,6 +9,29 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+### Fixed
+
+Found on a live run of AC-08 against a sandbox AWS account; none of them
+showed in the moto-backed or synthetic tests.
+
+- CloudTrail event times were kept in the local time zone of the machine
+  running the tool (boto3 returns them that way) but labelled UTC in the
+  workpapers. All AWS times are now converted to UTC.
+- CloudTrail names an IAM principal several ways (name, ARN, and unique ID
+  such as `AROA...`) in no fixed order, and AC-02, AC-04 and AC-08 took the
+  first one. AC-08 reported real roles as created-and-never-deleted under
+  their unique IDs, and failed to roll deleted roles back into the system
+  list. Events are now matched on the plain name.
+- AC-08 raised one IPE exception per principal created before CloudTrail's
+  event history began, duplicating the coverage exception already raised by
+  IPE-AC08-01. IPE-AC08-02 now expects creation events only within the
+  history CloudTrail holds.
+- A control missing a required source (for example AC-03 without a GitHub
+  organisation) failed with a traceback after other controls' evidence had
+  been extracted, leaving an empty run directory. Sources are now checked
+  for every selected control before collection, and the CLI reports a
+  one-line configuration error.
+
 ## [1.3.1] - 2026-12-21
 
 Fixes two issues found on the first live run against a real AWS account.

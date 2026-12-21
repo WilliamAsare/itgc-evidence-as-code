@@ -9,6 +9,7 @@ control changing.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -207,6 +208,12 @@ class HeadcountSource(Protocol):
 # --------------------------------------------------------------------------
 
 
+_IAM_REQUEST_KEYS = {"AWS::IAM::User": "userName", "AWS::IAM::Role": "roleName",
+                     "AWS::IAM::Group": "groupName"}
+_IAM_UNIQUE_ID = re.compile(r"^A(ROA|IDA|GPA|NPA|IPA)[A-Z0-9]{12,}$")
+"""IAM unique IDs: role (AROA), user (AIDA), group (AGPA), policy (ANPA), profile (AIPA)."""
+
+
 @dataclass(frozen=True)
 class AuditEvent:
     event_id: str
@@ -221,6 +228,27 @@ class AuditEvent:
 
     def targets(self, resource_type: str) -> list[str]:
         return [n for t, n in self.resources if t == resource_type]
+
+    def iam_names(self, resource_type: str) -> list[str]:
+        """Plain IAM user, role or group names this event acted on.
+
+        CloudTrail lists the same principal several ways (name, ARN, unique ID such as
+        AROA...), in no fixed order. The name in the request comes first; ARNs are
+        reduced to names and unique IDs are dropped.
+        """
+        out: list[str] = []
+        key = _IAM_REQUEST_KEYS.get(resource_type)
+        named = self.request.get(key) if key else None
+        if isinstance(named, str) and named:
+            out.append(named)
+        for n in self.targets(resource_type):
+            if n.startswith("arn:"):
+                n = n.rsplit("/", 1)[-1]
+            elif _IAM_UNIQUE_ID.match(n):
+                continue
+            if n and n not in out:
+                out.append(n)
+        return out
 
     @property
     def request(self) -> dict[str, Any]:
