@@ -412,6 +412,12 @@ class AC01UserAccessReview(Control[AC01Populations]):
         refs = (pops.lines.evidence.evidence_id, pops.idmap.evidence.evidence_id,
                 pops.roster.evidence.evidence_id)
         lines = pops.lines_for(h.review_id)
+        if not lines:
+            return [AttributeResult(
+                "B", Result.NA,
+                "The review listing has no line items, so there is no reviewer decision to "
+                "compare. Whether the empty listing was complete is tested in IPE-AC01-05.",
+                evidence_refs=refs)]
         out: list[AttributeResult] = []
         for ln in lines:
             reviewer = ln.reviewer_email.lower()

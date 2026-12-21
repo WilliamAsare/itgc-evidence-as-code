@@ -15,6 +15,9 @@ version of the tool behind a set of workpapers can always be looked up here.
   very case the control exists to catch, because the account ID was read only
   from trail ARNs. It now falls back to the identity that ran the extraction.
   Found on the first live run against a sandbox AWS account.
+- AC-01 passed reviewer independence (attribute B) for a review whose listing
+  had no line items, with nothing compared. It is now N/A, pointing to the
+  listing completeness check (IPE-AC01-05). Also found on the live run.
 
 ## [1.3.0] - 2026-12-21
 
