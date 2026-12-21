@@ -55,6 +55,7 @@ from itgc.adapters.csv_reports import (
     RootUsageLogCsv,
 )
 from itgc.adapters.github import FixtureGitHubTransport, GitHubOrg, LiveGitHubTransport
+from itgc.adapters.jira import JiraChangeTicketSource, LiveJiraTransport
 from itgc.config import RunConfig
 from itgc.ipe.evidence_store import EvidenceStore
 
@@ -96,13 +97,24 @@ class SourceBundle:
         if missing:
             raise MissingSourceError(
                 f"{control_id} needs source(s) {', '.join(missing)}; "
-                "configure them under `sources:`, `aws:` or `github:` in the config file"
+                "configure them under `sources:`, `aws:`, `github:` or `jira:` in the config file"
             )
 
 
 def _csv(cfg: RunConfig, p: Path | None, store: EvidenceStore, rel: str) -> CsvReport | None:
     path = cfg.resolve(p)
     return CsvReport(path, store, rel) if path else None
+
+
+def _change_tickets(cfg: RunConfig, store: EvidenceStore, csv: CsvReport | None, *,
+                    demo: bool) -> ChangeTicketSource | None:
+    jc = cfg.jira.change_tickets
+    if jc is None or demo:
+        return ChangeTicketCsv(csv) if csv else None
+    assert cfg.jira.url
+    return JiraChangeTicketSource(
+        LiveJiraTransport(cfg.jira.url), store, cfg.jira.url, jc, cfg.period,
+        _csv(cfg, jc.account_emails, store, "client/jira_account_emails.csv"))
 
 
 def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> SourceBundle:
@@ -143,7 +155,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         access_reviews=AccessReviewCsv(rh, rl) if rh and rl else None,
         privileged_register=PrivilegedRegisterCsv(pr) if pr else None,
         root_usage_log=RootUsageLogCsv(ru) if ru else None,
-        change_tickets=ChangeTicketCsv(ct) if ct else None,
+        change_tickets=_change_tickets(cfg, store, ct, demo=demo),
         access_requests=AccessRequestCsv(ar) if ar else None,
         databases=RdsInventory(aws, store, directory.caller, cfg.aws.region),
         db_accounts=DbAccountCsv(db) if db else None,

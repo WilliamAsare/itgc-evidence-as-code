@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from functools import cached_property
 from typing import TYPE_CHECKING
@@ -16,6 +17,7 @@ from itgc.adapters.capabilities import (
 )
 from itgc.controls._shared.changes import (
     PULL_REQUEST,
+    TICKET_RE,
     Change,
     RepoHistory,
     branch_history_check,
@@ -25,6 +27,7 @@ from itgc.controls._shared.changes import (
     fmt_utc,
     merged_in_period,
     repo_scope_check,
+    ticket_pattern,
 )
 from itgc.controls._shared.ipe_common import ticket_export_integrity
 from itgc.controls.base import Control
@@ -57,13 +60,14 @@ class CM01Populations:
     configured_repos: list[str]
     production_topic: str
     branch: str
+    ticket_re: re.Pattern[str] = TICKET_RE
 
     def merged_in_period(self, repo: str) -> list[PullRequest]:
         return merged_in_period(self.repos[repo], self.period, self.branch)
 
     @cached_property
     def changes(self) -> list[Change]:
-        return build_changes(self.repos, self.period, self.branch)
+        return build_changes(self.repos, self.period, self.branch, self.ticket_re)
 
     @cached_property
     def by_key(self) -> dict[str, Change]:
@@ -110,6 +114,7 @@ class CM01ChangeAuthorization(Control[CM01Populations]):
             period=period,
             configured_repos=list(cfg.github.production_repos),
             production_topic=cfg.github.production_topic,
+            ticket_re=ticket_pattern(cfg.ticket_key_prefixes()),
             branch=branch,
         )
 

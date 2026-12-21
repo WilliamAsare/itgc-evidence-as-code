@@ -1,6 +1,6 @@
 # Copy to itgc.yaml (git-ignored) and edit for your engagement.
 # Credentials are never read from this file: AWS uses your profile or
-# environment; GitHub (Phase 1, CM-01) uses GITHUB_TOKEN.
+# environment; GitHub uses GITHUB_TOKEN; Jira uses JIRA_EMAIL and JIRA_API_TOKEN.
 
 engagement:
   entity: "Example Corp"
@@ -109,3 +109,29 @@ sources:                    # client-provided reports; paths relative to this fi
 # Built-in mappings to COBIT 2019 and NIST SP 800-53 Rev. 5 are always loaded. Add your own
 # framework (same format as src/itgc/data/frameworks/*.yaml); paths relative to this file.
 framework_mappings: []   # e.g. [frameworks/iso27001_2022.yaml]
+
+# Change tickets straight from Jira Cloud instead of a CSV export (CM-01, CM-04, OP-04).
+# Remove sources.change_tickets above if you use this. Every Jira status and change type
+# found must be mapped, or the run stops before testing and lists what to map.
+# jira:
+#   url: https://example.atlassian.net
+#   change_tickets:
+#     projects: [CHG]                  # also the ticket keys searched for in PRs (CHG-123)
+#     jql: issuetype = Change          # optional extra filter
+#     created_lookback_days: 90        # extract window: period widened by these days
+#     created_lookahead_days: 30
+#     fields:                          # field IDs: Jira admin > Issues > Custom fields
+#       change_type: customfield_10005
+#       repository: components         # must equal the repository name (CM-04)
+#       emergency_reason: customfield_10006
+#       configuration_item: customfield_10007   # e.g. the schedule rule changed (OP-04)
+#     change_types: {Standard: Standard, Normal: Normal, Emergency: Emergency}
+#     statuses: {Open: Open, Approved: Approved, Implemented: Implemented, Done: Closed,
+#                Declined: Rejected, Canceled: Cancelled}
+#     approval:                        # default: who moved the ticket to Approved, and when,
+#       method: transition             # from the issue history (users cannot edit it)
+#       statuses: [Approved]
+#     # approval: {method: fields, approver_field: customfield_10010,
+#     #            approved_at_field: customfield_10011}
+#     account_emails: client/jira_account_emails.csv   # account_id,email for hidden emails
+# change_ticket_keys: [CHG]          # ticket key prefixes; default: the Jira projects

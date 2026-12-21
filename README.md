@@ -127,11 +127,18 @@ and a `control.py`. The engine discovers controls automatically. Controls
 depend on capabilities (`IdentityDirectory`, `HRSystem`, `AccessReviewSource`),
 not vendors, so Entra ID or Okta can be added as adapters later.
 
+Change tickets can come from a CSV export or straight from **Jira Cloud** (see the
+`jira:` section of `itgc.example.yaml`). With Jira, approval is taken from the issue
+history (who moved the ticket to Approved, and when), which users cannot edit. The
+JQL, created-date window and raw responses are saved as evidence, and any status,
+change type or hidden user email the configuration does not map stops the run
+before testing.
+
 ## Safety
 
 - **Read-only, enforced:** a botocore hook rejects any AWS operation outside a
   read-only allow-list before the request is sent. The GitHub client refuses
-  anything but GET.
+  anything but GET, and so does the Jira client.
 - **Job history beyond the API's reach:** AWS Backup's `ListBackupJobs` returns
   only the last 30 days. OP-01 therefore takes the period's jobs from the
   client's retained history, such as AWS Backup Audit Manager reports. It
@@ -139,7 +146,8 @@ not vendors, so Entra ID or Okta can be added as adapters later.
   runs the backup plans scheduled. OP-03 does the same for Step Functions,
   which keeps execution history for 90 days.
 - **No credentials in config:** AWS auth comes from your profile or environment;
-  GitHub from `GITHUB_TOKEN`. Three queries need an organization owner token:
+  GitHub from `GITHUB_TOKEN`; Jira from `JIRA_EMAIL` and `JIRA_API_TOKEN` (an API
+  token for a user who can browse the change projects). Three queries need an organization owner token:
   2FA status (AC-03), the 2FA requirement setting (AC-06), and the org audit
   log (AC-04, CM-03), which also needs the `read:audit_log` scope and GitHub
   Enterprise Cloud. Branch protection and ruleset bypass lists (CM-03) need

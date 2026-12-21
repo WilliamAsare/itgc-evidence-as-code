@@ -44,8 +44,8 @@ the issue and the fixed version.
 
 - **Any way the tool can make a write call.** The tool must be read-only:
   AWS calls are limited to `List*`, `Get*` and `Describe*` operations, and
-  GitHub calls to `GET`.
-- **Credential or secret exposure.** For example, AWS or GitHub credentials
+  GitHub and Jira calls to `GET`.
+- **Credential or secret exposure.** For example, AWS, GitHub or Jira credentials
   ending up in evidence files, workpapers, the run manifest or logs.
 - **Evidence integrity.** Changing evidence, a workpaper input or the run
   manifest after a run without `itgc verify` failing. Or getting data into a
@@ -74,9 +74,9 @@ the issue and the fixed version.
 - **Read-only by construction.**
   - AWS clients are wrapped by a guard that refuses any operation outside
     `List*`, `Get*` and `Describe*` before the request is sent.
-  - The GitHub transport refuses anything but `GET`.
-  - Tests check both.
-- **No stored credentials.** AWS and GitHub credentials come only from
+  - The GitHub and Jira transports refuse anything but `GET`.
+  - Tests check all three.
+- **No stored credentials.** AWS, GitHub and Jira credentials come only from
   environment variables or profiles, and are never written to evidence or
   outputs.
 - **Evidence integrity.**

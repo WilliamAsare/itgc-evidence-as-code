@@ -186,6 +186,98 @@ class GitHubConfig(_Strict):
                           "require approval of the last push (CM-03)")
 
 
+CHANGE_TYPES = ("Standard", "Normal", "Emergency")
+CHANGE_STATUSES = ("Open", "Approved", "Implemented", "Closed", "Rejected", "Cancelled")
+
+
+class JiraChangeFields(_Strict):
+    """Jira field IDs that hold the change ticket attributes (e.g. customfield_10042)."""
+
+    change_type: str = Field("issuetype", description="Field holding Standard/Normal/Emergency")
+    repository: str | None = Field(
+        "components", description="Field naming the repository changed (CM-04)")
+    emergency_reason: str | None = Field(
+        None, description="Field with the reason an emergency change could not wait (CM-04)")
+    configuration_item: str | None = Field(
+        None, description="Field naming the system component changed, e.g. a schedule rule "
+                          "(OP-04)")
+
+
+class JiraApproval(_Strict):
+    """Where approval is recorded.
+
+    transition (default): approval is the first move of the ticket into one of
+    `statuses`; the approver is the person who made it and the time comes from the
+    issue history, which users cannot edit. fields: approver and time are read from
+    two fields (a user picker and a date-time field).
+    """
+
+    method: Literal["transition", "fields"] = "transition"
+    statuses: list[str] = Field(default_factory=lambda: ["Approved"])
+    approver_field: str | None = None
+    approved_at_field: str | None = None
+
+    @model_validator(mode="after")
+    def _complete(self) -> JiraApproval:
+        if self.method == "transition" and not self.statuses:
+            raise ValueError("jira approval: transition method needs at least one status")
+        if self.method == "fields" and not (self.approver_field and self.approved_at_field):
+            raise ValueError("jira approval: fields method needs approver_field and "
+                             "approved_at_field")
+        return self
+
+
+class JiraChangeTickets(_Strict):
+    projects: list[str] = Field(min_length=1, description="Jira project keys, e.g. [CHG]")
+    jql: str | None = Field(None, description="Extra JQL filter, ANDed, e.g. issuetype = Change")
+    created_lookback_days: int = Field(
+        90, ge=0, description="Also extract tickets created this many days before the period "
+                              "(changes deployed in the period are often raised earlier)")
+    created_lookahead_days: int = Field(
+        30, ge=0, description="... and this many days after it (retrospective emergency "
+                              "tickets)")
+    fields: JiraChangeFields = Field(
+        default_factory=lambda: JiraChangeFields.model_validate({}))
+    change_types: dict[str, str] = Field(
+        default_factory=lambda: {t: t for t in CHANGE_TYPES},
+        description="Jira change type value -> Standard, Normal or Emergency")
+    statuses: dict[str, str] = Field(
+        default_factory=dict,
+        description="Jira status name -> Open, Approved, Implemented, Closed, Rejected or "
+                    "Cancelled. Every status found must be mapped.")
+    approval: JiraApproval = Field(default_factory=lambda: JiraApproval.model_validate({}))
+    account_emails: Path | None = Field(
+        None, description="Client-provided CSV (account_id,email) for users whose Jira email "
+                          "is hidden; relative to the config file")
+
+    @model_validator(mode="after")
+    def _targets(self) -> JiraChangeTickets:
+        bad = sorted({v for v in self.change_types.values() if v not in CHANGE_TYPES})
+        if bad:
+            raise ValueError(f"jira change_types map to unknown type(s) {bad}; "
+                             f"use {', '.join(CHANGE_TYPES)}")
+        bad = sorted({v for v in self.statuses.values() if v not in CHANGE_STATUSES})
+        if bad:
+            raise ValueError(f"jira statuses map to unknown status(es) {bad}; "
+                             f"use {', '.join(CHANGE_STATUSES)}")
+        return self
+
+
+class JiraConfig(_Strict):
+    """Jira Cloud. Credentials come from JIRA_EMAIL and JIRA_API_TOKEN, never from here."""
+
+    url: str | None = Field(None, description="Site URL, e.g. https://example.atlassian.net")
+    change_tickets: JiraChangeTickets | None = None
+
+    @model_validator(mode="after")
+    def _url(self) -> JiraConfig:
+        if self.change_tickets and not self.url:
+            raise ValueError("jira.url is required when jira.change_tickets is configured")
+        if self.url and not self.url.startswith("https://"):
+            raise ValueError("jira.url must start with https://")
+        return self
+
+
 class SourceFiles(_Strict):
     """Client-provided reports (IPE). Relative paths resolve against the config file."""
 
@@ -234,13 +326,32 @@ class RunConfig(_Strict):
     holidays: list[date] = Field(default_factory=list)
     aws: AwsConfig = Field(default_factory=AwsConfig)
     github: GitHubConfig = Field(default_factory=GitHubConfig)
+    jira: JiraConfig = Field(default_factory=JiraConfig)
     sources: SourceFiles = Field(default_factory=SourceFiles)
+    change_ticket_keys: list[str] | None = Field(
+        None, description="Ticket key prefixes searched for in pull request titles, branches "
+                          "and commit messages (CHG finds CHG-123). Default: the Jira "
+                          "projects if Jira is configured, else CHG")
     framework_mappings: list[Path] = Field(
         default_factory=list, description="Extra framework mapping files, in addition to the "
                                           "built-in COBIT 2019 and NIST SP 800-53 Rev. 5")
     # Set by the loader, not by the YAML author.
     base_dir: Path = Field(default=Path("."), exclude=True)
     source_sha256: str = Field(default="", exclude=True)
+
+    @model_validator(mode="after")
+    def _one_ticket_source(self) -> RunConfig:
+        if self.jira.change_tickets and self.sources.change_tickets:
+            raise ValueError("change tickets are configured twice: choose sources.change_tickets "
+                             "(CSV export) or jira.change_tickets, not both")
+        return self
+
+    def ticket_key_prefixes(self) -> list[str]:
+        if self.change_ticket_keys:
+            return list(self.change_ticket_keys)
+        if self.jira.change_tickets:
+            return list(self.jira.change_tickets.projects)
+        return ["CHG"]
 
     def resolve(self, p: Path | None) -> Path | None:
         if p is None:
