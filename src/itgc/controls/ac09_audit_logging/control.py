@@ -225,10 +225,16 @@ class AC09Populations:
 
     @property
     def account_id(self) -> str:
-        arn = next(iter(self.all_trails.value), "") or (self.trails.value[0].arn
-                                                        if self.trails.value else "")
-        parts = arn.split(":")
-        return parts[4] if len(parts) > 4 else "(unknown)"
+        """From a trail ARN, or, when the account has no trails (the case AC-09 exists to
+        catch), from the identity that ran the extraction."""
+        arns = [next(iter(self.all_trails.value), ""),
+                self.trails.value[0].arn if self.trails.value else "",
+                self.trails.evidence.caller_identity or ""]
+        for arn in arns:
+            parts = arn.split(":")
+            if len(parts) > 4 and parts[4]:
+                return parts[4]
+        return "(unknown)"
 
 
 @register_control
