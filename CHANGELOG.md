@@ -9,6 +9,10 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
+Adds Jira Cloud as a source for access requests.
+
 ### Added
 
 - **Jira Cloud as an access request source** for AC-04, as an alternative to
@@ -231,7 +235,8 @@ auditor-ready workpapers.
   also checks that the demo data regenerates unchanged and runs a full demo
   with `itgc verify`.
 
-[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.1...v1.0.2
