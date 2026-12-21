@@ -9,6 +9,10 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
+Adds Jira Cloud as a source for change tickets.
+
 ### Added
 
 - **Jira Cloud as a change ticket source** for CM-01, CM-04 and OP-04, as an
@@ -212,7 +216,8 @@ auditor-ready workpapers.
   also checks that the demo data regenerates unchanged and runs a full demo
   with `itgc verify`.
 
-[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.0...v1.0.1
