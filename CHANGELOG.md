@@ -9,6 +9,13 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+### Fixed
+
+- AC-09 named the account `(unknown)` when it had no CloudTrail trails, the
+  very case the control exists to catch, because the account ID was read only
+  from trail ARNs. It now falls back to the identity that ran the extraction.
+  Found on the first live run against a sandbox AWS account.
+
 ## [1.3.0] - 2026-12-21
 
 Adds Jira Cloud as a source for incidents.

@@ -305,3 +305,14 @@ def test_trail_and_bucket_live(aws_env: None, tmp_path: Path) -> None:
     assert b.value.versioning == "Enabled" and b.value.policy is not None
     assert b.value.object_lock is None and b.value.lifecycle_rules == []
     assert b.evidence.raw_path == "evidence/aws/s3/audit-trail-logs.json"
+
+
+def test_account_with_no_trails_is_named_from_the_caller(ctx: RunContext) -> None:
+    """Found on a live sandbox run: with no trails the occurrence was 'AWS account:(unknown)'."""
+    p = build(trails=[])
+    assert p.account_id == "(unknown)"  # the test evidence records no caller
+    caller = "arn:aws:iam::210987654321:user/auditor"
+    p = replace(p, trails=replace(p.trails, evidence=replace(p.trails.evidence,
+                                                             caller_identity=caller)))
+    assert p.account_id == "210987654321"
+    assert build().account_id == arn("main").split(":")[4]  # a trail ARN still wins
