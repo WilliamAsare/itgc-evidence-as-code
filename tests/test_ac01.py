@@ -131,6 +131,14 @@ def test_attribute_b_pass_when_independent(ctx: RunContext) -> None:
     assert "All 2 line item(s)" in r.comment
 
 
+def test_attribute_b_not_applicable_to_an_empty_listing(ctx: RunContext) -> None:
+    """Found on a live sandbox run: a review with no line items passed B with nothing
+    compared ("All 0 line item(s) compared ... reviewer(s)  active")."""
+    (r,) = run_attr(pops(lines=[]), ctx, "B")
+    assert r.result is Result.NA
+    assert "no line items" in r.comment and "IPE-AC01-05" in r.comment
+
+
 def test_attribute_b_self_review(ctx: RunContext) -> None:
     p = pops(lines=[line("alice"), line("boss", reviewer="boss")])
     (r,) = run_attr(p, ctx, "B")
