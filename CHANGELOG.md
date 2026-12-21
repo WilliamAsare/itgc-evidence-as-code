@@ -9,6 +9,10 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-21
+
+Adds Jira Cloud as a source for incidents.
+
 ### Added
 
 - **Jira Cloud as an incident source** for OP-01, OP-02, OP-03 and OP-05, as
@@ -261,7 +265,8 @@ auditor-ready workpapers.
   also checks that the demo data regenerates unchanged and runs a full demo
   with `itgc verify`.
 
-[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.0.2...v1.0.3
