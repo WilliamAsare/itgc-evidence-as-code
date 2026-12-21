@@ -11,10 +11,11 @@ below say what that means in practice.
   - AWS calls go through `guard_client`, which allows only `List*`, `Get*` and
     `Describe*` operations (`READ_ONLY_PREFIXES` in
     `src/itgc/adapters/aws_iam.py`).
-  - The GitHub transport allows only `GET`.
-  - Do not widen either rule. `tests/test_adapters.py` checks both.
+  - The GitHub and Jira transports allow only `GET`.
+  - Do not widen these rules. `tests/test_adapters.py` and `tests/test_jira.py`
+    check them.
 - **No credentials in the repository,** in code, fixtures, tests or issues.
-  AWS and GitHub auth come from environment variables or profiles only. If
+  AWS, GitHub and Jira auth come from environment variables or profiles only. If
   you paste a log into an issue, remove account IDs, ARNs and tokens first.
 - **Use audit language** in definitions, workpapers and messages: population,
   completeness and accuracy, attributes, exceptions, deviations. Write for an

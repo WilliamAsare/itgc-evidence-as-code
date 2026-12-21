@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from functools import cached_property
 from typing import TYPE_CHECKING
@@ -15,6 +16,7 @@ from itgc.adapters.capabilities import (
 )
 from itgc.controls._shared.changes import (
     DIRECT_PUSH,
+    TICKET_RE,
     Change,
     RepoHistory,
     branch_history_check,
@@ -23,6 +25,7 @@ from itgc.controls._shared.changes import (
     fmt_utc,
     latest_states,
     merged_in_period,
+    ticket_pattern,
 )
 from itgc.controls._shared.ipe_common import ticket_export_integrity
 from itgc.controls.base import Control
@@ -56,10 +59,11 @@ class CM04Populations:
     period: AuditPeriod
     branch: str
     sla_days: int
+    ticket_re: re.Pattern[str] = TICKET_RE
 
     @cached_property
     def changes(self) -> list[Change]:
-        return build_changes(self.repos, self.period, self.branch)
+        return build_changes(self.repos, self.period, self.branch, self.ticket_re)
 
     @cached_property
     def ticket_index(self) -> dict[str, ChangeTicket]:
@@ -129,7 +133,8 @@ class CM04EmergencyChanges(Control[CM04Populations]):
             repositories=gh.repositories(), repos=repos,
             tickets=sources.change_tickets.tickets(), roster=sources.hr.roster(),
             idmap=sources.identity_map.links(), period=period, branch=branch,
-            sla_days=cfg.sla.emergency_change_approval_business_days)
+            sla_days=cfg.sla.emergency_change_approval_business_days,
+            ticket_re=ticket_pattern(cfg.ticket_key_prefixes()))
 
     # ---------------------------------------------------------------------- IPE
     def ipe_checks(self, pops: CM04Populations, ctx: RunContext) -> list[IPECheckResult]:

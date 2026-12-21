@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, time
 from typing import TYPE_CHECKING
 
@@ -22,7 +22,13 @@ if TYPE_CHECKING:
     from itgc.adapters.capabilities import CodeHost
     from itgc.config import AuditPeriod, RunConfig
 
-TICKET_RE = re.compile(r"\b(CHG-\d+)\b", re.IGNORECASE)
+def ticket_pattern(prefixes: list[str]) -> re.Pattern[str]:
+    """Ticket IDs such as CHG-123 for the given key prefixes (Jira project keys)."""
+    keys = "|".join(re.escape(p) for p in sorted(set(prefixes), key=lambda k: (-len(k), k)))
+    return re.compile(rf"\b((?:{keys})-\d+)\b", re.IGNORECASE)
+
+
+TICKET_RE = ticket_pattern(["CHG"])
 PULL_REQUEST = "Pull request"
 DIRECT_PUSH = "Direct push"
 
@@ -45,11 +51,12 @@ class Change:
     tested_sha: str  # commit CI ran on (PR head, or the pushed commit)
     ticket_text: str  # where ticket IDs are searched
     pusher: str | None = None  # direct pushes: the committer
+    ticket_re: re.Pattern[str] = field(default=TICKET_RE, compare=False, repr=False)
 
     @property
     def ticket_refs(self) -> list[str]:
         seen: list[str] = []
-        for t in TICKET_RE.findall(self.ticket_text):
+        for t in self.ticket_re.findall(self.ticket_text):
             if t.upper() not in seen:
                 seen.append(t.upper())
         return seen
@@ -93,7 +100,7 @@ def collect_history(gh: CodeHost, cfg: RunConfig, repo: str) -> RepoHistory:
 
 
 def build_changes(histories: Mapping[str, RepoHistory], period: AuditPeriod,
-                  branch: str) -> list[Change]:
+                  branch: str, ticket_re: re.Pattern[str] = TICKET_RE) -> list[Change]:
     out: list[Change] = []
     for repo, h in histories.items():
         for p in merged_in_period(h, period, branch):
@@ -102,7 +109,7 @@ def build_changes(histories: Mapping[str, RepoHistory], period: AuditPeriod,
                 key=f"{repo}#{p.number}", repo=repo, kind=PULL_REQUEST, ref=f"#{p.number}",
                 number=p.number, title=p.title, author=p.author, merged_at=p.merged_at,
                 branch_sha=p.merge_commit_sha or "", tested_sha=p.head_sha,
-                ticket_text=" ".join([p.title, p.head_ref, p.body])))
+                ticket_text=" ".join([p.title, p.head_ref, p.body]), ticket_re=ticket_re))
         direct = set(direct_push_shas(h, period, branch))
         for c in h.commits.value:
             if c.sha not in direct:
@@ -112,7 +119,7 @@ def build_changes(histories: Mapping[str, RepoHistory], period: AuditPeriod,
                 number=None, title=c.message.splitlines()[0],
                 author=c.author_login or "(unknown)", merged_at=c.committed_at,
                 branch_sha=c.sha, tested_sha=c.sha, ticket_text=c.message,
-                pusher=c.committer_login))
+                pusher=c.committer_login, ticket_re=ticket_re))
     return sorted(out, key=lambda c: c.key)
 
 

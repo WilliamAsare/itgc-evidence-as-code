@@ -9,6 +9,25 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+### Added
+
+- **Jira Cloud as a change ticket source** for CM-01, CM-04 and OP-04, as an
+  alternative to the CSV export (`jira:` in the config; credentials from
+  `JIRA_EMAIL` and `JIRA_API_TOKEN`). The client is GET-only.
+  - Approval comes from the issue history by default: the first move into an
+    approval status, by whom and when. Approver and time fields can be used
+    instead.
+  - The JQL, the created-date window (the period plus a configurable lookback
+    and lookahead) and the raw search and history responses are saved and
+    hashed as one evidence file. The existing ticket export integrity check
+    applies unchanged.
+  - Statuses and change types are mapped explicitly. An unmapped value, or a
+    user whose email Jira hides and who is not in the optional account email
+    file, stops the run before testing and lists what to map.
+- `change_ticket_keys`: the ticket key prefixes searched for in pull request
+  titles, branches and commit messages. Previously only `CHG-` was recognized;
+  the default is now the Jira projects when Jira is configured, else `CHG`.
+
 ## [1.0.3] - 2026-12-20
 
 Security release: fixes spreadsheet formula injection in workpapers. Upgrade
