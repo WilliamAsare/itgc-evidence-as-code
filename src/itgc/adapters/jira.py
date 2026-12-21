@@ -1,8 +1,8 @@
 """Jira Cloud adapter for change tickets and access requests.
 
-Implements ChangeTicketSource (CM-01, CM-04, OP-04) and AccessRequestSource
-(AC-04), so the controls that read the client's CSV exports can read Jira
-directly. The extraction is the IPE:
+Implements ChangeTicketSource (CM-01, CM-04, OP-04), AccessRequestSource
+(AC-04) and IncidentSource (OP-01, OP-02, OP-03, OP-05), so the controls that
+read the client's CSV exports can read Jira directly. The extraction is the IPE:
 
 - One JQL search per source over the configured projects, for a created-date window that
   covers the audit period plus a lookback and lookahead. The JQL, window and
@@ -37,9 +37,17 @@ from urllib.parse import urlsplit
 import httpx
 
 from itgc.adapters.aws_iam import _dt
-from itgc.adapters.capabilities import AccessRequest, ChangeTicket
+from itgc.adapters.capabilities import AccessRequest, ChangeTicket, Incident
 from itgc.adapters.csv_reports import CsvReport, _Row
-from itgc.config import AuditPeriod, JiraAccessRequests, JiraChangeTickets, JiraIssueExtract
+from itgc.config import (
+    AuditPeriod,
+    JiraAccessRequests,
+    JiraApproval,
+    JiraApprovedExtract,
+    JiraChangeTickets,
+    JiraIncidents,
+    JiraIssueExtract,
+)
 from itgc.ipe.evidence_store import EvidenceStore, json_bytes
 from itgc.ipe.models import Sourced
 
@@ -196,6 +204,8 @@ class _JiraIssueSource(Generic[T]):
 
     section: ClassVar[str]  # config section under jira:, e.g. change_tickets
     label: ClassVar[str]  # e.g. "change tickets"
+    window_keys: ClassVar[tuple[str, str]] = ("created_from", "created_to")
+    """Evidence parameter names for the extract window, as the export integrity check reads."""
 
     # ------------------------------------------------------------ per source
     def _record_fields(self) -> list[str | None]:
@@ -223,8 +233,9 @@ class _JiraIssueSource(Generic[T]):
         caller = self._caller()
         pages, urls = self._search(jql)
         issues = [i for page in pages for i in page.get("issues", [])]
+        a = self._approval_cfg()
         changelogs = ({i["key"]: self._changelog(i["key"]) for i in issues}
-                      if self.cfg.approval.method == "transition" else {})
+                      if a and a.method == "transition" else {})
         completed = datetime.now(UTC)
         raw = json_bytes({"search_pages": pages, "changelogs": changelogs})
         host = urlsplit(self.site_url).hostname or self.site_url
@@ -236,10 +247,11 @@ class _JiraIssueSource(Generic[T]):
                  + (f" ; GET /rest/api/3/issue/<key>/changelog for {len(changelogs)} issue(s)"
                     if changelogs else ""),
             parameters={"jql": jql, "projects": list(self.cfg.projects),
-                        "created_from": frm.isoformat(), "created_to": to.isoformat(),
+                        self.window_keys[0]: frm.isoformat(),
+                        self.window_keys[1]: to.isoformat(),
                         "statuses": "all", "fields": self._fields(),
-                        "approval_method": self.cfg.approval.method,
-                        "approval_statuses": list(self.cfg.approval.statuses),
+                        **({"approval_method": a.method,
+                            "approval_statuses": list(a.statuses)} if a else {}),
                         "timezone": "JQL dates use the API user's Jira time zone"},
             started_at=started, completed_at=completed, record_count=len(issues),
             source_as_of=completed, caller_identity=caller,
@@ -252,10 +264,13 @@ class _JiraIssueSource(Generic[T]):
         self._cache["r"] = out
         return out
 
+    def _approval_cfg(self) -> JiraApproval | None:
+        return self.cfg.approval if isinstance(self.cfg, JiraApprovedExtract) else None
+
     def _fields(self) -> list[str]:
-        a = self.cfg.approval
+        a = self._approval_cfg()
         wanted = ["summary", "status", "created", "reporter", *self._record_fields(),
-                  a.approver_field, a.approved_at_field]
+                  *((a.approver_field, a.approved_at_field) if a else ())]
         return list(dict.fromkeys(x for x in wanted if x))
 
     def _caller(self) -> str:
@@ -308,14 +323,18 @@ class _JiraIssueSource(Generic[T]):
     def _parse(self, issues: list[dict[str, Any]], changelogs: dict[str, list[dict[str, Any]]],
                emails: dict[str, str]) -> list[T]:
         it = _Interpreter(self.section, emails)
-        a = self.cfg.approval
+        a = self._approval_cfg()
         out: list[T] = []
         for i in issues:
             key, fl = i["key"], i.get("fields", {})
             status = it.mapped("statuses", "statuses", self.cfg.statuses,
                                _text(fl.get("status")) or "")
-            if a.method == "transition":
-                author, approved_at = self._approval_from_history(changelogs.get(key, []))
+            approver: str | None = None
+            approved_at: datetime | None = None
+            if a is None:
+                pass
+            elif a.method == "transition":
+                author, approved_at = self._approval_from_history(changelogs.get(key, []), a)
                 approver = it.email(author, "approver", key)
             else:
                 assert a.approver_field and a.approved_at_field
@@ -327,10 +346,10 @@ class _JiraIssueSource(Generic[T]):
         it.raise_if_any(self.label)
         return sorted(out, key=self._id)
 
-    def _approval_from_history(self, pages: list[dict[str, Any]]
+    def _approval_from_history(self, pages: list[dict[str, Any]], a: JiraApproval
                                ) -> tuple[dict[str, Any] | None, datetime | None]:
         """The author and time of the first move into an approval status."""
-        wanted = {s.lower() for s in self.cfg.approval.statuses}
+        wanted = {s.lower() for s in a.statuses}
         entries = sorted((h for p in pages for h in p.get("values", [])),
                          key=lambda h: _dt(h.get("created")) or datetime.max.replace(tzinfo=UTC))
         for h in entries:
@@ -422,3 +441,54 @@ class JiraAccessRequestSource(_JiraIssueSource[AccessRequest]):
             requested_for_email=requested_for,
             access_requested=_items(fl.get(f.access_requested)), requested_at=created,
             approved_by_email=approver, approved_at=approved_at, status=status)
+
+
+@dataclass
+class JiraIncidentSource(_JiraIssueSource[Incident]):
+    """IT incidents (IncidentSource) for OP-01, OP-02, OP-03 and OP-05.
+
+    The resolution time comes from a date-time field, by default resolutiondate, which
+    Jira sets itself when a resolution is set. A blank priority is kept as unassigned
+    (OP-05 tests that); any other priority must be mapped to P1-P4.
+    """
+
+    cfg: JiraIncidents
+    section: ClassVar[str] = "incidents"
+    label: ClassVar[str] = "incidents"
+    window_keys: ClassVar[tuple[str, str]] = ("opened_from", "opened_to")
+
+    def incidents(self) -> Sourced[list[Incident]]:
+        return self._load()
+
+    def _record_fields(self) -> list[str | None]:
+        f = self.cfg.fields
+        return [f.category, f.priority, f.system, f.related_ref, f.root_cause, f.resolved_at,
+                f.reported_by, f.assigned_to]
+
+    def _id(self, record: Incident) -> str:
+        return record.incident_id
+
+    def _record(self, key: str, fl: dict[str, Any], status: str | None,
+                approver: str | None, approved_at: datetime | None,
+                it: _Interpreter) -> Incident | None:
+        f = self.cfg.fields
+        category = _text(fl.get(f.category))
+        if not category:
+            it.unmapped.setdefault(f"incidents with no category (field {f.category})",
+                                   set()).add(key)
+        raw_priority = _text(fl.get(f.priority))
+        priority = (it.mapped(f"priorities (field {f.priority})", "priorities",
+                              self.cfg.priorities, raw_priority) if raw_priority else None)
+        opened = _dt(fl.get("created"))
+        reported = it.email(fl.get(f.reported_by), "reporter", key)
+        assigned = it.email(fl.get(f.assigned_to), "assignee", key)
+        if (status is None or not category or opened is None
+                or (raw_priority and priority is None)):
+            return None
+        return Incident(
+            incident_id=key, title=_text(fl.get("summary")) or "", category=category,
+            priority=priority, system=_text(fl.get(f.system)) if f.system else None,
+            related_ref=_text(fl.get(f.related_ref)) if f.related_ref else None,
+            opened_at=opened, resolved_at=_dt(fl.get(f.resolved_at)), status=status,
+            root_cause=_text(fl.get(f.root_cause)) if f.root_cause else None,
+            reported_by_email=reported, assigned_to_email=assigned)

@@ -58,6 +58,7 @@ from itgc.adapters.github import FixtureGitHubTransport, GitHubOrg, LiveGitHubTr
 from itgc.adapters.jira import (
     JiraAccessRequestSource,
     JiraChangeTicketSource,
+    JiraIncidentSource,
     LiveJiraTransport,
 )
 from itgc.config import RunConfig
@@ -132,6 +133,17 @@ def _access_requests(cfg: RunConfig, store: EvidenceStore, csv: CsvReport | None
         _csv(cfg, ja.account_emails, store, "client/jira_account_emails_access.csv"))
 
 
+def _incidents(cfg: RunConfig, store: EvidenceStore, csv: CsvReport | None, *,
+               demo: bool) -> IncidentSource | None:
+    ji = cfg.jira.incidents
+    if ji is None or demo:
+        return IncidentCsv(csv) if csv else None
+    assert cfg.jira.url
+    return JiraIncidentSource(
+        LiveJiraTransport(cfg.jira.url), store, cfg.jira.url, ji, cfg.period,
+        _csv(cfg, ji.account_emails, store, "client/jira_account_emails_incidents.csv"))
+
+
 def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> SourceBundle:
     aws: FixtureAwsTransport | LiveAwsTransport
     gh: FixtureGitHubTransport | LiveGitHubTransport | None = None
@@ -177,7 +189,7 @@ def build_sources(cfg: RunConfig, store: EvidenceStore, *, demo: bool) -> Source
         trails=CloudTrailConfig(aws, store, directory.caller, cfg.aws.region),
         backup=AwsBackup(aws, store, directory.caller, cfg.aws.region),
         backup_report=BackupJobReportCsv(bj) if bj else None,
-        incidents=IncidentCsv(inc) if inc else None,
+        incidents=_incidents(cfg, store, inc, demo=demo),
         restore_tests=RestoreTestLogCsv(rt) if rt else None,
         jobs=AwsJobs(aws, store, directory.caller, cfg.aws.region),
         job_history=JobHistoryCsv(jh) if jh else None,

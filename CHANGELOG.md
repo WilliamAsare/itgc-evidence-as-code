@@ -9,6 +9,32 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+### Added
+
+- **Jira Cloud as an incident source** for OP-01, OP-02, OP-03 and OP-05, as
+  an alternative to the CSV export (`jira.incidents` in the config). The
+  extraction is recorded and hashed like the other Jira sources, with the
+  window under `opened_from` and `opened_to`, so the existing incident export
+  integrity check applies unchanged. Incidents carry no approval, so no issue
+  histories are read.
+  - The resolution time comes from `resolutiondate` by default, which Jira
+    sets itself when a resolution is set; another date-time field can be
+    configured.
+  - Field IDs are configured for category, priority, affected system,
+    related job or resource, and root cause. Priorities are mapped to P1-P4;
+    a blank priority is kept as not assigned, which OP-05 tests.
+  - Unmapped statuses or priorities, incidents with no category, or hidden
+    emails not in the account email file stop the run before testing.
+  - OP-05 checks the incident key sequence for gaps. Issues that a `jql`
+    filter leaves out of a shared project show as gaps, so a dedicated
+    incident project works best.
+
+### Changed
+
+- The Jira approval settings now belong only to the sources that have an
+  approval (change tickets and access requests). Existing configurations are
+  unaffected.
+
 ## [1.2.0] - 2026-12-21
 
 Adds Jira Cloud as a source for access requests.
