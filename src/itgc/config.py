@@ -246,13 +246,18 @@ class JiraIssueExtract(_Strict):
     statuses: dict[str, str] = Field(
         default_factory=dict,
         description="Jira status name -> the tool's status. Every status found must be mapped.")
-    approval: JiraApproval = Field(default_factory=lambda: JiraApproval.model_validate({}))
     account_emails: Path | None = Field(
         None, description="Client-provided CSV (account_id,email) for users whose Jira email "
                           "is hidden; relative to the config file")
 
 
-class JiraChangeTickets(JiraIssueExtract):
+class JiraApprovedExtract(JiraIssueExtract):
+    """An extraction whose records carry an approval (change tickets, access requests)."""
+
+    approval: JiraApproval = Field(default_factory=lambda: JiraApproval.model_validate({}))
+
+
+class JiraChangeTickets(JiraApprovedExtract):
     fields: JiraChangeFields = Field(
         default_factory=lambda: JiraChangeFields.model_validate({}))
     change_types: dict[str, str] = Field(
@@ -285,7 +290,7 @@ class JiraAccessFields(_Strict):
         "reporter", description="User field for the person the access is for")
 
 
-class JiraAccessRequests(JiraIssueExtract):
+class JiraAccessRequests(JiraApprovedExtract):
     fields: JiraAccessFields
     systems: dict[str, str] = Field(
         default_factory=lambda: {s: s for s in ACCESS_SYSTEMS},
@@ -302,16 +307,52 @@ class JiraAccessRequests(JiraIssueExtract):
         return self
 
 
+INCIDENT_STATUSES = ("Open", "In Progress", "Resolved", "Closed", "Cancelled")
+PRIORITIES = ("P1", "P2", "P3", "P4")
+
+
+class JiraIncidentFields(_Strict):
+    """Jira field IDs that hold the incident attributes (OP-01, OP-02, OP-03, OP-05)."""
+
+    category: str = Field("issuetype", description="Field with the incident category")
+    priority: str = Field("priority", description="Field with the priority (mapped to P1-P4)")
+    system: str | None = Field(
+        None, description="Field naming the affected system (OP-05 financial system scope)")
+    related_ref: str | None = Field(
+        None, description="Field with the related job, resource or execution (OP-01, OP-03)")
+    root_cause: str | None = Field(None, description="Field with the documented root cause")
+    resolved_at: str = Field(
+        "resolutiondate", description="Date-time field with the resolution time; Jira sets "
+                                      "resolutiondate itself when a resolution is set")
+    reported_by: str = Field("reporter", description="User field for who reported it")
+    assigned_to: str = Field("assignee", description="User field for who it is assigned to")
+
+
+class JiraIncidents(JiraIssueExtract):
+    fields: JiraIncidentFields = Field(
+        default_factory=lambda: JiraIncidentFields.model_validate({}))
+    priorities: dict[str, str] = Field(
+        default_factory=lambda: {"Highest": "P1", "High": "P2", "Medium": "P3", "Low": "P4"},
+        description="Jira priority name -> P1 to P4. A blank priority is kept as unassigned.")
+
+    @model_validator(mode="after")
+    def _targets(self) -> JiraIncidents:
+        _check_map("priorities", self.priorities, PRIORITIES)
+        _check_map("statuses", self.statuses, INCIDENT_STATUSES)
+        return self
+
+
 class JiraConfig(_Strict):
     """Jira Cloud. Credentials come from JIRA_EMAIL and JIRA_API_TOKEN, never from here."""
 
     url: str | None = Field(None, description="Site URL, e.g. https://example.atlassian.net")
     change_tickets: JiraChangeTickets | None = None
     access_requests: JiraAccessRequests | None = None
+    incidents: JiraIncidents | None = None
 
     @model_validator(mode="after")
     def _url(self) -> JiraConfig:
-        if (self.change_tickets or self.access_requests) and not self.url:
+        if (self.change_tickets or self.access_requests or self.incidents) and not self.url:
             raise ValueError("jira.url is required when a Jira source is configured")
         if self.url and not self.url.startswith("https://"):
             raise ValueError("jira.url must start with https://")
@@ -388,6 +429,9 @@ class RunConfig(_Strict):
             raise ValueError("access requests are configured twice: choose "
                              "sources.access_requests (CSV export) or jira.access_requests, "
                              "not both")
+        if self.jira.incidents and self.sources.incidents:
+            raise ValueError("incidents are configured twice: choose sources.incidents (CSV "
+                             "export) or jira.incidents, not both")
         return self
 
     def ticket_key_prefixes(self) -> list[str]:

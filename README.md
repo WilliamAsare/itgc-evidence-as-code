@@ -127,13 +127,13 @@ and a `control.py`. The engine discovers controls automatically. Controls
 depend on capabilities (`IdentityDirectory`, `HRSystem`, `AccessReviewSource`),
 not vendors, so Entra ID or Okta can be added as adapters later.
 
-Change tickets and access requests can come from CSV exports or straight from **Jira
-Cloud** (see the `jira:` section of `itgc.example.yaml`). With Jira, approval is taken
-from the issue
+Change tickets, access requests and incidents can come from CSV exports or straight
+from **Jira Cloud** (see the `jira:` section of `itgc.example.yaml`). With Jira, approval
+is taken from the issue
 history (who moved the ticket to Approved, and when), which users cannot edit. The
 JQL, created-date window and raw responses are saved as evidence, and any status,
-change type, system, account type or hidden user email the configuration does not
-map stops the run before testing.
+change type, priority, system, account type or hidden user email the configuration
+does not map stops the run before testing.
 
 ## Safety
 

@@ -110,8 +110,8 @@ sources:                    # client-provided reports; paths relative to this fi
 # framework (same format as src/itgc/data/frameworks/*.yaml); paths relative to this file.
 framework_mappings: []   # e.g. [frameworks/iso27001_2022.yaml]
 
-# Change tickets (CM-01, CM-04, OP-04) and access requests (AC-04) straight from Jira
-# Cloud instead of CSV exports. Remove the matching sources: entry above for each one you
+# Change tickets (CM-01, CM-04, OP-04), access requests (AC-04) and incidents (OP-01,
+# OP-02, OP-03, OP-05) straight from Jira Cloud instead of CSV exports. Remove the matching sources: entry above for each one you
 # use. Every Jira value found must be mapped, or the run stops before testing and lists
 # what to map.
 # jira:
@@ -148,4 +148,17 @@ framework_mappings: []   # e.g. [frameworks/iso27001_2022.yaml]
 #     account_types: {Employee: human, Service account: service, Contractor: external}
 #     statuses: {Open: Open, Approved: Approved, Done: Fulfilled, Closed: Closed,
 #                Declined: Rejected, Canceled: Cancelled}
+#   incidents:                         # same options, but no approval
+#     projects: [INC]                  # OP-05 checks the key sequence for gaps: issues a
+#     jql: issuetype = Incident        # jql filter leaves out of a shared project show as gaps
+#     fields:
+#       category: customfield_10030    # default: issuetype
+#       priority: priority             # mapped to P1-P4 below; blank = not assigned
+#       system: customfield_10031      # affected system (OP-05 financial scope)
+#       related_ref: customfield_10032 # failed job, backup or execution (OP-01, OP-03)
+#       root_cause: customfield_10033
+#       resolved_at: resolutiondate    # set by Jira when a resolution is set
+#     priorities: {Highest: P1, High: P2, Medium: P3, Low: P4}
+#     statuses: {Open: Open, In Progress: In Progress, Resolved: Resolved, Done: Closed,
+#                Canceled: Cancelled}
 # change_ticket_keys: [CHG]          # ticket key prefixes; default: the Jira projects
