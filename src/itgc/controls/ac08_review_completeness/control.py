@@ -65,7 +65,7 @@ class Lifecycle:
 
 
 def _target(e: AuditEvent, ptype: str) -> str | None:
-    names = e.targets(RESOURCE[ptype])
+    names = e.iam_names(RESOURCE[ptype])
     return names[0] if names else None
 
 
@@ -198,7 +198,9 @@ class AC08ReviewCompleteness(Control[AC08Populations]):
             alternative_procedures=list(self.definition.ipe_checks[0].alternative_procedures))
 
     def _ipe_create_events(self, pops: AC08Populations) -> IPECheckResult:
-        start = pops.window_start
+        # Only principals created while CloudTrail was retaining events can have a creation
+        # event. Earlier gaps in the event history are IPE-AC08-01's exception, not this one's.
+        start = max(pops.window_start, pops.iam_changes.value.coverage_start)
         ev = pops.iam_changes.evidence.evidence_id
         current = {k: lc for k, lc in pops.lifecycles.items()
                    if lc.deleted is None and lc.created and lc.created >= start}
@@ -222,6 +224,7 @@ class AC08ReviewCompleteness(Control[AC08Populations]):
             check_id="IPE-AC08-02", population="IAM principals created in the rebuild window",
             description=self.definition.ipe_checks[1].description,
             source_a=(f"Current users and roles with CreateDate on or after {start:%Y-%m-%d} "
+                      "(the later of the rebuild window start and the CloudTrail history start) "
                       f"({pops.users.evidence.evidence_id}, {pops.roles.evidence.evidence_id})"),
             keys_a=sorted(current),
             source_b=f"CloudTrail CreateUser / CreateRole events ({ev})",

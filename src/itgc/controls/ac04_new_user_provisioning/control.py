@@ -39,7 +39,7 @@ def _fmt(d: datetime) -> str:
 
 def _grant_token(e: AuditEvent) -> str | None:
     if e.event_name == "AddUserToGroup":
-        groups = e.targets("AWS::IAM::Group")
+        groups = e.iam_names("AWS::IAM::Group")
         return f"group:{groups[0]}" if groups else None
     if e.event_name == "AttachUserPolicy":
         arns = e.targets("AWS::IAM::Policy")
@@ -76,7 +76,7 @@ class AC04Populations:
     grant_window: timedelta
 
     def iam_events(self, name: str) -> list[AuditEvent]:
-        return [e for e in self.iam_changes.value.events if name in e.targets(IAM_USER)]
+        return [e for e in self.iam_changes.value.events if name in e.iam_names(IAM_USER)]
 
     @cached_property
     def created_in_period_listusers(self) -> dict[str, DirectoryUser]:
@@ -87,7 +87,7 @@ class AC04Populations:
         out: dict[str, AuditEvent] = {}
         for e in self.iam_changes.value.events:
             if e.event_name == "CreateUser" and self.period.contains(e.event_time.date()):
-                for n in e.targets(IAM_USER):
+                for n in e.iam_names(IAM_USER):
                     out.setdefault(n, e)
         return out
 
@@ -410,9 +410,9 @@ class AC04NewUserProvisioning(Control[AC04Populations]):
             if a.system == "AWS":
                 removed = [e for e in pops.iam_events(a.name)
                            if e.event_name == "RemoveUserFromGroup"
-                           and any(f"group:{g}" in extra for g in e.targets("AWS::IAM::Group"))]
+                           and any(f"group:{g}" in extra for g in e.iam_names("AWS::IAM::Group"))]
                 if removed:
-                    later = (f" ({', '.join(e.targets('AWS::IAM::Group')[0] for e in removed)} "
+                    later = (f" ({', '.join(e.iam_names('AWS::IAM::Group')[0] for e in removed)} "
                              f"later removed {_fmt(removed[0].event_time)}.)")
             return AttributeResult("D", Result.EXCEPTION,
                                    text + f" Exception: {', '.join(extra)} granted without "

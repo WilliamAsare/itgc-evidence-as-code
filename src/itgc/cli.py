@@ -9,6 +9,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from itgc.adapters.sources import MissingSourceError
 from itgc.config import load_config, load_demo_config
 from itgc.engine import registry
 from itgc.engine.models import Conclusion, RunOptions
@@ -44,9 +45,13 @@ def run(
     if demo == (config is not None):
         raise typer.BadParameter("give exactly one of --demo or --config")
     cfg = load_demo_config() if demo else load_config(config)  # type: ignore[arg-type]
-    result = run_engine(cfg, demo=demo, out_dir=out, control_ids=controls,
-                        options=RunOptions(full_population=full_population,
-                                           strict_ipe=strict_ipe))
+    try:
+        result = run_engine(cfg, demo=demo, out_dir=out, control_ids=controls,
+                            options=RunOptions(full_population=full_population,
+                                               strict_ipe=strict_ipe))
+    except MissingSourceError as e:
+        console.print(f"[red]Configuration error:[/red] {e}")
+        raise typer.Exit(code=2) from None
     write_outputs(result)
 
     t = Table(title=f"{cfg.engagement.entity}  {cfg.period.label}", show_lines=False)

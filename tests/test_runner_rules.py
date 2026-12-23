@@ -126,3 +126,36 @@ def test_without_full_population_outside_deviations_are_not_evaluated(make_ctx: 
     r = evaluate_control(Stub(), {"bad": set(unsampled)}, make_ctx())
     assert r.conclusion is Conclusion.EFFECTIVE
     assert not r.outside_tests and not r.full_population_performed
+
+
+def test_missing_source_fails_before_any_collection(demo_cfg: RunConfig, tmp_path: Path) -> None:
+    """Found on a live run: AC-03's missing GitHub source surfaced only after AC-01's
+    evidence had been extracted, as a raw traceback, leaving an empty run directory."""
+    import dataclasses
+
+    from itgc.adapters.sources import MissingSourceError, build_sources
+    from itgc.engine.runner import run
+
+    def no_github(cfg: RunConfig, store: EvidenceStore) -> Any:
+        return dataclasses.replace(build_sources(cfg, store, demo=True), code_host=None)
+
+    with pytest.raises(MissingSourceError, match="AC-03 needs source"):
+        run(demo_cfg, demo=True, out_dir=tmp_path, control_ids=["AC-01", "AC-03"],
+            sources_factory=no_github)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_cli_reports_missing_source_without_traceback(monkeypatch: pytest.MonkeyPatch) -> None:
+    from typer.testing import CliRunner
+
+    from itgc import cli
+    from itgc.adapters.sources import MissingSourceError
+
+    def fail(*_: Any, **__: Any) -> Any:
+        raise MissingSourceError("AC-03 needs source(s) code_host")
+
+    monkeypatch.setattr(cli, "run_engine", fail)
+    out = CliRunner().invoke(cli.app, ["run", "--demo"], terminal_width=200)
+    assert out.exit_code == 2
+    assert "Configuration error: AC-03 needs source(s) code_host" in out.output
+    assert "Traceback" not in out.output

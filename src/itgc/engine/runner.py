@@ -16,13 +16,14 @@ import platform
 import subprocess
 import uuid
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from itgc import __version__
-from itgc.adapters.sources import SourceBundle, build_sources
+from itgc.adapters.sources import MissingSourceError, SourceBundle, build_sources
 from itgc.config import RunConfig
 from itgc.controls.base import Control, ControlDefinition
 from itgc.engine import registry
@@ -259,6 +260,16 @@ def write_manifest(ctx: RunContext, control_ids: list[str]) -> str:
     return digest
 
 
+def _remove_empty_dirs(path: Path) -> None:
+    """Remove a run directory left with no files. A directory holding any file is kept."""
+    for d in sorted((p for p in path.rglob("*") if p.is_dir()),
+                    key=lambda p: len(p.parts), reverse=True):
+        with suppress(OSError):
+            d.rmdir()
+    with suppress(OSError):
+        path.rmdir()
+
+
 def run(
     cfg: RunConfig,
     *,
@@ -294,11 +305,19 @@ def run(
 
     ctx.data_as_of = sources.data_as_of
 
+    # Check every control's sources before collecting anything, so a configuration gap
+    # fails fast instead of after other controls' evidence has been extracted.
+    try:
+        for cls in classes:
+            sources.require(cls.requires, cls.definition.control_id)
+    except MissingSourceError:
+        _remove_empty_dirs(run_dir)
+        raise
+
     # 1. Collect every population through the evidence store.
     collected: list[tuple[Control[Any], Any]] = []
     for cls in classes:
         control = cls()
-        sources.require(cls.requires, cls.definition.control_id)
         store.active_control = cls.definition.control_id
         collected.append((control, control.collect(sources, ctx)))
     store.active_control = None

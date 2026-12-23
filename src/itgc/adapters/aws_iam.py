@@ -385,7 +385,9 @@ def _dt(value: Any) -> datetime | None:
         if s in _CR_NULLS:
             return None
         d = datetime.fromisoformat(s.replace("Z", "+00:00"))
-    return d if d.tzinfo else d.replace(tzinfo=UTC)
+    # Always UTC: boto3 returns some times (CloudTrail EventTime) in the machine's local
+    # time zone, and the workpapers label every time UTC.
+    return d.astimezone(UTC) if d.tzinfo else d.replace(tzinfo=UTC)
 
 
 def _bool(value: str) -> bool | None:

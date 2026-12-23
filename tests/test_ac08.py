@@ -192,6 +192,33 @@ def test_ipe_create_event_of_deleted_principal_is_explained(ctx: RunContext) -> 
     assert r.result is IPEResult.PASS and len(r.explained) == 1
 
 
+def test_ipe_creation_events_expected_only_within_cloudtrail_history(ctx: RunContext) -> None:
+    """Found on a live sandbox run: principals created before CloudTrail's history began
+    were each reported as an IPE exception, duplicating IPE-AC08-01's coverage gap."""
+    p = build(users={"alice": OLD, "bob": OLD, "dan": at(date(2025, 12, 1))},
+              listing=["user:alice", "user:bob", "user:dan", "role:app"],
+              coverage=datetime(2026, 1, 1, tzinfo=UTC))
+    r = ipe(p, ctx)
+    assert r["IPE-AC08-01"].result is IPEResult.EXCEPTION
+    assert r["IPE-AC08-02"].result is IPEResult.PASS
+
+
+def test_principal_named_by_arn_and_unique_id(ctx: RunContext) -> None:
+    """Live CloudTrail lists a principal as name, ARN and unique ID (AROA...) in any order."""
+    def live(name: str, who: str, when: datetime) -> AuditEvent:
+        return AuditEvent(f"{name}-{who}", when, name, "iam.amazonaws.com", "admin", False,
+                          (("AWS::IAM::Role", "AROASDA4RM4OZW54WBYDO"),
+                           ("AWS::IAM::Role", f"arn:aws:iam::111122223333:role/{who}"),
+                           ("AWS::IAM::Role", who)),
+                          request_json=f'{{"roleName": "{who}"}}')
+    ev = [live("CreateRole", "tmp", at(date(2026, 1, 5))),
+          live("DeleteRole", "tmp", at(date(2026, 5, 20)))]
+    p = build(events=ev)
+    r = ipe(p, ctx)["IPE-AC08-02"]
+    assert r.result is IPEResult.PASS and [d.key for d in r.explained] == ["role:tmp"]
+    assert ("A", "role:tmp") in exceptions(p, ctx)  # existed at extract, not listed
+
+
 def test_ipe_header_count(ctx: RunContext) -> None:
     r = ipe(build(stated=4), ctx)["IPE-AC08-03/UAR-Q2"]
     assert r.result is IPEResult.EXCEPTION
