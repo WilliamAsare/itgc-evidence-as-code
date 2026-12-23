@@ -27,6 +27,10 @@ day.
 - Workpaper cells longer than Excel's 32,767-character limit, past which
   Excel reports the workbook as corrupt, are now truncated with a note
   pointing to the cited evidence. The live run had already reached 26,914.
+- AC-06 worded a missing password policy as "Maximum age not set exceeds the
+  standard's 90 days", and lowercased acronyms after the first word. It now says
+  what the gap means ("Passwords never expire (standard: at most 90 days)").
+  Results are unchanged.
 
 ## [1.3.2] - 2026-12-23
 
