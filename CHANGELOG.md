@@ -14,9 +14,12 @@ version of the tool behind a set of workpapers can always be looked up here.
 Found on a consolidated live run, where AC-03 listed 854 root events for one
 day.
 
-- The one-page run summary (`summary.md`) printed every deviation in full and
-  reached 77 KB. Each deviation's detail is now cut at about 300 characters
-  with a pointer to the control's workpaper, which keeps the full text.
+- The "one-page" run summary (`summary.md`) printed every deviation in full:
+  77 KB on the live run and 197 lines for the demo. It now gives one line per
+  control with findings (IPE exceptions, deviations by attribute, in and
+  outside the sample, and up to four items), and points to the workpapers
+  for detail. The framework table moved out of the summary; it is in the
+  roll-up's Framework Mappings sheet. The demo summary is now 63 lines.
 - AC-03 put the root event timeline before its conclusion, so a shortened
   view showed hundreds of events before saying whether the day was logged.
   Each root day now leads with the event count and the conclusion, followed
@@ -24,6 +27,10 @@ day.
 - Workpaper cells longer than Excel's 32,767-character limit, past which
   Excel reports the workbook as corrupt, are now truncated with a note
   pointing to the cited evidence. The live run had already reached 26,914.
+- AC-06 worded a missing password policy as "Maximum age not set exceeds the
+  standard's 90 days", and lowercased acronyms after the first word. It now says
+  what the gap means ("Passwords never expire (standard: at most 90 days)").
+  Results are unchanged.
 
 ## [1.3.2] - 2026-12-23
 

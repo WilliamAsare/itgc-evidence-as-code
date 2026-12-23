@@ -72,6 +72,11 @@ def describe(p: PasswordPolicy) -> str:
             f"{p.reuse_prevention or 'none'}.")
 
 
+def _sentence(gaps: list[str]) -> str:
+    text = "; ".join(gaps)
+    return text[:1].upper() + text[1:] + "."
+
+
 @register_control
 class AC06Authentication(Control[AC06Populations]):
     requires = ("identity", "audit_log", "code_host")
@@ -253,7 +258,7 @@ class AC06Authentication(Control[AC06Populations]):
         gaps += [f"{name} not required" for f, name in CLASSES
                  if getattr(s, f) and not getattr(p, f)]
         if gaps:
-            return AttributeResult("A", Result.EXCEPTION, "; ".join(gaps).capitalize() + ".",
+            return AttributeResult("A", Result.EXCEPTION, _sentence(gaps),
                                    evidence_refs=refs)
         return AttributeResult("A", Result.PASS, describe(p), evidence_refs=refs)
 
@@ -266,14 +271,16 @@ class AC06Authentication(Control[AC06Populations]):
         gaps = []
         if s.password_max_age_days is not None and (
                 p.max_age_days is None or p.max_age_days > s.password_max_age_days):
-            gaps.append(f"maximum age {p.max_age_days or 'not set'} exceeds the standard's "
-                        f"{s.password_max_age_days} days")
+            gaps.append("passwords never expire" if p.max_age_days is None else
+                        f"maximum age {p.max_age_days} days")
+            gaps[-1] += f" (standard: at most {s.password_max_age_days} days)"
         if s.password_reuse_prevention is not None and (
                 (p.reuse_prevention or 0) < s.password_reuse_prevention):
-            gaps.append(f"reuse prevention {p.reuse_prevention or 'not set'} is below the "
-                        f"standard's {s.password_reuse_prevention}")
+            gaps.append("previous passwords can be reused" if not p.reuse_prevention else
+                        f"only {p.reuse_prevention} previous password(s) remembered")
+            gaps[-1] += f" (standard: {s.password_reuse_prevention})"
         if gaps:
-            return AttributeResult("B", Result.EXCEPTION, "; ".join(gaps).capitalize() + ".",
+            return AttributeResult("B", Result.EXCEPTION, _sentence(gaps),
                                    evidence_refs=refs)
         return AttributeResult("B", Result.PASS,
                                f"Passwords expire after {p.max_age_days or '(not required)'} "

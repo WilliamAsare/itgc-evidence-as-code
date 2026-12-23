@@ -126,6 +126,16 @@ def test_rotation_and_reuse(ctx: RunContext, policy: PasswordPolicy, expected: s
     assert flags(build(policy=policy), ctx)["B"] == expected
 
 
+def test_rotation_wording_without_a_policy(ctx: RunContext) -> None:
+    """Found on a live run: "Maximum age not set exceeds the standard's 90 days"."""
+    r = results(build(policy=PasswordPolicy(exists=False)), ctx)["B"][0]
+    assert r.comment == ("Passwords never expire (standard: at most 90 days); previous "
+                         "passwords can be reused (standard: 24).")
+    r = results(build(policy=replace(GOOD, max_age_days=180, reuse_prevention=5)), ctx)["B"][0]
+    assert r.comment == ("Maximum age 180 days (standard: at most 90 days); only 5 previous "
+                         "password(s) remembered (standard: 24).")
+
+
 def test_rotation_not_required_is_na(ctx: RunContext) -> None:
     std = AuthenticationPolicy.model_validate({})
     assert "B" not in flags(build(policy=replace(GOOD, max_age_days=None), standard=std), ctx)

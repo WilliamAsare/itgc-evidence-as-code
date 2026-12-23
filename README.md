@@ -114,7 +114,7 @@ these places:
 - the Summary tab of each workpaper;
 - a Framework Mappings sheet in the roll-up;
 - the deficiency listing, so findings can be reported by framework;
-- `summary.md`;
+- `summary.md`, as a pointer to the roll-up sheet;
 - the run manifest, with each mapping file's SHA-256.
 
 The loader rejects a reference that is not in the framework's catalog, and

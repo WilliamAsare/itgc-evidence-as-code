@@ -2,25 +2,39 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
-from itgc.engine.runner import RunResult
+from itgc.engine.runner import ControlResult, RunResult
 
 
 def _cell(s: object) -> str:
     return str(s).replace("|", "\\|").replace("\n", " ")
 
 
-SUMMARY_DETAIL_CHARS = 300
+MAX_ITEMS = 4
 
 
-def _brief(text: str, ref: str) -> str:
-    """A deviation's condition, cut at a word boundary to keep the summary to a page."""
-    text = " ".join(text.split())
-    if len(text) <= SUMMARY_DETAIL_CHARS:
-        return text
-    cut = text[:SUMMARY_DETAIL_CHARS].rsplit(" ", 1)[0].rstrip(",;:")
-    return f"{cut} ... (full detail in {ref}, Exceptions tab)"
+def _findings_line(cr: ControlResult) -> str:
+    """One line per control: IPE exceptions, deviations by attribute, items affected."""
+    parts = []
+    if cr.ipe_exceptions:
+        ids = ", ".join(f"{r.check_id} ({len(r.unexplained)} item(s))" for r in cr.ipe_exceptions)
+        parts.append(f"IPE exception(s): {ids}.")
+    if cr.deviations:
+        sample = [d for d in cr.deviations if d.in_sample]
+        outside = len(cr.deviations) - len(sample)
+        by_attr = Counter(d.attribute_id for d in cr.deviations)
+        counts = ", ".join(f"{a} x{n}" for a, n in sorted(by_attr.items()))
+        items = list(dict.fromkeys(_cell(d.occurrence_key) for d in cr.deviations))
+        shown = ", ".join(f"`{i}`" for i in items[:MAX_ITEMS])
+        more = f" and {len(items) - MAX_ITEMS} more" if len(items) > MAX_ITEMS else ""
+        where = f"{len(sample)} in sample" + (f", {outside} outside" if outside else "")
+        parts.append(f"{len(cr.deviations)} deviation(s) ({where}; attribute {counts}): "
+                     f"{shown}{more}.")
+    if not parts:
+        return ""
+    return f"- **{cr.control_id}** {' '.join(parts)}"
 
 
 def write_markdown(run: RunResult, path: Path) -> Path:
@@ -58,35 +72,18 @@ def write_markdown(run: RunResult, path: Path) -> Path:
             f"{outside} | **{_cell(cr.conclusion.value)}** |"
         )
 
-    for cr in run.controls:
-        if not (cr.ipe_exceptions or cr.deviations):
-            continue
-        lines += ["", f"## {cr.control_id} {cr.definition.title}", ""]
-        for r in cr.ipe_exceptions:
-            keys = ", ".join(f"`{d.key}`" for d in r.unexplained)
-            lines.append(f"- **IPE exception {r.check_id}** ({r.population}): {keys}")
-        for d in cr.deviations:
-            where = "sample" if d.in_sample else "outside sample"
-            sub = f" / `{d.sub_item}`" if d.sub_item else ""
-            lines.append(f"- **{d.deviation_id}** ({where}) attribute {d.attribute_id} "
-                         f"{d.attribute_name}, `{d.occurrence_key}`{sub}: "
-                         f"{_brief(d.condition, cr.control_id + ' workpaper')}")
-        for n in cr.conclusion_notes:
-            lines.append(f"- _{n}_")
-
+    findings = [line for cr in run.controls if (line := _findings_line(cr))]
+    lines += ["", "## Findings", ""]
+    lines += findings or ["No IPE exceptions or deviations."]
+    lines += ["", "Each control's workpaper has the full detail (Exceptions tab) and the basis for "
+              "its conclusion (Summary tab)."]
     fw = run.ctx.frameworks
     if fw.loaded:
-        lines += ["", "## Framework mappings", "",
-                  "| Control | " + " | ".join(f.spec.framework for f in fw.loaded) + " |",
-                  "|---|" + "---|" * len(fw.loaded)]
-        for cr in run.controls:
-            cells = []
-            for f in fw.loaded:
-                ms = [m for m in fw.for_control(cr.control_id) if m.framework == f.spec.framework]
-                cells.append(", ".join(m.item_id + ("" if m.strength == "Direct" else " (partial)")
-                                       for m in ms) or "not mapped")
-            lines.append(f"| {cr.control_id} | " + " | ".join(cells) + " |")
+        lines.append("Framework mappings (" + ", ".join(f.spec.framework for f in fw.loaded)
+                     + ") are in `ITGC_Rollup.xlsx`, Framework Mappings tab.")
 
-    lines += ["", "Workpapers: " + ", ".join(f"`{p.name}`" for p in run.outputs.values()), ""]
+    n = sum(1 for k in run.outputs if k not in ("ROLLUP", "SUMMARY"))
+    lines += ["", f"Workpapers: {n} control workpaper(s) in `workpapers/`, and the roll-up "
+              "with the deficiency listing in `ITGC_Rollup.xlsx`.", ""]
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     return path
