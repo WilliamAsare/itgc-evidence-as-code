@@ -9,6 +9,22 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+### Fixed
+
+Found on a consolidated live run, where AC-03 listed 854 root events for one
+day.
+
+- The one-page run summary (`summary.md`) printed every deviation in full and
+  reached 77 KB. Each deviation's detail is now cut at about 300 characters
+  with a pointer to the control's workpaper, which keeps the full text.
+- AC-03 put the root event timeline before its conclusion, so a shortened
+  view showed hundreds of events before saying whether the day was logged.
+  Each root day now leads with the event count and the conclusion, followed
+  by the full timeline.
+- Workpaper cells longer than Excel's 32,767-character limit, past which
+  Excel reports the workbook as corrupt, are now truncated with a note
+  pointing to the cited evidence. The live run had already reached 26,914.
+
 ## [1.3.2] - 2026-12-23
 
 Fixes five issues found running AC-08 and AC-03 against a real AWS account and GitHub

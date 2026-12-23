@@ -427,23 +427,27 @@ class AC03PrivilegedAccess(Control[AC03Populations]):
         days = pops.root_days()
         out = []
         for day, evs in days.items():
-            actions = ", ".join(f"{e.event_time:%H:%M} {e.event_name}" for e in evs)
+            # Count and conclusion first (the run summary shows only the start of this
+            # text); the full timeline follows for the workpaper.
+            used = f"Root used on {day}: {len(evs)} event(s)"
+            timeline = " Events (UTC): " + ", ".join(
+                f"{e.event_time:%H:%M} {e.event_name}" for e in evs) + "."
             u = logged.get(day)
             if u is None:
                 out.append(AttributeResult("C", Result.EXCEPTION,
-                                           f"Root used on {day} ({actions}) with no entry in the "
-                                           "root usage log: use not approved or documented.",
+                                           f"{used}, with no entry in the root usage log: use "
+                                           "not approved or documented." + timeline,
                                            sub_item=day.isoformat(), evidence_refs=refs))
             elif not u.ticket or not u.approved_by_email:
                 out.append(AttributeResult("C", Result.EXCEPTION,
-                                           f"Root used on {day} ({actions}); log entry lacks "
-                                           "a ticket or approver.",
+                                           f"{used}; the log entry lacks a ticket or approver."
+                                           + timeline,
                                            sub_item=day.isoformat(), evidence_refs=refs))
             else:
                 out.append(AttributeResult("C", Result.PASS,
-                                           f"Root used on {day} ({actions}); logged as "
-                                           f"'{u.activity}', ticket {u.ticket}, approved by "
-                                           f"{u.approved_by_email} on {u.approved_on}.",
+                                           f"{used}; logged as '{u.activity}', ticket "
+                                           f"{u.ticket}, approved by {u.approved_by_email} on "
+                                           f"{u.approved_on}." + timeline,
                                            sub_item=day.isoformat(), evidence_refs=refs))
         r = pops.root
         last = r.password_last_used if r else None

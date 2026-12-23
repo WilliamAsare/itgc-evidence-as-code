@@ -11,6 +11,18 @@ def _cell(s: object) -> str:
     return str(s).replace("|", "\\|").replace("\n", " ")
 
 
+SUMMARY_DETAIL_CHARS = 300
+
+
+def _brief(text: str, ref: str) -> str:
+    """A deviation's condition, cut at a word boundary to keep the summary to a page."""
+    text = " ".join(text.split())
+    if len(text) <= SUMMARY_DETAIL_CHARS:
+        return text
+    cut = text[:SUMMARY_DETAIL_CHARS].rsplit(" ", 1)[0].rstrip(",;:")
+    return f"{cut} ... (full detail in {ref}, Exceptions tab)"
+
+
 def write_markdown(run: RunResult, path: Path) -> Path:
     cfg = run.ctx.config
     lines = [
@@ -57,7 +69,8 @@ def write_markdown(run: RunResult, path: Path) -> Path:
             where = "sample" if d.in_sample else "outside sample"
             sub = f" / `{d.sub_item}`" if d.sub_item else ""
             lines.append(f"- **{d.deviation_id}** ({where}) attribute {d.attribute_id} "
-                         f"{d.attribute_name}, `{d.occurrence_key}`{sub}: {d.condition}")
+                         f"{d.attribute_name}, `{d.occurrence_key}`{sub}: "
+                         f"{_brief(d.condition, cr.control_id + ' workpaper')}")
         for n in cr.conclusion_notes:
             lines.append(f"- _{n}_")
 
