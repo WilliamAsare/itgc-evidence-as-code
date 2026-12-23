@@ -281,6 +281,24 @@ def test_ipe_owner_not_a_member(demo_cfg: RunConfig, ctx: RunContext) -> None:
     assert [d.key for d in r.unexplained] == ["ghost"]
 
 
+def test_ipe_owner_without_2fa_is_not_a_duplicate(demo_cfg: RunConfig,
+                                                 ctx: RunContext) -> None:
+    """Found on a live run: an owner on the 2FA-disabled list was reported as a duplicate
+    row, raising an IPE exception for what is a deviation under attribute B."""
+    p = build(demo_cfg, owners=["octo"], no_2fa=["octo"])
+    r = _ipe(p, ctx)["IPE-AC03-04"]
+    assert r.result is IPEResult.PASS and not r.differences
+    assert r.count_a == len(p.owners.value) and r.count_b == len(p.members.value)
+
+
+def test_ipe_repeated_owner_row_is_still_a_duplicate(demo_cfg: RunConfig,
+                                                     ctx: RunContext) -> None:
+    p = build(demo_cfg, owners=["octo"])
+    p = replace(p, owners=sourced([*p.owners.value, p.owners.value[0]], "E-006"))
+    r = _ipe(p, ctx)["IPE-AC03-04"]
+    assert [d.side.startswith("Duplicate") for d in r.unexplained] == [True]
+
+
 def test_ipe_root_log_coverage(demo_cfg: RunConfig, ctx: RunContext) -> None:
     p = build(demo_cfg, coverage=NOW - timedelta(days=90))
     assert _ipe(p, ctx)["IPE-AC03-05"].result is IPEResult.EXCEPTION
