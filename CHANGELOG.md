@@ -9,6 +9,11 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-23
+
+Fixes four reporting issues found on a consolidated live run. Test results and
+conclusions are unchanged.
+
 ### Fixed
 
 Found on a consolidated live run, where AC-03 listed 854 root events for one
@@ -334,7 +339,8 @@ auditor-ready workpapers.
   also checks that the demo data regenerates unchanged and runs a full demo
   with `itgc verify`.
 
-[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.2.0...v1.3.0
