@@ -9,6 +9,11 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-23
+
+Fixes five issues found running AC-08 and AC-03 against a real AWS account and GitHub
+organization.
+
 ### Fixed
 
 Found on a live run of AC-08 against a sandbox AWS account; none of them
@@ -306,7 +311,8 @@ auditor-ready workpapers.
   also checks that the demo data regenerates unchanged and runs a full demo
   with `itgc verify`.
 
-[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.1.0...v1.2.0
