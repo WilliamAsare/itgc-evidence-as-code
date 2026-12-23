@@ -31,6 +31,10 @@ showed in the moto-backed or synthetic tests.
   been extracted, leaving an empty run directory. Sources are now checked
   for every selected control before collection, and the CLI reports a
   one-line configuration error.
+- AC-03 raised an IPE exception (IPE-AC03-04, "duplicate key") for a GitHub
+  owner who does not have 2FA, because that person is on both the owner and
+  the 2FA-disabled lists. They are now counted once; the missing 2FA remains
+  a deviation under attribute B, where it belongs. Found on a live run.
 
 ## [1.3.1] - 2026-12-21
 

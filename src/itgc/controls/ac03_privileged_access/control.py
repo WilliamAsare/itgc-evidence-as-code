@@ -235,15 +235,18 @@ class AC03PrivilegedAccess(Control[AC03Populations]):
 
     def _ipe_github_subsets(self, pops: AC03Populations) -> IPECheckResult:
         members = [m.login.lower() for m in pops.members.value]
-        subset = ([f"owner:{o.login.lower()}" for o in pops.owners.value]
-                  + [f"no2fa:{m.login.lower()}" for m in pops.no_2fa.value])
+        owners = [o.login.lower() for o in pops.owners.value]
+        # An owner without 2FA is on both lists; count them once. A login repeated within
+        # one list is still reported as a duplicate.
+        subset = owners + [m.login.lower() for m in pops.no_2fa.value
+                           if m.login.lower() not in set(owners)]
         r = reconcile_keys(
             check_id="IPE-AC03-04",
             population="GitHub owners and 2FA status",
             description=self.definition.ipe_checks[3].description,
             source_a=(f"Owners ({pops.owners.evidence.evidence_id}) and members without 2FA "
                       f"({pops.no_2fa.evidence.evidence_id})"),
-            keys_a=[s.split(":", 1)[1] for s in subset],
+            keys_a=subset,
             source_b=f"Organization members ({pops.members.evidence.evidence_id})",
             keys_b=members,
             only_in_a_label="Not in the member list",
@@ -256,7 +259,6 @@ class AC03PrivilegedAccess(Control[AC03Populations]):
         # Only "not in the member list" matters; members that are not owners are expected
         # and listing them would bury the result, so drop them from the detail.
         r.differences = [x for x in r.differences if not x.side.startswith("Member")]
-        r.count_b = len(subset)
         return r
 
     def _ipe_root_coverage(self, pops: AC03Populations) -> IPECheckResult:
