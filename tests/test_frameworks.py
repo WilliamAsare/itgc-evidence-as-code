@@ -116,8 +116,8 @@ def test_rollup_framework_sheet_and_deficiency_refs(demo_run: RunResult) -> None
 
 def test_markdown_and_manifest(demo_run: RunResult) -> None:
     md = (demo_run.run_dir / "summary.md").read_text(encoding="utf-8")
-    assert "## Framework mappings" in md
-    assert "| SD-02 | BAI07.02, BAI07.05 (partial) |" in md
+    assert ("Framework mappings (COBIT 2019, NIST SP 800-53 Rev. 5) are in "
+            "`ITGC_Rollup.xlsx`, Framework Mappings tab.") in md
     manifest = json.loads((demo_run.run_dir / "run_manifest.json").read_text(encoding="utf-8"))
     assert {m["framework"] for m in manifest["framework_mappings"]} == BUILTIN
     assert all(len(m["sha256"]) == 64 for m in manifest["framework_mappings"])

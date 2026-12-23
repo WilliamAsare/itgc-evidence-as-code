@@ -109,6 +109,23 @@ def test_demo_outputs_and_integrity(demo_run_full: RunResult) -> None:
     assert "IPE-AC01-05/UAR-FY26-Q4" in md and "Demo run" in md
 
 
+def test_demo_summary_fits_on_a_page(demo_run_full: RunResult) -> None:
+    """The project spec asks for a one-page Markdown summary per run. It had grown to 197 lines
+    (every deviation in full, plus the framework table, which is in the roll-up)."""
+    md = demo_run_full.outputs["SUMMARY"].read_text(encoding="utf-8")
+    assert len(md.splitlines()) <= 70
+    findings = [ln for ln in md.splitlines() if ln.startswith("- **") and " deviation(s) " in ln]
+    assert len(findings) == len({cr.control_id for cr in demo_run_full.controls
+                                 if cr.deviations})
+    ac02 = next(ln for ln in findings if ln.startswith("- **AC-02**"))
+    assert "6 deviation(s) (6 in sample; attribute A x2, B x2, C x2)" in ac02
+    ac05 = next(ln for ln in findings if ln.startswith("- **AC-05**"))
+    assert ac05.endswith(" and 1 more.") and ac05.count("`") == 8
+    assert "20 control workpaper(s)" in md
+    cm02 = next(ln for ln in findings if ln.startswith("- **CM-02**"))
+    assert "8 deviation(s) (3 in sample, 5 outside;" in cm02
+
+
 AC02_FINDINGS = {
     ("A", "IAM:t.nguyen"),      # terminated 2026-05-15, console + key still active
     ("B", "IAM:t.nguyen"),      # never removed

@@ -14,9 +14,12 @@ version of the tool behind a set of workpapers can always be looked up here.
 Found on a consolidated live run, where AC-03 listed 854 root events for one
 day.
 
-- The one-page run summary (`summary.md`) printed every deviation in full and
-  reached 77 KB. Each deviation's detail is now cut at about 300 characters
-  with a pointer to the control's workpaper, which keeps the full text.
+- The "one-page" run summary (`summary.md`) printed every deviation in full:
+  77 KB on the live run and 197 lines for the demo. It now gives one line per
+  control with findings (IPE exceptions, deviations by attribute, in and
+  outside the sample, and up to four items), and points to the workpapers
+  for detail. The framework table moved out of the summary; it is in the
+  roll-up's Framework Mappings sheet. The demo summary is now 63 lines.
 - AC-03 put the root event timeline before its conclusion, so a shortened
   view showed hundreds of events before saying whether the day was logged.
   Each root day now leads with the event count and the conclusion, followed
