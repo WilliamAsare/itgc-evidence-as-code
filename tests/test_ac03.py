@@ -228,6 +228,18 @@ def test_c_logged_and_unlogged_days(demo_cfg: RunConfig, ctx: RunContext) -> Non
         ("2026-02-10", Result.PASS), ("2026-07-22", Result.EXCEPTION)]
 
 
+def test_c_root_detail_leads_with_count_and_conclusion(demo_cfg: RunConfig,
+                                                       ctx: RunContext) -> None:
+    """Found on a live run: the full event timeline came first, so the run summary showed
+    hundreds of events before saying whether the day was logged."""
+    p = build(demo_cfg, root_events=[at(2026, 7, 22, h) for h in range(8, 20)])
+    (r,) = _root_results(p, ctx)
+    head, _, timeline = r.comment.partition(" Events (UTC): ")
+    assert head == ("Root used on 2026-07-22: 12 event(s), with no entry in the root usage "
+                    "log: use not approved or documented.")
+    assert timeline.count("ConsoleLogin") == 12
+
+
 def test_c_root_use_outside_period_ignored(demo_cfg: RunConfig, ctx: RunContext) -> None:
     (r,) = _root_results(build(demo_cfg, root_events=[at(2026, 11, 1)]), ctx)
     assert r.result is Result.PASS

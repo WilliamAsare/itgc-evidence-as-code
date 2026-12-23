@@ -30,14 +30,21 @@ CAUSE_TBD = "To be determined through inquiry of the control owner."
 CLASSIFICATION_TBD = "Auditor judgement required (deficiency / significant deficiency / MW)"
 
 
+# Excel refuses (reports as corrupt) a workbook with a cell longer than this.
+EXCEL_MAX_CELL = 32_767
+TRUNCATED_NOTE = " [Truncated at Excel's cell limit; the full record is in the cited evidence.]"
+
+
 def excel_value(v: Any) -> Any:
     """openpyxl cannot store timezone-aware datetimes; workpapers state UTC explicitly."""
     if isinstance(v, datetime):
         return v.astimezone(UTC).replace(tzinfo=None) if v.tzinfo else v
     if isinstance(v, (list, tuple, set)):
-        return ", ".join(str(x) for x in v)
-    if isinstance(v, dict):
-        return "; ".join(f"{k}={x}" for k, x in v.items())
+        v = ", ".join(str(x) for x in v)
+    elif isinstance(v, dict):
+        v = "; ".join(f"{k}={x}" for k, x in v.items())
+    if isinstance(v, str) and len(v) > EXCEL_MAX_CELL:
+        return v[:EXCEL_MAX_CELL - len(TRUNCATED_NOTE)] + TRUNCATED_NOTE
     return v
 
 
