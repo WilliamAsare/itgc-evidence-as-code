@@ -6,6 +6,42 @@ in it are fictional. The data is produced by `scripts/generate_demo_data.py`,
 which uses no randomness: regenerating gives byte-identical files and therefore
 identical SHA-256 hashes (`tests/test_demo_end_to_end.py` enforces this).
 
+## What the demo shows
+
+Results with `--full-population`. Without it, the two outside-sample columns say
+"not evaluated" and the conclusions are the same. An item with exceptions is one
+tested item that failed at least one attribute. It can fail several, so
+attribute deviations can be higher than items tested.
+
+| Control | Items tested | Items with exceptions (in sample) | Attribute deviations (in sample) | Items with exceptions (outside sample) | Attribute deviations (outside sample) | Conclusion |
+|---|---:|---:|---:|---:|---:|---|
+| AC-01 | 2 | 2 | 3 | 0 | 0 | Not concluded: IPE exception |
+| AC-02 | 9 | 2 | 3 | 0 | 0 | Exceptions noted |
+| AC-03 | 11 | 2 | 2 | 0 | 0 | Exceptions noted |
+| AC-04 | 7 | 2 | 3 | 0 | 0 | Exceptions noted |
+| AC-05 | 8 | 2 | 2 | 0 | 0 | Exceptions noted |
+| **AC-06** | 2 | 0 | 0 | 0 | 0 | **Effective** |
+| AC-07 | 10 | 2 | 2 | 0 | 0 | Exceptions noted |
+| AC-08 | 2 | 1 | 2 | 1 | 1 | Exceptions noted |
+| **AC-09** | 1 | 0 | 0 | 0 | 0 | **Effective** |
+| CM-01 | 25 | 1 | 2 | 1 | 1 | Exceptions noted |
+| CM-02 | 25 | 1 | 1 | 1 | 1 | Exceptions noted |
+| **CM-03** | 2 | 0 | 0 | 0 | 0 | **Effective** |
+| CM-04 | 3 | 2 | 2 | 0 | 0 | Exceptions noted |
+| **OP-01** | 20 | 0 | 0 | 0 | 0 | **Effective** |
+| OP-02 | 2 | 1 | 1 | 1 | 1 | Exceptions noted |
+| OP-03 | 25 | 1 | 1 | 1 | 1 | Exceptions noted |
+| **OP-04** | 6 | 0 | 0 | 0 | 0 | **Effective** |
+| OP-05 | 25 | 2 | 2 | 0 | 0 | Exceptions noted |
+| SD-01 | 6 | 2 | 4 | 0 | 0 | Exceptions noted |
+| **SD-02** | 3 | 0 | 0 | 0 | 0 | **Effective** |
+
+Six controls are clean: AC-06, AC-09, CM-03, OP-01, OP-04 and SD-02. The other
+14 each have one or two items with planted exceptions. The controls read the
+same data, so the exceptions have to be consistent with the clean controls. For
+example, CM-03 concludes that no one can bypass review, so no change in CM-01 or
+CM-02 reached `main` without a pull request and an approval.
+
 ## Engagement settings (from `itgc.demo.yaml`)
 
 | Setting | Value |
@@ -22,25 +58,25 @@ control never changes another control's sample.
 | Control | Seed material | Population | Selected | Planted exceptions in sample |
 |---|---|---:|---|---|
 | AC-01 | `20261219:AC-01` | 4 reviews | UAR-FY26-Q3, UAR-FY26-Q4 | Self-review (Q3), unactioned revokes (Q3, Q4) |
-| AC-02 | n/a | 9 terminations | All 9 (population does not exceed 25) | All |
-| AC-03 | n/a | 11 privileged principals | All 11 (tested in full) | All |
-| AC-04 | n/a | 7 new accounts | All 7 (population does not exceed 25) | All |
-| AC-05 | n/a | 8 non-human IAM users | All 8 (tested in full) | All |
-| AC-06 | n/a | 2 system configurations | Both (tested in full) | All |
-| AC-07 | n/a | 10 principals with production database write access | All 10 (tested in full) | All |
-| AC-08 | `20261219:AC-08` | 4 reviews | UAR-FY26-Q4, UAR-FY26-Q3 | Q4 omissions (A), Q3 stale entry (B) |
-| AC-09 | n/a | 1 account logging configuration | Tested in full | All |
-| CM-01 | `20261219:CM-01` | 53 changes | 25 | 4 of 5: direct push (`recon-service@37081c0`), failed CI (`recon-service#126`), no ticket (`ledger-api#419`), late approval (`ledger-api#432`) |
-| CM-02 | `20261219:CM-02` | 53 changes (same as CM-01) | 25 | 3 of 4 planted CM-02 conditions: `ledger-api#421` (A), `recon-service#128` (B), `ledger-api#442` (C) |
-| CM-03 | n/a | 2 production branches | Tested in full | All |
-| CM-04 | `20261219:CM-04` | 5 changes | All 5 (population below the sample size of 25) | All |
-| OP-01 | `20261219:OP-01` | 971 backup runs | 20 (daily) | 2 of 3: failure with no incident (`recon-prod 2025-11-06`), missed run (`ledger-prod 2026-04-14`) |
-| OP-02 | `20261219:OP-02` | 10 required restore tests | 2 (quarterly) | 1 of 3: no restore test (`ledger-prod` Q2) |
+| AC-02 | n/a | 9 terminations | All 9 (population does not exceed 25) | Both |
+| AC-03 | n/a | 11 privileged principals | All 11 (tested in full) | Both |
+| AC-04 | n/a | 7 new accounts | All 7 (population does not exceed 25) | Both |
+| AC-05 | n/a | 8 non-human IAM users | All 8 (tested in full) | Both |
+| AC-06 | n/a | 2 system configurations | Both (tested in full) | None planted |
+| AC-07 | n/a | 10 principals with production database write access | All 10 (tested in full) | Both |
+| AC-08 | `20261219:AC-08` | 4 reviews | UAR-FY26-Q4, UAR-FY26-Q3 | 1 of 2: Q4 omissions (A) |
+| AC-09 | n/a | 1 account logging configuration | Tested in full | None planted |
+| CM-01 | `20261219:CM-01` | 52 changes | 25 | 1 of 2: no ticket (`ledger-api#419`) |
+| CM-02 | `20261219:CM-02` | 52 changes (same as CM-01) | 25 | 1 of 2: `ledger-api#421` (A) |
+| CM-03 | n/a | 2 production branches | Tested in full | None planted |
+| CM-04 | `20261219:CM-04` | 3 changes | All 3 (population below the sample size of 25) | Both |
+| OP-01 | `20261219:OP-01` | 971 backup runs | 20 (daily) | None planted |
+| OP-02 | `20261219:OP-02` | 10 required restore tests | 2 (quarterly) | 1 of 2: no restore test (`ledger-prod` Q2) |
 | OP-03 | `20261219:OP-03` | 2,426 job runs | 25 (recurring) | 1 of 2: failure with no incident (`ar-invoice-sync 2025-10-20 12:00`) |
-| OP-04 | `20261219:OP-04` | 6 schedule rule changes | All 6 (population below 25) | 3 of 3 |
-| OP-05 | `20261219:OP-05` | 51 incidents | 25 (recurring) | 2 of 4: no root cause (`INC-3057`), resolved late (`INC-3062`) |
-| SD-01 | `20261219:SD-01` | 6 implementations | All 6 (population below 25) | All 4 items with findings |
-| SD-02 | `20261219:SD-02` | 3 migrations (6 entities) | All 3 (population below 25) | Both migrations with findings |
+| OP-04 | `20261219:OP-04` | 6 schedule rule changes | All 6 (population below 25) | None planted |
+| OP-05 | `20261219:OP-05` | 51 incidents | 25 (recurring) | Both: no root cause (`INC-3057`), resolved late (`INC-3062`) |
+| SD-01 | `20261219:SD-01` | 6 implementations | All 6 (population below 25) | Both |
+| SD-02 | `20261219:SD-02` | 3 migrations (6 entities) | All 3 (population below 25) | None planted |
 
 Seed 20261219 meets the CM-01 requirement, so it stays the seed. AC-01's
 sample is unchanged.
@@ -48,10 +84,11 @@ sample is unchanged.
 Some planted exceptions are deliberately left out of the samples, so the demo
 also shows what `--full-population` adds:
 
-- AC-01: the Q2 exceptions.
+- AC-08: the stale `r.castillo` entry in the Q2 listing.
 - CM-01: the self-approved ticket on `ledger-api#439`.
 - CM-02: `ledger-api#435`, merged by its author.
-- AC-08: the stale `r.castillo` entry in the Q2 listing.
+- OP-02: the `recon-prod` restore test logged as passed although the job failed.
+- OP-03: the `gl-nightly-close` failure resolved late.
 
 The planted CM-01 changes were placed at positions that fall inside or outside
 the sample with this seed. The golden tests in `tests/test_demo_end_to_end.py`
@@ -66,25 +103,25 @@ pin both outcomes.
 | Credential report | 43 (42 users + `<root_account>`) |
 | HR roster | 60 employees, 9 terminated in the period |
 | Identity correlation register | 43 rows |
-| Access reviews | 4 quarterly campaigns, 222 line items |
+| Access reviews | 4 quarterly campaigns, 221 line items |
 | Payroll headcount roll-forward | 1 row (FY2026) |
 | CloudTrail IAM change events | 35 (`LookupEvents` EventSource=iam: creations, deletions, provisioning grants), plus one activity query per terminated IAM user |
-| GitHub org members | 24 (3 owners, none with 2FA disabled) |
-| Privileged access register | 8 entries |
-| Root usage log | 1 entry |
+| GitHub org members | 23 (3 owners, none with 2FA disabled) |
+| Privileged access register | 18 entries (9 AWS and GitHub, 9 database access) |
+| Root usage log | 2 entries |
 | CloudTrail root activity | 5 events on 2 days |
 | GitHub repositories | 4 (`ledger-api` and `recon-service` tagged `production`; one docs repo, one archived sandbox) |
 | Branch protection | `ledger-api` main by a repository ruleset, `recon-service` main by classic branch protection |
 | Closed pull requests into `main` | 60 (52 merged in the period, 6 merged outside it, 2 closed without merging) |
-| Commits on `main` in the period | 53 (52 squash merges + 1 direct push) |
-| Change tickets | 66 (4 Emergency, one of them cancelled; 5 for job schedule rules, one of them cancelled) |
+| Commits on `main` in the period | 52 squash merges |
+| Change tickets | 67 (4 Emergency, one of them cancelled; 6 for job schedule rules, one of them cancelled) |
 | Pull request records, reviews, commit listings | 52 each (one per merged pull request) |
-| GitHub org audit log | 9 events in the period (2 member additions, 4 removals, 1 branch protection override, 2 other) |
+| GitHub org audit log | 9 events in the period (2 member additions, 5 removals, 2 other) |
 | Access requests | 8 |
-| CloudTrail trails | 3 listed (2 described in us-east-1, 1 single-region in eu-west-1), 2 log buckets, 3 trail configuration events |
+| CloudTrail trails | 3 listed (2 described in us-east-1, 1 single-region in eu-west-1), 2 log buckets, 1 trail configuration event |
 | `ListAccessKeys` | 8 service users, 9 active keys |
 | Backup runs | 971 in the period: daily 05:00 UTC for `ledger-prod` and `recon-prod`, `kestrel-finance-exports` from 2026-02-03, 1 on-demand |
-| Backup job history | 1,208 jobs, 2025-10-01 to 2026-12-18; `ListBackupJobs` returns 90 (last 30 days) |
+| Backup job history | 1,209 jobs, 2025-10-01 to 2026-12-18; `ListBackupJobs` returns 90 (last 30 days) |
 | Incidents | 91, numbered INC-3040 to INC-3130 without gaps; 63 opened in the period (51 on financial systems, 10 on other systems, 2 cancelled) |
 | Job execution history | 2,967 executions, 2025-10-01 to 2026-12-18; `ListExecutions` returns 613 (closed in the last 90 days) |
 | Restore tests | 11 logged (10 in the period), 12 AWS restore jobs |
@@ -102,9 +139,7 @@ source alone.
 | Where | Condition | Detected by |
 |---|---|---|
 | UAR-FY26-Q4 listing | `d.whitfield` (hired 2026-08-03) and `svc-recon-batch` (created 2026-09-15) existed in IAM at the 2026-10-05 extract but are missing from the listing | IPE-AC01-05: **IPE exception**, conclusion "Not concluded" |
-| UAR-FY26-Q2 | Signed off 2026-05-22, 52 days after quarter end (policy 30) | Attribute A; outside the sample, found with `--full-population` |
 | UAR-FY26-Q3 | The IT Manager (the reviewer) certified their own admin account `m.okafor` | Attribute B, in sample |
-| UAR-FY26-Q2 | `j.alvarez` revoked 2026-04-14, removed 2026-05-11: 19 business days (SLA 5) | Attribute C; outside sample |
 | UAR-FY26-Q3, Q4 | `t.nguyen` (terminated 2026-05-15) flagged Revoke twice; no ticket, still in IAM | Attribute C reperformance, in sample |
 
 Explained differences, which test that the IPE logic doesn't flag false positives:
@@ -123,15 +158,12 @@ roll-forward (56 opening + 3 hires - 9 terminations = 50 closing).
 |---|---|---|
 | `t.nguyen` (term 2026-05-15) | IAM user still has a console password and an active key | A |
 | `t.nguyen` | Never removed: about 150 business days at extraction | B |
-| `t.nguyen` | Access key used 2026-11-30 (CloudTrail and credential report) | C |
 | `r.castillo` (term Fri 2026-02-27) | `DeleteUser` Wed 2026-03-04: 3 business days (SLA 1) | B |
-| `b.holt` (term Fri 2026-08-14) | Still a member of the GitHub org | A |
-| `b.holt` | API calls Sun 2026-08-16, after termination | C |
 
 These cases test that clean conditions aren't flagged:
 
-- `b.holt`'s IAM deletion on Mon 08-17 is within SLA, so B passes even though C fails.
-- `b.holt` also made a call on the termination day itself, which is allowed.
+- `b.holt` left on Fri 08-14 and was removed on Mon 08-17, within SLA.
+- `b.holt` made an API call on the termination day itself, which is allowed.
 - `h.lindqvist` was removed Fri to Mon, which counts as 1 business day and passes.
 - `o.adeyemi` never had an account, so every attribute is N/A, not a pass.
 
@@ -148,15 +180,13 @@ owners. It has 11 principals, all tested (not sampled):
 | Principal | Condition | Attribute |
 |---|---|---|
 | `r.dubois` | Admin-equivalent only through inline policy `ops-break-glass-temp` (`Action:*`, `Resource:*`) and not on the privileged access register. Found because the population comes from policy analysis, not policy names. | A |
-| `rkhan-kl` | GitHub organization owner, not on the register | A |
-| `p.osei` | In the `Admins` group without MFA | B |
-| root | Console sign-in and API calls 2026-07-22 with no break-glass log entry | C |
+| `OrganizationAccountAccessRole` | Administrator role whose trust policy does not require MFA. The register says it does. | B |
 
 These cases should pass:
 
-- Root's 2026-02-10 use is logged with ticket ITSD-1121.
+- Root was used on 2026-02-10 (ITSD-1121) and 2026-07-22 (ITSD-1318, a break-glass drill). Both days are logged and were approved beforehand.
 - Root has MFA and no access keys.
-- `OrganizationAccountAccessRole` and `break-glass-admin` require MFA in their trust policies.
+- `break-glass-admin` requires MFA in its trust policy, and all five admin users have MFA.
 - No GitHub owner has 2FA disabled.
 
 ### AC-04 New user provisioning
@@ -173,8 +203,6 @@ That gives 7 accounts, all tested.
 
 | Account | Condition | Attribute |
 |---|---|---|
-| AWS `d.whitfield` | Created 2026-08-03 16:21; request AR-3130 approved 2026-08-04 10:05 | B |
-| AWS `e.morrison` | Request AR-3115 approved by Hannah Kim, a peer. The line manager is Grace Lee, and Hannah Kim is not a system owner. | C |
 | AWS `n.patel` | Request AR-3101 approved `group:Engineering`, but provisioning also added `DataEngineering`. It was removed on 2026-03-02, so current IAM doesn't show it; only CloudTrail does. | D |
 | GitHub `dwhitfield-data` | Added to the organization 2026-08-04 with no access request | A, B |
 
@@ -185,7 +213,8 @@ These cases should not be flagged:
   CloudTrail; IPE-AC04-01 records it as an explained difference. A system owner
   approved it before creation.
 - `svc-recon-batch` is a service account approved by a system owner.
-- `npatel-kl` was approved by the line manager before being added.
+- `npatel-kl`, `e.morrison` and `d.whitfield` (AWS) were approved by the line manager before
+  access was granted.
 - `y.tanaka` (created 2026-11-02) is outside the period. Rejected request
   AR-3121 is listed for information only.
 
@@ -198,14 +227,12 @@ IPE-AC02-06.
 
 The population is built from the history of `main` for the period, not from the
 pull request list. That way a change pushed without a pull request is still
-found. The result is 53 changes, sampled 25 (transactional).
+found. The result is 52 changes, all merged pull requests, sampled 25
+(transactional).
 
 | Change | Condition | Attribute | In sample |
 |---|---|---|---|
-| `recon-service@37081c0` | Pushed directly to `main` by `posei-ops` with no pull request and no ticket. CI ran on the push, so B passes. | A, C | Yes |
-| `recon-service#126` | Merged with `unit-tests` failing | B | Yes |
-| `ledger-api#419` | "Hotfix" pull request with no ticket in the title, branch or description | A, C | Yes |
-| `ledger-api#432` | Ticket CHG-2021 approved about 26 hours after the merge | C | Yes |
+| `ledger-api#419` | "Hotfix" pull request, reviewed on GitHub, with no ticket in the title, branch or description | A, C | Yes |
 | `ledger-api#439` | Ticket CHG-2028 approved by the change author | C | No: found with `--full-population` |
 
 These cases should not be flagged:
@@ -222,7 +249,7 @@ These cases should not be flagged:
 
 ### CM-02 Segregation of duties in change management
 
-CM-02 uses the same 53-change population as CM-01, built from branch history
+CM-02 uses the same 52-change population as CM-01, built from branch history
 by shared code, and samples it independently with seed material
 `20261219:CM-02`. The pull request list, branch history and commit-to-PR
 lookups are captured once and shared with CM-01.
@@ -235,11 +262,11 @@ as the author.
 | Change | Condition | Attribute | In sample |
 |---|---|---|---|
 | `ledger-api#421` | `dibrahim` pushed the final commit and then approved the PR; `bchoi`'s approval is independent, so C passes | A | Yes |
-| `recon-service#128` | Merged by its author `cward-kl` after an independent approval | B | Yes |
-| `ledger-api#442` | The only approval was on an earlier commit; the final commit was pushed afterwards | C | Yes |
-| `ledger-api#435` | Merged by its author `abrooks-kl` | B | No: found with `--full-population` |
-| `ledger-api#419` | The CM-01 "Hotfix": no review, merged by its author | B, C | No |
-| `recon-service@37081c0` | The CM-01 direct push: pushed by its author, never reviewed | B, C | No |
+| `ledger-api#435` | Merged by its author `abrooks-kl` after an independent approval | B | No: found with `--full-population` |
+
+GitHub allows both: branch protection requires an approval, but it does not stop
+a co-author giving one or an author merging. That is why CM-02 can fail while
+CM-03 passes.
 
 One case should not be flagged: on `ledger-api#414` the reviewer requested
 changes and later approved the final commit, and the author left a comment.
@@ -260,40 +287,29 @@ measured when the credential report was generated (2026-12-19 15:29 UTC).
 
 | Account | Condition | Attribute |
 |---|---|---|
-| `svc-datadog-int` | No `owner` tag | A |
 | `svc-monitoring` | `owner` tag names Henrik Lindqvist, who left on 2026-09-11. The tag was never updated. | A |
 | `svc-legacy-ftp` | Key 1 last rotated 2026-07-28 (144 days; policy 90) | B |
-| `svc-backup-agent` | Key 2 created 2026-10-12, active, never used (68 days; policy 45) | C |
-| `svc-reporting-etl` | Console password enabled and last used 2026-11-20 | D |
 
 These cases should not be flagged:
 
-- `svc-backup-agent`'s first key is current and in use.
+- `svc-backup-agent` has two active keys. Both are current and in use.
 - `svc-recon-batch`'s key was rotated 2026-11-30.
 - The other accounts have current, used keys and no console password.
 - `IPE-AC05-03` agrees the credential report's active keys to `ListAccessKeys`
   for all 8 accounts.
 
-### AC-06 Authentication configuration
+### AC-06 Authentication configuration (clean)
 
 AC-06 compares each system's settings to the company authentication standard
 in the `authentication` section of the run config. The demo standard requires
 14 characters, all four character classes, a 90-day maximum age, a 24-password
 reuse history, MFA, and GitHub 2FA. The population is the AWS account and the
-GitHub organization, and both are tested.
+GitHub organization, and both are tested. Both meet the standard:
 
-| Item | Condition | Attribute |
-|---|---|---|
-| AWS account | Password policy minimum length is 8 and symbols are not required | A |
-| AWS account, `p.osei` | Console password without MFA. This is the AC-03 admin without MFA. | C |
-| AWS account, `svc-reporting-etl` | Console password without MFA. This is the AC-05 service account with console access. | C |
-| GitHub organization | `two_factor_requirement_enabled` is false. Every member has 2FA today, but nothing requires it. | D |
-
-These cases should not be flagged:
-
-- Rotation (90 days) and reuse prevention (24) meet the standard, so B passes.
-- The root user has MFA, and the account summary agrees with the credential
-  report (`IPE-AC06-03`).
+- The password policy matches the standard, including rotation and reuse.
+- The root user and every console user have MFA. The account summary agrees with
+  the credential report (`IPE-AC06-03`).
+- The GitHub organization requires 2FA.
 - CloudTrail shows no password policy change between the period start and
   extraction (`IPE-AC06-04`), so the settings extracted on 2026-12-19 are relied
   on for FY2026. The unit tests cover a change inside the window, which makes
@@ -321,18 +337,16 @@ Admin-equivalent principals are left to AC-03.
 |---|---|---|
 | `ledger-prod/m_haddad` | A developer has UPDATE on the ledger with no entry on the privileged access register | A |
 | `ledger-prod/dba_shared` | Shared DBA login with ALL privileges and no owner (it is on the register) | B |
-| `svc-reporting-etl` | Service credential with a console password: anyone with the password can sign in (see AC-05 D) | B |
-| `recon-prod/postgres`, `recon-prod/app_recon` | `recon-prod` exports PostgreSQL logs, but its default parameter group does not load `pgaudit`, so write statements are not audited | C |
 
 These cases should not be flagged:
 
-- `ledger-prod` loads `pgaudit` with `pgaudit.log = write,ddl,role` and
-  exports the log to CloudWatch.
+- `ledger-prod` and `recon-prod` load `pgaudit` with
+  `pgaudit.log = write,ddl,role` and export the log to CloudWatch.
 - The Terraform principals can only reach the control plane. A master password
   reset is a CloudTrail event, and SQL run afterwards runs as the master user,
   which is tested as its own item.
-- `ReportingExtract` is scoped to `ledger-prod`, so `svc-reporting-etl` is not
-  affected by the `recon-prod` logging gap.
+- `svc-reporting-etl` is a service credential with no console password, so it
+  is not a shared login.
 
 ### AC-08 Periodic access recertification completeness
 
@@ -351,13 +365,11 @@ contains an account that had already been deleted.
 | Review | Condition | Attribute | In sample |
 |---|---|---|---|
 | UAR-FY26-Q4 | `d.whitfield` and `svc-recon-batch` existed on 2026-10-05 but are not on the listing. This is the same gap AC-01 raises as an IPE exception; here it is the finding. | A | Yes |
-| UAR-FY26-Q3 | The listing (stated extract 2026-07-06) includes `g.ferreira`, deleted 2026-06-30 | B | Yes |
 | UAR-FY26-Q2 | The listing (stated extract 2026-04-06) includes `r.castillo`, deleted 2026-03-04 | B | No: found with `--full-population` |
 
-AC-01 treats `g.ferreira` and `r.castillo` as explained differences because
-both employees were terminated and their accounts removed. Only AC-08's
-date-aware rebuild shows the listings could not have been produced on the
-stated dates.
+AC-01 treats `r.castillo` as an explained difference because the employee was
+terminated and the account removed. Only AC-08's date-aware rebuild shows the
+listing could not have been produced on the stated date.
 
 These cases should not be flagged:
 
@@ -370,7 +382,7 @@ These cases should not be flagged:
   CloudTrail creation event. `ext.vendor-dba`'s event is explained by its later
   deletion.
 
-### AC-09 Security and audit logging
+### AC-09 Security and audit logging (clean)
 
 The account has three trails:
 
@@ -384,59 +396,43 @@ The account has three trails:
 
 | Attribute | Condition | Result |
 |---|---|---|
-| A | `p.osei` stopped `org-security-trail` on 2026-03-14 02:10 UTC and restarted it at 09:45 (7h35m with no delivery) | Exception |
+| A | `org-security-trail` logged throughout the period | Pass |
 | B | Log file validation enabled | Pass |
-| C | `kestrel-cloudtrail-logs` is versioned, but MFA delete is off, there is no Object Lock, and the only Deny in the bucket policy is for insecure transport | Exception |
+| C | `kestrel-cloudtrail-logs` has Object Lock in COMPLIANCE mode for 365 days, so nobody can delete a log file in that time | Pass |
 | D | Lifecycle moves logs to Glacier after 90 days and expires them after 2,555 days (policy 365) | Pass |
 
-These cases should not be flagged:
+The `PutEventSelectors` change on the data-events trail is listed but does not
+affect the trail of record.
 
-- The bucket policy's `DenyInsecureTransport` statement denies `s3:*`, but only
-  under an `aws:SecureTransport` condition, so it does not count as protection
-  from deletion.
-- `IPE-AC09-03` agrees the trail status's last StopLogging and StartLogging
-  times to the CloudTrail events, which shows the event history used for
-  attribute A is complete.
-- The `PutEventSelectors` change on the data-events trail is listed but does
-  not affect the trail of record.
-
-### CM-03 Branch protection and deployment configuration
+### CM-03 Branch protection and deployment configuration (clean)
 
 GitHub enforces two mechanisms side by side, classic branch protection and
 rulesets, so CM-03 combines them into the effective protection of each
 production branch before testing it. The two demo repositories use one each:
 
 - `ledger-api` has no classic protection (HTTP 404, "Branch not protected").
-  Its `main` branch is protected by the repository ruleset `main protection`.
-- `recon-service` uses classic branch protection and has no rulesets.
+  Its `main` branch is protected by the repository ruleset `main protection`,
+  which has no bypass actors. The 404 is evidence that the branch relies on the
+  ruleset, not an error.
+- `recon-service` uses classic branch protection, enforced for administrators,
+  and has no rulesets.
 
-| Branch | Condition | Attribute |
-|---|---|---|
-| `ledger-api` main | The ruleset requires one approval but does not dismiss approvals when new commits are pushed, and does not require approval of the last push. This is the gap behind CM-02's stale approval on `ledger-api#442`. | A |
-| `recon-service` main | Classic protection is not enforced for administrators, and the org audit log shows `protected_branch.policy_override` by `posei-ops` on 2026-06-18 22:41 UTC: the direct push CM-01 and CM-02 flag. | B |
-
-These cases should not be flagged:
-
-- The 404 on `ledger-api`'s classic protection endpoint is evidence that the
-  branch relies on the ruleset, not an error, and the ruleset supplies the
-  protection.
-- Force pushes and deletion are blocked on both branches, and both require
-  status checks.
-- `IPE-CM03-04` finds no protection or ruleset change in the period. The
-  override is a use of a bypass, not a change to the settings, so the settings
-  extracted in December stand for the whole period.
+Both branches require one approval, dismiss approvals when new commits are
+pushed, block force pushes and deletion, and require status checks.
+`IPE-CM03-04` finds no protection or ruleset change in the period and the audit
+log shows no override, so the settings extracted in December stand for the
+whole period.
 
 ### CM-04 Emergency changes
 
 The population comes from the CM-01 change population. It contains every change
 that references an Emergency ticket, or that reached `main` without an
 approving review, before the merge, from someone other than its author. Direct
-pushes are always included. Five changes qualify:
+pushes are always included. CM-03 leaves no way to bypass review, so only the
+three Emergency tickets qualify:
 
 | Change | Basis | Condition | Attribute |
 |---|---|---|---|
-| `ledger-api#419` | No approval before merge | Hotfix with no review and no ticket: never approved, no reason recorded | A, B |
-| `recon-service@37081c0` | Direct push | No ticket: never approved, no reason recorded | A, B |
 | `ledger-api#424` | Emergency ticket | CHG-2014 approved 4 business days after deployment (SLA 2) | A |
 | `recon-service#139` | Emergency ticket | CHG-2053 has no emergency reason | B |
 | `recon-service#136` | Emergency ticket | CHG-2050 approved the next business day, with a reason | None |
@@ -445,12 +441,12 @@ These cases should not be flagged:
 
 - `ledger-api#424` and `recon-service#136` were reviewed on GitHub but are
   still included, because of their Emergency tickets.
-- `ledger-api#442` (stale approval) and the pull requests whose authors merged
-  them had an approval before the merge. They are tested under CM-02, not here.
+- `ledger-api#419` has no ticket, but it was approved on GitHub before the
+  merge. It is tested under CM-01, not here.
 - `IPE-CM04-02` matches every Emergency ticket to a change. CHG-2061 was
   cancelled before anything was deployed, so it is explained.
 
-### OP-01 Backup monitoring
+### OP-01 Backup monitoring (clean)
 
 One backup plan, `finance-prod-daily`, runs `cron(0 5 ? * * *)` with a 60-minute
 start window. It covers two selections:
@@ -459,16 +455,8 @@ start window. It covers two selections:
 - `finance-exports`: `kestrel-finance-exports`, assigned on 2026-02-02.
 
 The population is every run the schedule made due, so a run that never started
-is still an item. The generator computes the seed 20261219 sample, so the
-planted conditions sit inside or outside it on purpose.
-
-| Run | Condition | Attribute | In sample |
-|---|---|---|---|
-| `recon-prod 2025-11-06 05:00` | Snapshot failed (instance in storage optimization), no incident raised | A | Yes |
-| `ledger-prod 2026-04-14 05:00` | No backup job started at all, no incident | A | Yes |
-| `kestrel-finance-exports 2026-05-07 05:00` | PARTIAL backup (AccessDenied). INC-3094 was raised the same day but resolved 6 days later; the SLA is 2 business days | B | No: found with `--full-population` |
-
-These cases should not be flagged:
+would still be an item. The control is effective, but not because nothing went
+wrong. These failures were handled in time:
 
 - `ledger-prod 2025-10-16 05:00` failed on a KMS grant. INC-3061 was opened
   48 minutes later and resolved the next day, and the next backup succeeded.
@@ -476,6 +464,12 @@ These cases should not be flagged:
 - `kestrel-finance-exports 2026-03-09 05:00` failed and AWS Backup retried it
   35 minutes later within the start window, and the retry completed. This run
   is in the sample.
+- `kestrel-finance-exports 2026-05-07 05:00` was PARTIAL (AccessDenied).
+  INC-3094 was raised the same day and resolved the next business day (SLA 2).
+  This run is outside the sample.
+
+Other cases that should not be flagged:
+
 - The 2026-04-11 on-demand `ledger-prod` backup before the PostgreSQL upgrade
   belongs to no schedule, so it is added to the population.
 - `IPE-OP01-01`: three jobs from 2026-12-19 are in the API but not in the
@@ -500,7 +494,6 @@ a backup of the same resource.
 |---|---|---|---|
 | `ledger-prod` 2026-01-01 to 2026-03-31 | No restore test logged | A | Yes |
 | `recon-prod` 2026-01-01 to 2026-03-31 | RT-106 is logged as Pass, but the restore job FAILED (insufficient storage) | B | No: found with `--full-population` |
-| `ledger-prod` 2025-10-01 to 2025-12-31 | RT-101 was reviewed by the tester | B | No: found with `--full-population` |
 
 These cases should not be flagged:
 
@@ -554,7 +547,7 @@ These cases should not be flagged:
 - `guardduty-findings-to-sns` is an event-pattern rule, not a schedule, and is
   not part of the population.
 
-### OP-04 Job scheduling changes
+### OP-04 Job scheduling changes (clean)
 
 CloudTrail records 6 changes to the schedule rules in the period. Calls by the
 same person on the same rule within 30 minutes count as one change. Tickets are
@@ -565,11 +558,11 @@ tested.
 | Change | Ticket | Result |
 |---|---|---|
 | `month-end-accruals` created, 2026-01-15 (PutRule, PutTargets) | CHG-2062, approved the day before | Pass |
-| `gl-nightly-close` target input changed to the new FX feed, 2026-04-22 | CHG-2063, approved by `p.osei`, who made the change | B exception |
-| `month-end-accruals` moved from 04:00 to 06:00, 2026-06-10 | CHG-2065, raised 2026-06-12 and approved 2026-06-15 | A exception |
+| `gl-nightly-close` target input changed to the new FX feed, 2026-04-22 | CHG-2063, approved by the IT Manager the day before | Pass |
+| `month-end-accruals` moved from 04:00 to 06:00, 2026-06-10 | CHG-2065, approved the day before | Pass |
 | `ar-invoice-sync` disabled, 2026-08-03 | CHG-2066, approved 2026-07-29 | Pass |
 | `ar-invoice-sync` enabled, 2026-08-07 | CHG-2066 | Pass |
-| `gl-nightly-close` disabled and re-enabled by `r.dubois`, 2026-09-14 14:00 to 14:25 | None | A exception |
+| `gl-nightly-close` disabled and re-enabled by `r.dubois`, 2026-09-14 14:00 to 14:25 | CHG-2067, approved 2026-09-11 | Pass |
 
 CHG-2064 ("Move nightly GL batch to 01:30") was cancelled and never made.
 `IPE-OP04-03` explains it.
@@ -589,8 +582,6 @@ business days, and P1 and P2 incidents need a root cause.
 |---|---|---|---|
 | INC-3057 | P1 with no root cause documented | C | Yes |
 | INC-3062 | P2 resolved in 6 business days (SLA 3) | B | Yes |
-| INC-3063 | P3 still in progress at extraction | B | No: found with `--full-population` |
-| INC-3108 | No priority and no assignee | A | No: found with `--full-population` |
 
 ### SD-01 New system implementation
 
@@ -603,8 +594,8 @@ the 6 new systems and major releases that went live in the period:
 | REL-101 | `ledger-api` 3.0.0, 2025-11-17 | UAT by the Controller, approved by the IT Manager, both before go-live | None |
 | REL-102 | Billing platform (new system, no repository), 2026-02-02 | Data converted (MIG-201) and validated before go-live | None |
 | REL-103 | `recon-service` 2.0.0, 2026-03-23 | UAT signed off by a Staff Software Engineer, not the business | A |
-| REL-104 | `ledger-api` 4.0.0, 2026-06-15 | Ledger conversion (MIG-202) validated three days after go-live | C |
-| REL-105 | `recon-service` 3.0.0, 2026-07-20 | Recorded in the register as a minor release; go-live approved two days after go-live | B |
+| REL-104 | `ledger-api` 4.0.0, 2026-06-15 | Ledger conversion (MIG-202) validated the day before go-live | None |
+| REL-105 | `recon-service` 3.0.0, 2026-07-20 | Recorded in the register as a minor release; approved three days before go-live | None |
 | `ledger-api v5.0.0` | Released on GitHub on 2026-09-08 | No register entry at all | A, B, C |
 
 These entries are not in the population:
@@ -617,20 +608,20 @@ These entries are not in the population:
 `IPE-SD01-02` explains why REL-105 and `ledger-api v5.0.0` were added to the
 population.
 
-### SD-02 Data migration and conversion
+### SD-02 Data migration and conversion (clean)
 
 The migration log (`client/migration_log.csv`) records the client's counts,
 control totals and hash totals for each entity. The source and target
 extracts it names are in `client/migrations/`, and the tool re-performs every
 figure from them (`IPE-SD02-03`). The population is the 3 migrations run in
-the period:
+the period. All of them reconcile, and each was signed off by the Controller,
+who did not perform the reconciliation:
 
-| Migration | What | Condition | Attribute |
-|---|---|---|---|
-| MIG-201 | Billing platform go-live (REL-102): customers, open invoices, price list | Reconciles. 2 invoices with credit balances were rejected and loaded as credit notes, with the reason documented. Signed off by the Controller, not the reconciler, before go-live | None |
-| MIG-202 | Ledger 4.0 conversion (REL-104): GL balances, journal history | One GL balance is 1,250.00 lower in the target | B |
-| | | Reconciled and signed off by the same person, three days after go-live | C |
-| MIG-203 | Bank statement archive load (no release) | 12 of 1,280 lines are missing from the target, so counts, amount total and hash total all fail | A, B |
+| Migration | What | Result |
+|---|---|---|
+| MIG-201 | Billing platform go-live (REL-102): customers, open invoices, price list | 2 invoices with credit balances were rejected and loaded as credit notes, with the reason documented. Signed off before go-live. |
+| MIG-202 | Ledger 4.0 conversion (REL-104): GL balances, journal history | Signed off the day before go-live. |
+| MIG-203 | Bank statement archive load (no release) | All 1,280 lines loaded. |
 
 MIG-200 ran before the period, so it is not in the population. The release
 register's two conversions (MIG-201 and MIG-202) are both in the log

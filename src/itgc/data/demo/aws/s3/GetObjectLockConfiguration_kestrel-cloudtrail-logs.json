@@ -1,6 +1,11 @@
 {
-  "Error": {
-    "Code": "ObjectLockConfigurationNotFoundError",
-    "Message": "synthetic"
+  "ObjectLockConfiguration": {
+    "ObjectLockEnabled": "Enabled",
+    "Rule": {
+      "DefaultRetention": {
+        "Days": 365,
+        "Mode": "COMPLIANCE"
+      }
+    }
   }
 }

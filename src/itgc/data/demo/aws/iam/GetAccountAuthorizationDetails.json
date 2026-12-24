@@ -875,11 +875,6 @@
           "Statement": [
             {
               "Action": "sts:AssumeRole",
-              "Condition": {
-                "Bool": {
-                  "aws:MultiFactorAuthPresent": "true"
-                }
-              },
               "Effect": "Allow",
               "Principal": {
                 "AWS": "arn:aws:iam::100000000001:root"
@@ -1847,6 +1842,10 @@
           {
             "Key": "purpose",
             "Value": "DatadogIntegration"
+          },
+          {
+            "Key": "owner",
+            "Value": "lena.fischer@kestrelledger.example"
           }
         ],
         "UserId": "AIDA82B81A4176643EDC1",

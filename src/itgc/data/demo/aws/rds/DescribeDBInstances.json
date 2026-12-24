@@ -59,7 +59,7 @@
         "DBInstanceIdentifier": "recon-prod",
         "DBParameterGroups": [
           {
-            "DBParameterGroupName": "default.postgres15",
+            "DBParameterGroupName": "recon-prod-pg15",
             "ParameterApplyStatus": "in-sync"
           }
         ],

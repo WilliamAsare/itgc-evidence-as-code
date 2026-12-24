@@ -7,7 +7,7 @@
     "plan": {
       "name": "enterprise"
     },
-    "two_factor_requirement_enabled": false,
+    "two_factor_requirement_enabled": true,
     "type": "Organization"
   }
 ]

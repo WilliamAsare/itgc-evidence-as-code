@@ -13,7 +13,7 @@ from itgc.controls.base import Control, ControlDefinition
 from itgc.engine.calendar import BusinessCalendar
 from itgc.engine.context import RunContext
 from itgc.engine.models import AttributeResult, Conclusion, Occurrence, Result, RunOptions, Table
-from itgc.engine.runner import evaluate_control
+from itgc.engine.runner import ResultCounts, evaluate_control
 from itgc.ipe.checks import reconcile_keys
 from itgc.ipe.evidence_store import EvidenceStore
 from itgc.ipe.models import IPECheckResult
@@ -126,6 +126,24 @@ def test_without_full_population_outside_deviations_are_not_evaluated(make_ctx: 
     r = evaluate_control(Stub(), {"bad": set(unsampled)}, make_ctx())
     assert r.conclusion is Conclusion.EFFECTIVE
     assert not r.outside_tests and not r.full_population_performed
+    assert r.counts == ResultCounts(5, 0, 0, None, None)
+    assert dict(r.counts.rows())["Items with exceptions (outside sample)"] == "Not evaluated"
+
+
+def test_counts_separate_items_from_attribute_deviations(make_ctx: Any) -> None:
+    """One item failing both attributes is one item with exceptions, two deviations. Outside
+    the sample only the automated attribute is tested."""
+    sampled, unsampled = _sampled_and_unsampled(make_ctx())
+    bad = {*sorted(sampled)[:2], *sorted(unsampled)[:3]}
+    r = evaluate_control(Stub(), {"bad": bad}, make_ctx(full_population=True))
+    assert r.counts == ResultCounts(
+        items_tested=5, items_with_exceptions=2, attribute_deviations=4,
+        outside_items_with_exceptions=3, outside_attribute_deviations=3)
+
+
+def test_counts_when_testing_was_blocked(make_ctx: Any) -> None:
+    r = evaluate_control(Stub(), {"ipe_ok": False}, make_ctx(strict_ipe=True))
+    assert r.counts == ResultCounts(0, 0, 0, None, None)
 
 
 def test_missing_source_fails_before_any_collection(demo_cfg: RunConfig, tmp_path: Path) -> None:

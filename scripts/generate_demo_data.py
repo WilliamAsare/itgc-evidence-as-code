@@ -155,9 +155,8 @@ PEOPLE: list[Person] = [
     P("Lena", "Fischer", "Security", "Security Lead", date(2020, 6, 15),
       iam="l.fischer", iam_created=ts(2020, 6, 15, 13, 3), groups=["Admins", "SecurityAudit"],
       password_last_used=ts(2026, 12, 17, 11, 20), manager="m.okafor", github="lfischer-kl"),
-    # AC-03 (Phase 1): admin-equivalent user without MFA.
     P("Patrick", "Osei", "IT", "Cloud Platform Engineer", date(2021, 9, 7),
-      iam="p.osei", iam_created=ts(2021, 9, 8, 9, 30), groups=["Admins"], mfa=False,
+      iam="p.osei", iam_created=ts(2021, 9, 8, 9, 30), groups=["Admins"],
       password_last_used=ts(2026, 12, 16, 14, 55), manager="m.okafor", github="posei-ops"),
     # AC-03 (Phase 1): admin-equivalent via inline Action:* Resource:* policy.
     P("Remy", "Dubois", "IT", "Site Reliability Engineer", date(2022, 1, 10),
@@ -172,7 +171,7 @@ PEOPLE: list[Person] = [
     # AC-01 + AC-02: terminated 2026-05-15, never removed; revoke decisions not actioned.
     P("Thanh", "Nguyen", "Engineering", "Software Engineer", date(2021, 4, 12),
       iam="t.nguyen", iam_created=ts(2021, 4, 12, 11, 8), groups=["Engineering"],
-      key=(ts(2026, 3, 9, 10), ts(2026, 11, 30, 2, 17)),
+      key=(ts(2026, 3, 9, 10), ts(2026, 5, 14, 16, 10)),
       password_last_used=ts(2026, 5, 14, 16, 40), term=date(2026, 5, 15),
       manager="w.chen", github="tnguyen-dev"),
     P("Nikhil", "Patel", "Engineering", "Software Engineer", date(2026, 2, 9),
@@ -214,7 +213,7 @@ PEOPLE: list[Person] = [
       iam_deleted=date(2026, 1, 13), manager="v.marsh"),
     P("Javier", "Alvarez", "Sales", "Sales Operations Analyst", date(2020, 9, 14),
       iam="j.alvarez", iam_created=ts(2020, 9, 14, 9), groups=["FinanceReporting"],
-      iam_deleted=date(2026, 5, 11), manager="v.marsh"),
+      iam_deleted=date(2026, 4, 17), manager="v.marsh"),
 ]
 
 # Filler: current IAM users with no planted condition.
@@ -322,13 +321,11 @@ SERVICE_USERS = [
                 ts(2026, 11, 30, 9), ts(2026, 12, 19, 6, 0)),
     ServiceUser("svc-ci-deploy", ts(2021, 2, 1, 12), "CIDeployPipeline", "w.chen",
                 ts(2026, 11, 3, 9), ts(2026, 12, 19, 14, 2)),
-    # AC-05 attribute C: second key created 2026-10-12, active, never used (68 days).
+    # Not an exception: two active keys, both current and in use.
     ServiceUser("svc-backup-agent", ts(2020, 8, 19, 12), "BackupAgent", "o.reyes",
-                ts(2026, 10, 20, 9), ts(2026, 12, 19, 3, 0), key2=(ts(2026, 10, 12, 10), None)),
-    # AC-05 attribute D: console password enabled and used on a service account.
+                ts(2026, 10, 20, 9), ts(2026, 12, 19, 3, 0), key2=(ts(2026, 10, 12, 10), ts(2026, 12, 18, 3))),
     ServiceUser("svc-reporting-etl", ts(2022, 4, 4, 12), "ReportingExtract", "q.zhang",
-                ts(2026, 11, 14, 9), ts(2026, 12, 19, 5, 30),
-                console_last_used=ts(2026, 11, 20, 22, 14)),
+                ts(2026, 11, 14, 9), ts(2026, 12, 19, 5, 30)),
     # AC-05 attribute A: owner tag still names an employee who left on 2026-09-11.
     ServiceUser("svc-monitoring", ts(2021, 11, 9, 12), "MonitoringRead", "l.fischer",
                 ts(2026, 12, 1, 9), ts(2026, 12, 19, 15, 0), owner_tag="h.lindqvist"),
@@ -337,9 +334,8 @@ SERVICE_USERS = [
                 ts(2026, 7, 28, 9), ts(2026, 12, 2, 1, 0)),
     ServiceUser("svc-terraform", ts(2022, 9, 26, 12), "TerraformPlanApply", "w.chen",
                 ts(2026, 10, 30, 9), ts(2026, 12, 18, 20, 11)),
-    # AC-05 attribute A: no owner tag.
     ServiceUser("svc-datadog-int", ts(2023, 3, 14, 12), "DatadogIntegration", "l.fischer",
-                ts(2026, 11, 21, 9), ts(2026, 12, 19, 15, 25), owner_tag=None),
+                ts(2026, 11, 21, 9), ts(2026, 12, 19, 15, 25)),
 ]
 
 
@@ -369,9 +365,10 @@ def _trust_account() -> dict[str, Any]:
 
 
 ROLES = [
+    # AC-03 attribute B: the trust policy does not require MFA, although the register says so.
     Role("OrganizationAccountAccessRole", ts(2019, 3, 4, 16, 5), [AWS + "AdministratorAccess"],
          "l.fischer", {"AWS": "arn:aws:iam::100000000001:root"},
-         "Cross-account admin from the management account", require_mfa=True),
+         "Cross-account admin from the management account"),
     Role("break-glass-admin", ts(2020, 1, 20, 12), [AWS + "AdministratorAccess"], "l.fischer",
          _trust_account(), "Emergency administrative access; use requires a ticket",
          require_mfa=True),
@@ -430,13 +427,10 @@ class Review:
 
 REVIEWS = [
     Review("UAR-FY26-Q1", "FY2026 Q1", date(2025, 12, 31), date(2026, 1, 5), date(2026, 1, 23)),
-    # AC-01 attribute A: signed off 52 days after quarter end (policy 30).
     # AC-08 B: listing still carries r.castillo, deleted 2026-03-04 (stale extract).
-    Review("UAR-FY26-Q2", "FY2026 Q2", date(2026, 3, 31), date(2026, 4, 6), date(2026, 5, 22),
+    Review("UAR-FY26-Q2", "FY2026 Q2", date(2026, 3, 31), date(2026, 4, 6), date(2026, 4, 24),
            stale=("r.castillo",)),
-    # AC-08 B: listing still carries g.ferreira, deleted 2026-06-30 (stale extract).
-    Review("UAR-FY26-Q3", "FY2026 Q3", date(2026, 6, 30), date(2026, 7, 6), date(2026, 7, 24),
-           stale=("g.ferreira",)),
+    Review("UAR-FY26-Q3", "FY2026 Q3", date(2026, 6, 30), date(2026, 7, 6), date(2026, 7, 24)),
     # AC-01 IPE: listing omits two accounts that existed in IAM at the extract date.
     Review("UAR-FY26-Q4", "FY2026 Q4", date(2026, 9, 30), date(2026, 10, 5), date(2026, 10, 21),
            omit=("d.whitfield", "svc-recon-batch")),
@@ -450,8 +444,7 @@ SELF_REVIEW_PLANTED = "UAR-FY26-Q3"  # AC-01 attribute B: reviewer reviewed own 
 REVOKES: dict[tuple[str, str], tuple[date, str | None, date | None, str]] = {
     ("UAR-FY26-Q1", "k.brennan"): (date(2026, 1, 12), "ITSD-1042", date(2026, 1, 13),
                                    "Moved to Customer Support; AWS access no longer required"),
-    # AC-01 attribute C: removed 19 business days after the decision (SLA 5).
-    ("UAR-FY26-Q2", "j.alvarez"): (date(2026, 4, 14), "ITSD-1187", date(2026, 5, 11),
+    ("UAR-FY26-Q2", "j.alvarez"): (date(2026, 4, 14), "ITSD-1187", date(2026, 4, 17),
                                    "Transferred to Sales Operations; finance reporting access not required"),
     # AC-01 attribute C: never actioned; user still present in IAM.
     ("UAR-FY26-Q3", "t.nguyen"): (date(2026, 7, 14), None, None,
@@ -658,10 +651,9 @@ def generate(out: Path | None = None) -> None:
     authz.update({"RoleDetailList": role_details, "GroupDetailList": group_details,
                   "Policies": policies})
     write("aws/iam/GetAccountAuthorizationDetails.json", json_bytes([authz]))
-    # AC-06: password policy below the company standard (length 8, no symbols); rotation
-    # and reuse meet it. Account summary must agree to ListUsers and the credential report.
+    # AC-06 is clean: the password policy meets the company standard. Account summary must agree to ListUsers and the credential report.
     write("aws/iam/GetAccountPasswordPolicy.json", json_bytes({"PasswordPolicy": {
-        "MinimumPasswordLength": 8, "RequireSymbols": False, "RequireNumbers": True,
+        "MinimumPasswordLength": 14, "RequireSymbols": True, "RequireNumbers": True,
         "RequireUppercaseCharacters": True, "RequireLowercaseCharacters": True,
         "AllowUsersToChangePassword": True, "ExpirePasswords": True, "MaxPasswordAge": 90,
         "PasswordReusePrevention": 24, "HardExpiry": False}}))
@@ -847,20 +839,12 @@ GITHUB_ORG = "kestrel-ledger"
 DELETION_ACTOR = {"g.ferreira": "o.reyes", "h.lindqvist": "o.reyes"}
 DELETION_TIME = (20, 15)
 
-# Activity by terminated users after their termination date (AC-02 attribute C).
-# (username, time, event source, event name)
+# Activity by terminated users on or after their termination date (AC-02 attribute C).
+# None of it is an exception. (username, time, event source, event name)
 POST_TERMINATION_ACTIVITY = {
-    # On the termination day itself (allowed), then two days later (exception).
-    "b.holt": [(ts(2026, 8, 14, 15, 2), "ecs.amazonaws.com", "DescribeServices"),
-               (ts(2026, 8, 16, 2, 41), "s3.amazonaws.com", "ListBuckets"),
-               (ts(2026, 8, 16, 2, 43), "ecs.amazonaws.com", "ListClusters")],
-    # Never removed; access key used months after termination.
-    "t.nguyen": [(ts(2026, 11, 30, 2, 17), "ecs.amazonaws.com", "ListClusters"),
-                 (ts(2026, 11, 30, 2, 18), "ecs.amazonaws.com", "DescribeServices")],
+    # On the termination day itself, which is allowed.
+    "b.holt": [(ts(2026, 8, 14, 15, 2), "ecs.amazonaws.com", "DescribeServices")],
 }
-
-# GitHub: b.holt's org membership was never removed (AC-02 attribute A).
-GITHUB_NOT_REMOVED = {"b.holt"}
 
 
 def _event(name: str, source: str, when: datetime, actor: str, read_only: bool,
@@ -946,7 +930,7 @@ def generate_github(people: list[Person]) -> None:
     for p in sorted(people, key=lambda p: (p.github or "").lower()):
         if not p.github:
             continue
-        if p.term and p.iam not in GITHUB_NOT_REMOVED:
+        if p.term:
             continue
         uid = int(hashlib.sha256(p.github.encode()).hexdigest()[:7], 16)
         members.append({
@@ -958,10 +942,10 @@ def generate_github(people: list[Person]) -> None:
     write("github/orgs_members_role_admin.json",
           json_bytes([[m for m in members if m["login"] in GITHUB_OWNERS]]))
     write("github/orgs_members_filter_2fa_disabled.json", json_bytes([[]]))
-    # AC-06: every member has 2FA today, but the organization does not require it.
+    # AC-06 is clean: the organization requires 2FA.
     write("github/orgs.json", json_bytes([{
         "login": GITHUB_ORG, "id": 91827364, "type": "Organization",
-        "two_factor_requirement_enabled": False, "default_repository_permission": "read",
+        "two_factor_requirement_enabled": True, "default_repository_permission": "read",
         "members_can_create_repositories": False, "plan": {"name": "enterprise"}}]))
     write("github/fixture.yaml", yaml_bytes({
         "description": "Synthetic GitHub organization for Kestrel Ledger, Inc. (fictional). "
@@ -1004,7 +988,6 @@ def generate_headcount(people: list[Person]) -> None:
 # AC-03 sources: privileged access register, root usage log, root CloudTrail
 # ---------------------------------------------------------------------------
 
-# AC-03 attribute A: rkhan-kl is an org owner with no register entry.
 GITHUB_OWNERS = {"lfischer-kl", "wchen-kl", "rkhan-kl"}
 
 # (system, principal_type, principal, justification, approver handle, approved_on)
@@ -1027,9 +1010,11 @@ PRIV_REGISTER = [
      "m.okafor", date(2024, 2, 1)),
     ("GitHub", "owner", "wchen-kl", "Director of Engineering: repository administration",
      "m.okafor", date(2024, 2, 1)),
+    ("GitHub", "owner", "rkhan-kl", "Engineering on-call: backup organization owner",
+     "m.okafor", date(2025, 3, 10)),
 ]
 
-# Root use. 2026-02-10 is logged and approved; 2026-07-22 is not (AC-03 attribute C).
+# Root use. Both days are logged and approved, so AC-03 attribute C passes.
 ROOT_USE = [
     (ts(2026, 2, 10, 16, 2), "signin.amazonaws.com", "ConsoleLogin"),
     (ts(2026, 2, 10, 16, 5), "account.amazonaws.com", "PutContactInformation"),
@@ -1040,6 +1025,8 @@ ROOT_USE = [
 ROOT_USAGE_LOG = [
     (date(2026, 2, 10), "Update account primary contact (requires root)", "ITSD-1121",
      "p.raman", date(2026, 2, 9)),
+    (date(2026, 7, 22), "Annual break-glass drill: root sign-in and read-only checks",
+     "ITSD-1318", "p.raman", date(2026, 7, 20)),
 ]
 
 
@@ -1105,9 +1092,7 @@ CM_REPOS = [
 # Positions were chosen so that, with seed 20261219, some fall inside the CM-01 sample
 # and some outside it (see docs/demo-data.md).
 CM_NO_TICKET = {("ledger-api", 7)}          # A + C: no change ticket referenced
-CM_LATE_APPROVAL = {("ledger-api", 19)}     # C: ticket approved the day after merge
 CM_SELF_APPROVED = {("ledger-api", 26)}     # C: ticket approved by the change author
-CM_FAILED_CHECK = {("recon-service", 4)}    # B: merged with a failing unit-tests run
 CM_EMERGENCY = {("recon-service", 13)}      # not a CM-01 exception: Emergency -> CM-04
 # Planted CM-04 conditions (emergency tickets; CM-01 C is N/A for these).
 CM4_LATE_RETRO = {("ledger-api", 12)}       # A: retrospective approval 8 days later
@@ -1120,15 +1105,11 @@ CM4_REASONS = {
 }
 CM_BRANCH_REF_ONLY = {("ledger-api", 3), ("recon-service", 9)}  # ticket in branch name only
 # Planted CM-02 conditions (same index scheme). With seed 20261219 the CM-02 sample
-# includes ledger-api#421, #442 and recon-service#128; ledger-api#435 falls outside.
+# includes ledger-api#421; ledger-api#435 falls outside. CM-03 is clean, so nothing here
+# may be a change that enforced branch protection would have blocked.
 CM2_COAUTHOR_APPROVER = {("ledger-api", 9)}   # A: an approver also pushed commits to the PR
-CM2_AUTHOR_MERGED = {("recon-service", 6), ("ledger-api", 22)}  # B: author merged own PR
-CM2_STALE_APPROVAL = {("ledger-api", 29)}     # C: only approval predates the final commit
+CM2_AUTHOR_MERGED = {("ledger-api", 22)}      # B: author merged own PR
 CM2_REREVIEW = {("ledger-api", 2)}            # not an exception: changes requested, then approved
-# A + C: direct push to main without a pull request (CI still ran on push).
-CM_DIRECT_PUSH = ("recon-service", ts(2026, 6, 18, 22, 41), "posei-ops",
-                  "Increase reconciliation batch timeout to 900s")
-
 CM_TITLES = [
     "Add idempotency key to journal posting", "Validate currency codes on import",
     "Paginate trial balance export", "Fix accrual reversal date handling",
@@ -1159,16 +1140,10 @@ def write_review_data(repo: str, p: dict[str, Any], key: tuple[str, int], i: int
     commits = [(first, author, merged - timedelta(days=1)), (head, author, merged - timedelta(hours=5))]
     reviews: list[tuple[str, str, datetime, str]] = []  # (login, state, at, commit)
     merger = reviewer
-    no_ticket = key in CM_NO_TICKET
-    if no_ticket:  # hotfix merged by its author with no review (bypass)
-        merger = author
-    elif key in CM2_STALE_APPROVAL:
-        reviews.append((reviewer, "APPROVED", merged - timedelta(hours=6), first))
-    else:
-        if key in CM2_REREVIEW:
-            reviews.append((reviewer, "CHANGES_REQUESTED", merged - timedelta(hours=20), first))
-            reviews.append((author, "COMMENTED", merged - timedelta(hours=19), first))
-        reviews.append((reviewer, "APPROVED", merged - timedelta(hours=1), head))
+    if key in CM2_REREVIEW:
+        reviews.append((reviewer, "CHANGES_REQUESTED", merged - timedelta(hours=20), first))
+        reviews.append((author, "COMMENTED", merged - timedelta(hours=19), first))
+    reviews.append((reviewer, "APPROVED", merged - timedelta(hours=1), head))
     if key in CM2_COAUTHOR_APPROVER:
         co = authors[(i + 5) % len(authors)]
         commits[1] = (head, co, merged - timedelta(hours=5))
@@ -1267,7 +1242,7 @@ def generate_cm01(people: list[Person]) -> None:
             ctype = "Emergency" if emergency else "Normal" if i % 3 else "Standard"
             approved = merged - timedelta(days=1, hours=3 + i % 5)
             appr = by_handle[approver].email
-            if key in CM_LATE_APPROVAL or emergency:
+            if emergency:
                 approved = merged + timedelta(hours=26)
             if key in CM4_LATE_RETRO:
                 approved = merged + timedelta(days=8, hours=2)
@@ -1293,8 +1268,6 @@ def generate_cm01(people: list[Person]) -> None:
                    merged - timedelta(days=6), None)
             runs = [check_run(c, "success", merged - timedelta(hours=2, minutes=5 * j),
                               p["head"]["sha"]) for j, c in enumerate(checks)]
-            if key in CM_FAILED_CHECK:
-                runs[1]["conclusion"] = "failure"
             if i % 5 == 0:
                 runs.append(check_run("codeql", "skipped", merged - timedelta(hours=2),
                                       p["head"]["sha"]))
@@ -1317,21 +1290,6 @@ def generate_cm01(people: list[Person]) -> None:
                    "Closed")
         pr(f"{t}: {CM_TITLES[3]}", f"Change ticket: {t}", f"feature/{t.lower()}", authors[0],
            m - timedelta(days=2), m)
-
-        if repo == CM_DIRECT_PUSH[0]:
-            _r, at, login, msg = CM_DIRECT_PUSH
-            sha = _sha(repo, "direct-push")
-            commits.append({
-                "sha": sha, "author": user(login), "committer": user(login),
-                "commit": {"message": msg, "author": {"name": login, "date": _gh_time(at)},
-                           "committer": {"name": login, "date": _gh_time(at)}},
-                "parents": [{"sha": "?"}],
-            })
-            write(f"github/repos_{repo}_commits_{sha}_pulls.json", json_bytes([[]]))
-            runs = [check_run(c, "success", at + timedelta(minutes=9 + j), sha)
-                    for j, c in enumerate(checks)]
-            write(f"github/repos_{repo}_commits_{sha}_check-runs.json",
-                  json_bytes([{"total_count": len(runs), "check_runs": runs}]))
 
         commits.sort(key=lambda c: c["commit"]["committer"]["date"])
         prev = _sha(repo, "base")
@@ -1360,15 +1318,18 @@ def generate_cm01(people: list[Person]) -> None:
     ticket("Schedule month-end accruals posting job", "Normal", None, ops,
            ts(2026, 1, 12, 10), mgr, ts(2026, 1, 14, 16), "Closed", ci="month-end-accruals")
     ticket("Point nightly GL batch at the new FX rates feed", "Normal", None, ops,
-           ts(2026, 4, 20, 11), ops, ts(2026, 4, 21, 9, 30), "Closed",
-           ci="gl-nightly-close")  # OP-04 B: approved by the engineer who made it
+           ts(2026, 4, 20, 11), mgr, ts(2026, 4, 21, 9, 30), "Closed",
+           ci="gl-nightly-close")
     ticket("Move nightly GL batch to 01:30", "Normal", None, ops, ts(2026, 5, 4, 14), None,
            None, "Cancelled", ci="gl-nightly-close")  # never implemented (IPE-OP04-03)
     ticket("Run month-end accruals at 06:00 after the upstream feed moved", "Normal", None,
-           ops, ts(2026, 6, 12, 9), mgr, ts(2026, 6, 15, 11), "Closed",
-           ci="month-end-accruals")  # OP-04 A: raised and approved after the change
+           ops, ts(2026, 6, 8, 9), mgr, ts(2026, 6, 9, 11), "Closed",
+           ci="month-end-accruals")
     ticket("Billing platform cutover: pause invoice sync 3 to 7 August", "Normal", None, ops,
            ts(2026, 7, 27, 10), mgr, ts(2026, 7, 29, 15), "Closed", ci="ar-invoice-sync")
+    ticket("Pause nightly GL batch for 25 minutes of database maintenance", "Normal", None,
+           by_handle["r.dubois"].email, ts(2026, 9, 10, 10), mgr, ts(2026, 9, 11, 15), "Closed",
+           ci="gl-nightly-close")
     tickets.sort(key=lambda r: r[0])
     write("client/change_tickets.csv", csv_bytes(
         ["ticket_id", "summary", "change_type", "repository", "requested_by_email",
@@ -1420,15 +1381,13 @@ ACCESS_REQUESTS = [
     ("AR-3104", "AWS", "ext.vendor-dba", "external", "dba.contractor@vendor.example",
      "policy:ReadOnlyAccess", ts(2025, 12, 29, 10), "m.okafor", ts(2026, 1, 2, 9, 30),
      "Closed"),
-    # AC-04 attribute C: approved by a peer, not the line manager or a system owner.
     ("AR-3115", "AWS", "e.morrison", "human", "e.morrison", "group:FinanceReporting",
-     ts(2026, 5, 12, 14), "h.kim", ts(2026, 5, 14, 11), "Fulfilled"),
+     ts(2026, 5, 12, 14), "g.lee", ts(2026, 5, 14, 11), "Fulfilled"),
     ("AR-3121", "AWS", "t.baker", "human", "t.baker", "group:Admins",
      ts(2026, 6, 8, 9), None, None, "Rejected"),
-    # AC-04 attribute B: approved the morning after the account was created.
     ("AR-3130", "AWS", "d.whitfield", "human", "d.whitfield", "group:DataEngineering",
-     ts(2026, 7, 30, 12), "q.zhang", ts(2026, 8, 4, 10, 5), "Fulfilled"),
-    # AC-04 attribute A: no request for GitHub dwhitfield-data.
+     ts(2026, 7, 30, 12), "q.zhang", ts(2026, 7, 31, 15, 5), "Fulfilled"),
+    # AC-04 attributes A and B: no request for GitHub dwhitfield-data.
     ("AR-3134", "AWS", "svc-recon-batch", "service", "q.zhang", "policy:ReconBatchRuntime",
      ts(2026, 9, 10, 15), "m.okafor", ts(2026, 9, 14, 16), "Fulfilled"),
     ("AR-3150", "AWS", "y.tanaka", "human", "y.tanaka", "group:Engineering",
@@ -1478,14 +1437,11 @@ def generate_ac04(people: list[Person]) -> None:
     for login, (at, actor) in GITHUB_ADDS.items():
         events.append((at, "org.add_member", actor, login))
     for login, p in sorted(by_login.items()):
-        if p.term and PERIOD_START <= p.term <= PERIOD_END and p.iam not in GITHUB_NOT_REMOVED:
+        if p.term and PERIOD_START <= p.term <= PERIOD_END:
             events.append((datetime(p.term.year, p.term.month, p.term.day, 18, 5, tzinfo=UTC),
                            "org.remove_member", "lfischer-kl", login))
     events.append((ts(2026, 3, 17, 13), "repo.create", "wchen-kl", ""))
     events.append((ts(2026, 6, 2, 8, 45), "team.add_member", "wchen-kl", "npatel-kl"))
-    # CM-03 B: the CM-01 direct push bypassed recon-service's branch protection.
-    events.append((CM_DIRECT_PUSH[1], "protected_branch.policy_override", CM_DIRECT_PUSH[2],
-                   ""))
     events.sort()
     out = []
     for at, action, actor, user in events:
@@ -1496,8 +1452,6 @@ def generate_ac04(people: list[Person]) -> None:
             e["user"] = user
         if action == "repo.create":
             e["repo"] = f"{GITHUB_ORG}/fx-rates-loader"
-        if action.startswith("protected_branch."):
-            e["repo"], e["branch"] = f"{GITHUB_ORG}/{CM_DIRECT_PUSH[0]}", "main"
         out.append(e)
     write("github/orgs_audit-log.json", json_bytes([out]))
 
@@ -1527,20 +1481,23 @@ def generate_ac04(people: list[Person]) -> None:
 # ---------------------------------------------------------------------------
 
 # (identifier, engine, environment, master, iam auth, log exports, parameter group,
-#  activity stream). recon-prod exports PostgreSQL logs but its default parameter
-# group does not load pgaudit, so statements are not audited (AC-07 attribute C).
+#  activity stream). Both production databases load pgaudit and export their logs, so
+# AC-07 attribute C passes.
 RDS_INSTANCES = [
     ("analytics-dev", "postgres", "development", "postgres", False, [], "default.postgres15",
      None),
     ("ledger-prod", "postgres", "production", "postgres", True, ["postgresql", "upgrade"],
      "ledger-prod-pg15", None),
     ("recon-prod", "postgres", "production", "postgres", False, ["postgresql"],
-     "default.postgres15", None),
+     "recon-prod-pg15", None),
 ]
 PG_PARAMS = {
     "ledger-prod-pg15": {"shared_preload_libraries": "pg_stat_statements,pgaudit",
                          "pgaudit.log": "write,ddl,role", "log_connections": "1",
                          "rds.force_ssl": "1"},
+    "recon-prod-pg15": {"shared_preload_libraries": "pg_stat_statements,pgaudit",
+                        "pgaudit.log": "write,ddl,role", "log_connections": "1",
+                        "rds.force_ssl": "1"},
     "default.postgres15": {"shared_preload_libraries": "pg_stat_statements",
                            "log_connections": "0"},
 }
@@ -1645,7 +1602,6 @@ LOG_BUCKET = "kestrel-cloudtrail-logs"
 APP_BUCKET = "kestrel-app-logs"
 ORG_TRAIL = "org-security-trail"
 # AC-09 A: the security trail was stopped for 7h35m during the period.
-TRAIL_STOPPED = (ts(2026, 3, 14, 2, 10), ts(2026, 3, 14, 9, 45))
 
 
 def _trail_arn(name: str, region: str = "us-east-1") -> str:
@@ -1676,11 +1632,10 @@ def generate_ac09() -> None:
         {"TrailARN": app, "Name": "ledger-api-data-events", "HomeRegion": "us-east-1"},
         # Single-region trail homed elsewhere: not returned by DescribeTrails here.
         {"TrailARN": eu, "Name": "eu-sandbox-trail", "HomeRegion": "eu-west-1"}]}]))
-    stop, start = TRAIL_STOPPED
     write(f"aws/cloudtrail/GetTrailStatus_{ORG_TRAIL}.json", json_bytes({
         "IsLogging": True, "LatestDeliveryTime": ts(2026, 12, 19, 15, 12),
         "LatestDigestDeliveryTime": ts(2026, 12, 19, 14, 58),
-        "StartLoggingTime": start, "StopLoggingTime": stop,
+        "StartLoggingTime": ts(2021, 4, 12, 10),
         "LatestDeliveryAttemptTime": "2026-12-19T15:12:00Z",
         "LatestDeliveryAttemptSucceeded": "2026-12-19T15:12:00Z"}))
     write("aws/cloudtrail/GetTrailStatus_ledger-api-data-events.json", json_bytes({
@@ -1709,8 +1664,8 @@ def generate_ac09() -> None:
     def err(code: str) -> dict[str, Any]:
         return {"Error": {"Code": code, "Message": "synthetic"}}
 
-    # AC-09 C: versioned, but no Object Lock, no MFA delete and no deny on deletion.
-    # D passes: logs move to Glacier after 90 days and expire after 7 years.
+    # AC-09 is clean. C: Object Lock in COMPLIANCE mode, so nobody can delete a log file
+    # within a year. D: logs move to Glacier after 90 days and expire after 7 years.
     s3 = {
         LOG_BUCKET: {
             "GetBucketPolicy": delivery_policy(LOG_BUCKET, [
@@ -1719,7 +1674,9 @@ def generate_ac09() -> None:
                                                 f"arn:aws:s3:::{LOG_BUCKET}/*"],
                  "Condition": {"Bool": {"aws:SecureTransport": "false"}}}]),
             "GetBucketVersioning": {"Status": "Enabled", "MFADelete": "Disabled"},
-            "GetObjectLockConfiguration": err("ObjectLockConfigurationNotFoundError"),
+            "GetObjectLockConfiguration": {"ObjectLockConfiguration": {
+                "ObjectLockEnabled": "Enabled",
+                "Rule": {"DefaultRetention": {"Mode": "COMPLIANCE", "Days": 365}}}},
             "GetBucketLifecycleConfiguration": {"Rules": [
                 {"ID": "archive-then-expire", "Status": "Enabled",
                  "Filter": {"Prefix": "security/"},
@@ -1740,12 +1697,7 @@ def generate_ac09() -> None:
         for op, body in ops.items():
             write(f"aws/s3/{op}_{bucket}.json", json_bytes(body))
 
-    res = [("AWS::CloudTrail::Trail", org)]
     events = [
-        _event("StopLogging", "cloudtrail.amazonaws.com", stop, "p.osei", False, res,
-               {"name": org}),
-        _event("StartLogging", "cloudtrail.amazonaws.com", start, "p.osei", False, res,
-               {"name": org}),
         _event("PutEventSelectors", "cloudtrail.amazonaws.com", ts(2026, 6, 1, 14), "w.chen",
                False, [("AWS::CloudTrail::Trail", app)], {"trailName": app}),
         _event("DescribeTrails", "cloudtrail.amazonaws.com", ts(2026, 12, 19, 15, 30),
@@ -1768,20 +1720,20 @@ def generate_cm03() -> None:
     not_protected = {"message": "Branch not protected",
                      "documentation_url": "https://docs.github.com/rest/branches/branch-protection"
                                           "#get-branch-protection", "status": "404"}
-    # ledger-api: protected by a repository ruleset. CM-03 A: approvals are not dismissed
-    # when new commits are pushed (the gap behind CM-02's stale approval on #442).
+    # CM-03 is clean. ledger-api: protected by a repository ruleset.
     src = {"ruleset_source_type": "Repository", "ruleset_source": f"{GITHUB_ORG}/ledger-api",
            "ruleset_id": 4101}
     rules = [
         {"type": "deletion"},
         {"type": "non_fast_forward"},
         {"type": "pull_request", "parameters": {
-            "required_approving_review_count": 1, "dismiss_stale_reviews_on_push": False,
+            "required_approving_review_count": 1, "dismiss_stale_reviews_on_push": True,
             "require_code_owner_review": False, "require_last_push_approval": False,
             "required_review_thread_resolution": False}},
         {"type": "required_status_checks", "parameters": {
             "strict_required_status_checks_policy": True,
-            "required_status_checks": [{"context": "ci/build"}, {"context": "ci/test"}]}},
+            "required_status_checks": [{"context": "build"}, {"context": "unit-tests"},
+                                       {"context": "integration-tests"}]}},
     ]
     write("github/repos_ledger-api_branches_main_protection.json", resp(404, not_protected))
     write("github/repos_ledger-api_rules_branches_main.json",
@@ -1796,14 +1748,14 @@ def generate_cm03() -> None:
         "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
         "rules": rules, "created_at": "2024-02-01T10:00:00Z",
         "updated_at": "2024-02-01T10:00:00Z"}))
-    # recon-service: classic protection. CM-03 B: not enforced for administrators, and the
-    # org audit log shows the override used for the 2026-06-18 direct push.
+    # recon-service: classic protection, enforced for administrators too.
     write("github/repos_recon-service_branches_main_protection.json", resp(200, {
         "url": f"https://api.github.com/repos/{GITHUB_ORG}/recon-service/branches/main/"
                "protection",
-        "required_status_checks": {"strict": False, "contexts": ["ci"],
-                                   "checks": [{"context": "ci", "app_id": 15368}]},
-        "enforce_admins": {"enabled": False},
+        "required_status_checks": {"strict": False, "contexts": ["build", "unit-tests"],
+                                   "checks": [{"context": "build", "app_id": 15368},
+                                              {"context": "unit-tests", "app_id": 15368}]},
+        "enforce_admins": {"enabled": True},
         "required_pull_request_reviews": {
             "dismiss_stale_reviews": True, "require_code_owner_reviews": False,
             "required_approving_review_count": 1, "require_last_push_approval": False},
@@ -1881,17 +1833,14 @@ def generate_op01(by_handle: dict[str, Person]) -> tuple[list[dict[str, Any]], l
         return datetime.strptime(key.rsplit(" ", 2)[-2] + " " + key.rsplit(" ", 1)[-1],
                                  "%Y-%m-%d %H:%M").replace(tzinfo=UTC)
 
-    # OP-01 A, in the sample: recon-prod snapshot failed and nobody raised an incident.
-    fail_no_ticket = pick("recon-prod")
+    # OP-01 is clean: every failure below was ticketed and resolved, or retried in time.
     # Not an exception, in the sample: ledger-prod failed, ticketed, resolved next day.
     fail_resolved = pick("ledger-prod")
-    # OP-01 A, in the sample: no job started at all for a ledger-prod run (missed).
-    missed = pick("ledger-prod", 1)
     # Not an exception: the exports backup failed and AWS Backup retried it in the window.
     retried = next((k for k in sampled if k.startswith("kestrel-finance-exports ")),
                    pick("kestrel-finance-exports", 0, inside=False))
-    # OP-01 B, outside the sample: PARTIAL exports backup, incident resolved 6 days later.
-    late = next(k for k in sorted(set(keys) - set(sampled))
+    # Not an exception: PARTIAL exports backup, incident resolved the next business day.
+    partial = next(k for k in sorted(set(keys) - set(sampled))
                 if k.startswith("kestrel-finance-exports ") and due_of(k).weekday() == 3
                 and due_of(k) > ts(2026, 5, 1) and k != retried)
 
@@ -1935,20 +1884,14 @@ def generate_op01(by_handle: dict[str, Person]) -> tuple[list[dict[str, Any]], l
             key = run_key(arn, d)
             start = d + timedelta(minutes=2 + (i * 7) % 8)
             mins = 14 if name.startswith("kestrel") else 22 + (i * 5) % 19
-            if key == missed:
-                continue
-            if key == fail_no_ticket:
-                job(name, start, "FAILED", 3, "Backup job failed because the DB instance "
-                    "recon-prod is in storage-optimization state and a snapshot cannot be "
-                    "created.")
-            elif key == fail_resolved:
+            if key == fail_resolved:
                 fail_resolved_job = job(name, start, "FAILED", 4, "Insufficient privileges to "
                                         "perform this action: kms:CreateGrant on the vault key.")
             elif key == retried:
                 job(name, start, "FAILED", 2, "An internal error occurred. Please retry.")
                 job(name, start + timedelta(minutes=35), "COMPLETED", mins)
-            elif key == late:
-                late_job = job(name, start, "PARTIAL", 18, "Some objects could not be "
+            elif key == partial:
+                partial_job = job(name, start, "PARTIAL", 18, "Some objects could not be "
                                "backed up: AccessDenied on prefix month-end/.")
             else:
                 job(name, start, "COMPLETED", mins)
@@ -2031,7 +1974,7 @@ def generate_op01(by_handle: dict[str, Person]) -> tuple[list[dict[str, Any]], l
         return by_handle[h].email
 
     fr = fail_resolved_job["CreationDate"]
-    lt = late_job["CreationDate"]
+    pt = partial_job["CreationDate"]
     incidents = [
         ["INC-3061", "Backup job failed for ledger-prod: KMS grant denied", "Backup", "P2",
          "AWS Backup", fail_resolved_job["BackupJobId"], iso(fr + timedelta(minutes=48)),
@@ -2039,8 +1982,8 @@ def generate_op01(by_handle: dict[str, Person]) -> tuple[list[dict[str, Any]], l
          "Vault key policy change removed the backup role's grant; policy restored and an "
          "on-time backup confirmed.", mail("p.osei"), mail("p.osei")],
         ["INC-3094", "Partial backup of kestrel-finance-exports (AccessDenied)", "Backup", "P3",
-         "AWS Backup", "kestrel-finance-exports", iso(lt + timedelta(hours=3)),
-         iso(lt + timedelta(days=6, hours=2)), "Closed",
+         "AWS Backup", "kestrel-finance-exports", iso(pt + timedelta(hours=3)),
+         iso(pt + timedelta(days=1, hours=4)), "Closed",
          "Bucket policy on month-end/ denied the backup role; policy corrected.",
          mail("p.osei"), mail("p.osei")],
         ["INC-3088", "Bank statement import rejecting files with a byte-order mark",
@@ -2053,9 +1996,8 @@ def generate_op01(by_handle: dict[str, Person]) -> tuple[list[dict[str, Any]], l
          "Closed", "Unpaginated query exceeded the gateway timeout; export paginated.",
          mail("q.zhang"), mail("q.zhang")],
     ]
-    print(f"  OP-01 sample {len(sampled)} of {len(keys)} runs; planted: no ticket "
-          f"{fail_no_ticket}, resolved {fail_resolved}, missed {missed}, retried {retried}, "
-          f"late {late}")
+    print(f"  OP-01 sample {len(sampled)} of {len(keys)} runs; clean: resolved "
+          f"{fail_resolved}, retried {retried}, partial {partial}")
     return jobs, incidents
 
 
@@ -2089,7 +2031,6 @@ def generate_op02(by_handle: dict[str, Person], backup_jobs: list[dict[str, Any]
     outside = [k for k, _n, _w in sorted(required) if k not in sampled]
     untested, retested = sampled[0], sampled[1]           # A exception; pass after retest
     contradicted = next(k for k in outside if k.startswith("recon-prod"))  # B
-    self_reviewed = next(k for k in outside if k.startswith("ledger-prod"))  # B
 
     completed = {(j["ResourceName"], j["CreationDate"].date()): j for j in backup_jobs
                  if j["State"] == "COMPLETED" and j.get("CreatedBy")}
@@ -2126,7 +2067,7 @@ def generate_op02(by_handle: dict[str, Person], backup_jobs: list[dict[str, Any]
         return j
 
     def entry(name: str, day: date, j: dict[str, Any], result: str, *,
-              reviewed_by: str | None = None, issue: str = "") -> None:
+              issue: str = "") -> None:
         rtype = BACKUP_RESOURCES[name][1]
         what = (f"Restored to a scratch instance; row counts of all {name} tables and the "
                 "control totals agreed to production as at the backup time"
@@ -2135,7 +2076,7 @@ def generate_op02(by_handle: dict[str, Person], backup_jobs: list[dict[str, Any]
         log.append([f"RT-{len(log) + 101}", BACKUP_RESOURCES[name][0], j["RecoveryPointArn"],
                     j["RestoreJobId"], day.isoformat(), tester, result,
                     what if result == "Pass" else "Restore did not complete; not validated",
-                    reviewed_by or reviewer, (day + timedelta(days=1)).isoformat(), issue])
+                    reviewer, (day + timedelta(days=1)).isoformat(), issue])
 
     for key, name, w in required:
         day = weekday_on_or_after(w[0] + timedelta(days=44))
@@ -2159,8 +2100,6 @@ def generate_op02(by_handle: dict[str, Person], backup_jobs: list[dict[str, Any]
         elif key == contradicted:  # OP-02 B: log says Pass, AWS Backup says FAILED
             entry(name, day, restore(name, day, "FAILED", "Restore failed: insufficient "
                                      "storage in the target subnet group."), "Pass")
-        elif key == self_reviewed:  # OP-02 B: tester reviewed their own test
-            entry(name, day, restore(name, day, "COMPLETED"), "Pass", reviewed_by=tester)
         else:
             entry(name, day, restore(name, day, "COMPLETED"), "Pass")
 
@@ -2192,8 +2131,7 @@ def generate_op02(by_handle: dict[str, Person], backup_jobs: list[dict[str, Any]
         "generated_at": "2026-12-18T20:20:00+00:00",
         "provided_by": f"Marcus Okafor, IT Manager (marcus.okafor@{DOMAIN})",
     }))
-    print(f"  OP-02 sample {sampled} of {len(required)}; contradicted {contradicted}, "
-          f"self-reviewed {self_reviewed}")
+    print(f"  OP-02 sample {sampled} of {len(required)}; contradicted {contradicted}")
     return incidents
 
 
@@ -2222,7 +2160,7 @@ AR_DISABLED = (ts(2026, 8, 3, 9, 12), ts(2026, 8, 7, 17, 40))  # billing platfor
 # OP-04 changes that do not stop runs (OP-03 rebuilds the schedule around them):
 MONTH_END_RESCHEDULE = (ts(2026, 6, 10, 11, 20), "cron(0 4 1 * ? *)")  # (when, old schedule)
 GL_TARGET_CHANGE = ts(2026, 4, 22, 15, 40)  # new FX feed passed as input; same state machine
-GL_PAUSE = (ts(2026, 9, 14, 14, 0), ts(2026, 9, 14, 14, 25))  # no ticket; no run missed
+GL_PAUSE = (ts(2026, 9, 14, 14, 0), ts(2026, 9, 14, 14, 25))  # CHG-2067; no run missed
 AD_HOC = ("accruals-posting", ts(2026, 4, 2, 15, 10))  # manual re-post after a correction
 
 
@@ -2429,7 +2367,7 @@ def generate_op03(by_handle: dict[str, Person]) -> list[list[Any]]:
 # Fills every unused number from INC-3040 to INC-3130 around the incidents the OP-01 to
 # OP-03 generators wrote, so the numbering has no gaps (IPE-OP05-02). Fillers carry no
 # related_ref, so they never link to a backup or job failure. The generator computes the
-# seed 20261219 sample (recurring: 25) and plants conditions inside or outside it.
+# seed 20261219 sample (recurring: 25) and plants its conditions inside it.
 
 INCIDENT_TEMPLATES = [  # (title, category, system)
     ("Journal import rejected a file with an unknown account", "Application", "ledger-api"),
@@ -2501,9 +2439,7 @@ def generate_op05(by_handle: dict[str, Person], existing: list[list[Any]]) -> li
                            seed=20261219, control_id="OP-05")
     sampled = sorted(i.occurrence.key for i in sample.items)
     fillers_in = [k for k in sampled if k in rows]
-    fillers_out = [k for k in sorted(keys) if k in rows and k not in sampled]
     no_rca, late = fillers_in[0], fillers_in[1]
-    still_open, unprioritized = fillers_out[3], fillers_out[-4]
 
     r = rows[no_rca]  # OP-05 C: P1 with no root cause
     r[3], r[9] = "P1", ""
@@ -2513,12 +2449,8 @@ def generate_op05(by_handle: dict[str, Person], existing: list[list[Any]]) -> li
     opened = datetime.fromisoformat(r[6])
     r[7] = iso(opened + timedelta(days=8 if opened.weekday() < 2 else 9, hours=2))
     r[9] = INCIDENT_RCA.get(r[4], "Configuration error; corrected.")
-    r = rows[still_open]  # OP-05 B: still open at extraction
-    r[3], r[7], r[8] = "P3", "", "In Progress"
-    r = rows[unprioritized]  # OP-05 A: no priority and no assignee
-    r[3], r[11] = "", ""
     print(f"  OP-05 sample {len(sampled)} of {len(keys)} incidents; planted: no root cause "
-          f"{no_rca}, late {late}, open {still_open}, unprioritized {unprioritized}")
+          f"{no_rca}, late {late}")
     return list(rows.values())
 
 
@@ -2573,13 +2505,12 @@ def generate_sd01(by_handle: dict[str, Person]) -> None:
         ["REL-103", "recon-service", "recon-service", "2.0.0", "Major release", "Live",
          d("2026-03-23"), "maya.haddad", d("2026-03-19"), "marcus.okafor", d("2026-03-20"),
          "No", "", None, ""],
-        # SD-01 C: ledger schema conversion validated three days after go-live
         ["REL-104", "ledger-api", "ledger-api", "4.0.0", "Major release", "Live",
          d("2026-06-15"), "grace.lee", d("2026-06-10"), "priya.raman", d("2026-06-11"), "Yes",
-         "hannah.kim", d("2026-06-18"), "MIG-202"],
-        # SD-01 B: recorded as minor; go-live approved two days after go-live
+         "hannah.kim", d("2026-06-14"), "MIG-202"],
+        # Not an exception: recorded as minor, but a major release on GitHub (IPE-SD01-02)
         ["REL-105", "recon-service", "recon-service", "3.0.0", "Minor release", "Live",
-         d("2026-07-20"), "vera.horvat", d("2026-07-15"), "marcus.okafor", d("2026-07-22"),
+         d("2026-07-20"), "vera.horvat", d("2026-07-15"), "marcus.okafor", d("2026-07-17"),
          "No", "", None, ""],
         ["REL-106", "Expense management", "", "", "New system", "Cancelled", d("2026-05-04"),
          "", None, "", None, "No", "", None, ""],
@@ -2676,29 +2607,26 @@ def generate_sd02(by_handle: dict[str, Person]) -> None:
            "Billing platform", ["sku_no", "price"], prices, prices, "price", "sku_no",
            people=ok)
 
-    # MIG-202: ledger 4.0 schema conversion (REL-104). SD-02 B: one balance changed by
-    # 1,250.00; SD-02 C: reconciled and signed off by the same person, after go-live.
-    same = ("", "hannah.kim", date(2026, 6, 14), "hannah.kim", date(2026, 6, 18))
+    # SD-02 is clean: every migration reconciles, with an independent sign-off.
+    # MIG-202: ledger 4.0 schema conversion (REL-104), signed off before go-live.
+    ledger = ("", "hannah.kim", date(2026, 6, 14), "grace.lee", date(2026, 6, 14))
     balances = [[400000 + i * 10, f"CC{i % 37:03d}", amount("bal", i)] for i in range(2340)]
-    changed = [list(r) for r in balances]
-    changed[1187][2] = changed[1187][2] - Decimal("1250.00")
     entity("MIG-202", "REL-104", "Ledger 4.0: balances and journal history", "gl_balances",
            ts(2026, 6, 13, 20), "ledger-api 3.x (PostgreSQL 13)",
            "ledger-api 4.0 (PostgreSQL 16)", ["account_no", "cost_centre", "balance"],
-           balances, changed, "balance", "account_no", people=same)
+           balances, balances, "balance", "account_no", people=ledger)
     journals = [[9000001 + i, amount("jnl", i, lo=-90000, hi=90000)] for i in range(1840)]
     entity("MIG-202", "REL-104", "Ledger 4.0: balances and journal history",
            "journal_history", ts(2026, 6, 13, 22), "ledger-api 3.x (PostgreSQL 13)",
            "ledger-api 4.0 (PostgreSQL 16)", ["journal_no", "amount"], journals, journals,
-           "amount", "journal_no", people=same)
+           "amount", "journal_no", people=ledger)
 
-    # MIG-203: historical bank statement load, no release. SD-02 A and B: 12 lines lost.
+    # MIG-203: historical bank statement load, no release.
     lines = [[30000001 + i, amount("stmt", i, lo=-20000, hi=60000)] for i in range(1280)]
-    lost = set(range(640, 652))
     entity("MIG-203", "", "Bank statement archive load into recon-service",
            "bank_statement_lines", ts(2026, 8, 10, 21), "Bank archive (SFTP files)",
            "recon-service", ["line_no", "amount"], lines,
-           [r for i, r in enumerate(lines) if i not in lost], "amount", "line_no",
+           lines, "amount", "line_no",
            people=("", "remy.dubois", date(2026, 8, 11), "grace.lee", date(2026, 8, 12)))
 
     # MIG-200: before the period (REL-100); no extracts kept.

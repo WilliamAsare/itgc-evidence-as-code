@@ -46,7 +46,11 @@ def test_cloudtrail_fixture_records_coverage(tmp_path: Path) -> None:
     store = EvidenceStore(tmp_path, "demo")
     ct = CloudTrailAuditLog(transport, store, "caller")
     s = ct.activity_by("b.holt", T0, datetime(2026, 12, 19, tzinfo=UTC))
-    assert len(s.value.events) == 3
+    assert [(e.event_name, e.event_time) for e in s.value.events] == [
+        ("DescribeServices", datetime(2026, 8, 14, 15, 2, tzinfo=UTC))]
+    root = ct.activity_by("root", datetime(2025, 10, 1, tzinfo=UTC),
+                          datetime(2026, 12, 19, tzinfo=UTC))
+    assert len(root.value.events) == 5  # several events in one response
     assert s.value.coverage_start == datetime(2025, 9, 1, tzinfo=UTC)
     assert s.value.covers_query
     assert s.evidence.raw_path == "evidence/aws/cloudtrail/LookupEvents_Username_b.holt.json"

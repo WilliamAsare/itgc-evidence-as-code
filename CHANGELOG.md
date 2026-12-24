@@ -9,6 +9,36 @@ version of the tool behind a set of workpapers can always be looked up here.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-23
+
+Changes from an audit manager's review of the demo output.
+
+### Added
+
+- **Deficiency listing:** six blank, shaded columns for the auditor to complete:
+  deficiency classification (a dropdown with control deficiency, significant
+  deficiency and material weakness), compensating controls, financial statement
+  accounts and assertions affected, likelihood and magnitude, remediation status
+  and date, and auditor conclusion and initials. A note at the top says severity
+  is auditor judgment and is not determined by the tool.
+
+### Changed
+
+- **Item-level and attribute-level results are separate.** "Deviations (sample)"
+  counted failed attributes, so it could be higher than items tested. The
+  Summary, Test Results and Exceptions tabs, the roll-up, `summary.md` and the
+  terminal table now show items tested, items with exceptions and attribute
+  deviations in the sample, and the last two outside it. Anything that parses
+  `summary.md` or the roll-up's Control Summary by column needs updating.
+- **The "Preliminary classification" column is gone** from the Exceptions tab and
+  the deficiency listing. The auditor's columns on the listing replace it.
+- **The demo is more realistic.** AC-06, AC-09, CM-03, OP-01, OP-04 and SD-02 now
+  conclude "Effective". The other controls have one or two items with planted
+  exceptions each, down from as many as six. AC-01's IPE exception and the
+  sampling seed are unchanged. `docs/demo-data.md` lists every planted
+  exception.
+- The terminal table fits an 80-column window, with one line per control.
+
 ## [1.3.3] - 2026-12-23
 
 Fixes four reporting issues found on a consolidated live run. Test results and
@@ -339,7 +369,8 @@ auditor-ready workpapers.
   also checks that the demo data regenerates unchanged and runs a full demo
   with `itgc verify`.
 
-[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.3...HEAD
+[Unreleased]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.3...v1.4.0
 [1.3.3]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/WilliamAsare/itgc-evidence-as-code/compare/v1.3.0...v1.3.1

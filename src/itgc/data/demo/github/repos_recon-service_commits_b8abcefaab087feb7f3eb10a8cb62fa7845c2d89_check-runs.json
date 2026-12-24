@@ -18,7 +18,7 @@
           "slug": "github-actions"
         },
         "completed_at": "2025-12-15T12:03:00Z",
-        "conclusion": "failure",
+        "conclusion": "success",
         "head_sha": "b8abcefaab087feb7f3eb10a8cb62fa7845c2d89",
         "id": 20307363342,
         "name": "unit-tests",

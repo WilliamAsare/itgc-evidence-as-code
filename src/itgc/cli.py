@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from rich import box
 from rich.console import Console
 from rich.table import Table
 
@@ -54,17 +55,21 @@ def run(
         raise typer.Exit(code=2) from None
     write_outputs(result)
 
-    t = Table(title=f"{cfg.engagement.entity}  {cfg.period.label}", show_lines=False)
-    for col in ("Control", "IPE exceptions", "Items tested", "Deviations (sample)",
-                "Deviations (outside)", "Conclusion"):
-        t.add_column(col)
+    # Short headings and conclusions keep one line per control in an 80-column terminal.
+    t = Table(title=f"{cfg.engagement.entity}  {cfg.period.label}", box=box.SIMPLE_HEAD,
+              padding=(0, 1), collapse_padding=True,
+              caption="Items with exceptions and attribute deviations: in and outside the sample. "
+                      "n/e = not evaluated (use --full-population).")
+    t.add_column("Control", no_wrap=True)
+    for col in ("IPE\nexc.", "Items\ntested", "Items\nw/ exc.\n(in)", "Attr.\ndevs.\n(in)",
+                "Items\nw/ exc.\n(out)", "Attr.\ndevs.\n(out)"):
+        t.add_column(col, justify="right", no_wrap=True)
+    t.add_column("Conclusion", no_wrap=True)
     for cr in result.controls:
         style = "green" if cr.conclusion is Conclusion.EFFECTIVE else "red"
         t.add_row(cr.control_id, str(len(cr.ipe_exceptions)),
-                  str(len(cr.sample.items)) if cr.sample else "-",
-                  str(len(cr.sample_deviations)),
-                  str(len(cr.outside_deviations)) if cr.full_population_performed else "n/e",
-                  f"[{style}]{cr.conclusion.value}[/{style}]")
+                  *[str(v) for _, v in cr.counts.rows("n/e")],
+                  f"[{style}]{cr.conclusion.value.split(':')[0]}[/{style}]")
     console.print(t)
     console.print(f"Run directory: [bold]{result.run_dir}[/bold]")
     for name, path in result.outputs.items():
