@@ -1,0 +1,30 @@
+[
+  {
+    "Parameters": [
+      {
+        "ApplyType": "static",
+        "ParameterName": "log_connections",
+        "ParameterValue": "1",
+        "Source": "user"
+      },
+      {
+        "ApplyType": "static",
+        "ParameterName": "pgaudit.log",
+        "ParameterValue": "write,ddl,role",
+        "Source": "user"
+      },
+      {
+        "ApplyType": "static",
+        "ParameterName": "rds.force_ssl",
+        "ParameterValue": "1",
+        "Source": "user"
+      },
+      {
+        "ApplyType": "static",
+        "ParameterName": "shared_preload_libraries",
+        "ParameterValue": "pg_stat_statements,pgaudit",
+        "Source": "user"
+      }
+    ]
+  }
+]

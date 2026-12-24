@@ -27,7 +27,10 @@ TABS = ["Summary", "Population", "IPE Validation", "Sample", "Test Results", "Ex
 MAX_WIDTH = 60
 
 CAUSE_TBD = "To be determined through inquiry of the control owner."
-CLASSIFICATION_TBD = "Auditor judgement required (deficiency / significant deficiency / MW)"
+SEVERITY_NOTE = ("Severity is auditor judgment and is not determined by this tool. Complete the "
+                 "classification on the Deficiency Listing in ITGC_Rollup.xlsx.")
+COUNTS_NOTE = ("An item with exceptions is one tested item that failed at least one attribute. An "
+               "item can fail several attributes, so attribute deviations can exceed items tested.")
 
 
 # Excel refuses (reports as corrupt) a workbook with a cell longer than this.
@@ -195,7 +198,14 @@ def _header(cr: ControlResult, run: RunResult) -> list[tuple[str, str]]:
 def _deviation_rows(devs: list[Deviation]) -> list[list[Any]]:
     return [[d.deviation_id, f"{d.attribute_id}: {d.attribute_name}", d.occurrence_key,
              d.sub_item or "-", d.condition, d.criteria, CAUSE_TBD, d.effect,
-             ", ".join(d.evidence_refs), CLASSIFICATION_TBD, ""] for d in devs]
+             ", ".join(d.evidence_refs), ""] for d in devs]
+
+
+def _write_counts(sh: Sheet, cr: ControlResult) -> None:
+    sh.section("Results summary")
+    for label, value in cr.counts.rows():
+        sh.kv(label, value)
+    sh.note(COUNTS_NOTE)
 
 
 def _ipe_exception_effect(cr: ControlResult) -> str:
@@ -275,9 +285,8 @@ def write_summary(wb: Workbook, cr: ControlResult, run: RunResult) -> None:
     fill = {Conclusion.EFFECTIVE: S.PASS_FILL}.get(cr.conclusion, S.EXC_FILL)
     sh.kv("Overall conclusion", cr.conclusion.value, value_font=S.CONCLUSION)
     sh.ws.cell(row=sh.row - 1, column=2).fill = fill
-    sh.kv("Deviations in sample", len(cr.sample_deviations))
-    sh.kv("Deviations identified outside sample",
-          len(cr.outside_deviations) if cr.full_population_performed else "Not evaluated")
+    for count_label, figure in cr.counts.rows():
+        sh.kv(count_label, figure)
     for n in cr.conclusion_notes:
         sh.kv("Note", n)
     if cr.conclusion is Conclusion.NOT_CONCLUDED_IPE:
@@ -428,6 +437,7 @@ def write_results(wb: Workbook, cr: ControlResult, run: RunResult) -> None:
     ref = f"{cr.control_id}.5"
     sh = Sheet(wb.create_sheet("Test Results"), ref, _header(cr, run), run.ctx.mode == "demo",
                f"{cr.control_id}: Test Results")
+    _write_counts(sh, cr)
     sh.section("Attributes")
     sh.table(["Attr", "Attribute", "Criteria", "Procedure", "Automated"],
              [[a.id, a.name, a.criteria, a.procedure, "Yes" if a.automated else "No"]
@@ -451,7 +461,9 @@ def write_exceptions(wb: Workbook, cr: ControlResult, run: RunResult) -> None:
     sh = Sheet(wb.create_sheet("Exceptions"), ref, _header(cr, run), run.ctx.mode == "demo",
                f"{cr.control_id}: Exceptions")
     cols = ["Ref", "Attribute / check", "Item", "Sub-item", "Condition", "Criteria", "Cause",
-            "Effect", "Evidence", "Preliminary classification", "Management response"]
+            "Effect", "Evidence", "Management response"]
+    sh.note(SEVERITY_NOTE)
+    _write_counts(sh, cr)
 
     sh.section("1. IPE exceptions")
     sh.table(cols, [[r.check_id, f"{r.check_type.value}: {r.population}",
@@ -459,15 +471,15 @@ def write_exceptions(wb: Workbook, cr: ControlResult, run: RunResult) -> None:
                      f"{len(r.unexplained)} unexplained difference(s): " + "; ".join(
                          f"{d.key} ({d.side.lower()})" for d in r.unexplained),
                      r.description, CAUSE_TBD, _ipe_exception_effect(cr),
-                     ", ".join(r.evidence_refs), CLASSIFICATION_TBD, ""]
+                     ", ".join(r.evidence_refs), ""]
                     for r in cr.ipe_exceptions],
              empty="None.")
 
-    sh.section("2. Deviations in the sample (test of record)")
+    sh.section("2. Attribute deviations in the sample (test of record)")
     sh.table(cols, _deviation_rows(cr.sample_deviations),
              empty="None." if cr.sample_tests else "Testing not performed.")
 
-    sh.section("3. Deviations identified outside the sample")
+    sh.section("3. Attribute deviations identified outside the sample")
     sh.note("Identified through full-population testing of automated attributes. These do not "
             "change the sample of record but must be evaluated as known deviations.")
     if cr.full_population_performed:

@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
-from itgc.engine.runner import ControlResult, RunResult
+from itgc.engine.models import Deviation
+from itgc.engine.runner import COUNT_LABELS, ControlResult, RunResult
 
 
 def _cell(s: object) -> str:
@@ -15,23 +16,29 @@ def _cell(s: object) -> str:
 MAX_ITEMS = 4
 
 
+def _group(devs: list[Deviation], items: int) -> str:
+    by_attr = Counter(d.attribute_id for d in devs)
+    attrs = ", ".join(f"{a} x{n}" for a, n in sorted(by_attr.items()))
+    keys = list(dict.fromkeys(_cell(d.occurrence_key) for d in devs))
+    shown = ", ".join(f"`{k}`" for k in keys[:MAX_ITEMS])
+    more = f" and {len(keys) - MAX_ITEMS} more" if len(keys) > MAX_ITEMS else ""
+    return (f"{items} item(s) with exceptions, {len(devs)} attribute deviation(s) ({attrs}): "
+            f"{shown}{more}.")
+
+
 def _findings_line(cr: ControlResult) -> str:
-    """One line per control: IPE exceptions, deviations by attribute, items affected."""
+    """One line per control: IPE exceptions, then items and attribute deviations in and
+    outside the sample."""
     parts = []
     if cr.ipe_exceptions:
         ids = ", ".join(f"{r.check_id} ({len(r.unexplained)} item(s))" for r in cr.ipe_exceptions)
         parts.append(f"IPE exception(s): {ids}.")
-    if cr.deviations:
-        sample = [d for d in cr.deviations if d.in_sample]
-        outside = len(cr.deviations) - len(sample)
-        by_attr = Counter(d.attribute_id for d in cr.deviations)
-        counts = ", ".join(f"{a} x{n}" for a, n in sorted(by_attr.items()))
-        items = list(dict.fromkeys(_cell(d.occurrence_key) for d in cr.deviations))
-        shown = ", ".join(f"`{i}`" for i in items[:MAX_ITEMS])
-        more = f" and {len(items) - MAX_ITEMS} more" if len(items) > MAX_ITEMS else ""
-        where = f"{len(sample)} in sample" + (f", {outside} outside" if outside else "")
-        parts.append(f"{len(cr.deviations)} deviation(s) ({where}; attribute {counts}): "
-                     f"{shown}{more}.")
+    c = cr.counts
+    if cr.sample_deviations:
+        parts.append("In sample: " + _group(cr.sample_deviations, c.items_with_exceptions))
+    if cr.outside_deviations:
+        parts.append("Outside sample: " + _group(cr.outside_deviations,
+                                                 c.outside_items_with_exceptions or 0))
     if not parts:
         return ""
     return f"- **{cr.control_id}** {' '.join(parts)}"
@@ -59,17 +66,14 @@ def write_markdown(run: RunResult, path: Path) -> Path:
         "",
         "## Results",
         "",
-        "| Control | Title | IPE exceptions | Items tested | Deviations (sample) | "
-        "Deviations (outside sample) | Conclusion |",
-        "|---|---|---:|---:|---:|---:|---|",
+        "| Control | Title | IPE exceptions | " + " | ".join(COUNT_LABELS) + " | Conclusion |",
+        "|---|---|---:|" + "---:|" * len(COUNT_LABELS) + "---|",
     ]
     for cr in run.controls:
-        outside = (str(len(cr.outside_deviations)) if cr.full_population_performed
-                   else "not evaluated")
+        figures = " | ".join(str(v) for _, v in cr.counts.rows("not evaluated"))
         lines.append(
             f"| {cr.control_id} | {_cell(cr.definition.title)} | {len(cr.ipe_exceptions)} | "
-            f"{len(cr.sample.items) if cr.sample else 0} | {len(cr.sample_deviations)} | "
-            f"{outside} | **{_cell(cr.conclusion.value)}** |"
+            f"{figures} | **{_cell(cr.conclusion.value)}** |"
         )
 
     findings = [line for cr in run.controls if (line := _findings_line(cr))]

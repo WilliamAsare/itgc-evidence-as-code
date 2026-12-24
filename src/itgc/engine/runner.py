@@ -47,6 +47,45 @@ from itgc.ipe.models import EvidenceRecord, IPECheckResult, IPEResult
 MANIFEST = "run_manifest.json"
 
 
+@dataclass(frozen=True)
+class ResultCounts:
+    """The five figures every output reports for a control.
+
+    An item with exceptions is one tested item that failed at least one attribute. An
+    attribute deviation is one line on the Exceptions tab, so an item that fails three
+    attributes is one item with exceptions and three attribute deviations. The outside
+    figures are None when full-population testing was not performed.
+    """
+
+    items_tested: int
+    items_with_exceptions: int
+    attribute_deviations: int
+    outside_items_with_exceptions: int | None
+    outside_attribute_deviations: int | None
+
+    def rows(self, not_evaluated: str = "Not evaluated") -> list[tuple[str, int | str]]:
+        """(label, value) pairs, in the order and wording used in every output."""
+        def outside(n: int | None) -> int | str:
+            return not_evaluated if n is None else n
+
+        return [
+            ("Items tested", self.items_tested),
+            ("Items with exceptions (in sample)", self.items_with_exceptions),
+            ("Attribute deviations (in sample)", self.attribute_deviations),
+            ("Items with exceptions (outside sample)",
+             outside(self.outside_items_with_exceptions)),
+            ("Attribute deviations (outside sample)",
+             outside(self.outside_attribute_deviations)),
+        ]
+
+
+COUNT_LABELS = [label for label, _ in ResultCounts(0, 0, 0, None, None).rows()]
+
+
+def _items_with_exceptions(tests: list[ItemTest]) -> int:
+    return sum(any(r.result is Result.EXCEPTION for r in t.results) for t in tests)
+
+
 @dataclass
 class ControlResult:
     definition: ControlDefinition
@@ -78,6 +117,18 @@ class ControlResult:
     @property
     def outside_deviations(self) -> list[Deviation]:
         return [d for d in self.deviations if not d.in_sample]
+
+    @property
+    def counts(self) -> ResultCounts:
+        full = self.full_population_performed
+        return ResultCounts(
+            items_tested=len(self.sample_tests),
+            items_with_exceptions=_items_with_exceptions(self.sample_tests),
+            attribute_deviations=len(self.sample_deviations),
+            outside_items_with_exceptions=(
+                _items_with_exceptions(self.outside_tests) if full else None),
+            outside_attribute_deviations=len(self.outside_deviations) if full else None,
+        )
 
 
 @dataclass

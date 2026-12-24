@@ -1,5 +1,5 @@
 review_id,period_label,quarter_end,listing_extract_date,listing_record_count,reviewer_of_record_email,signoff_date,signoff_by_email
 UAR-FY26-Q1,FY2026 Q1,2025-12-31,2026-01-05,58,marcus.okafor@kestrelledger.example,2026-01-23,marcus.okafor@kestrelledger.example
-UAR-FY26-Q2,FY2026 Q2,2026-03-31,2026-04-06,57,marcus.okafor@kestrelledger.example,2026-05-22,marcus.okafor@kestrelledger.example
-UAR-FY26-Q3,FY2026 Q3,2026-06-30,2026-07-06,55,marcus.okafor@kestrelledger.example,2026-07-24,marcus.okafor@kestrelledger.example
+UAR-FY26-Q2,FY2026 Q2,2026-03-31,2026-04-06,57,marcus.okafor@kestrelledger.example,2026-04-24,marcus.okafor@kestrelledger.example
+UAR-FY26-Q3,FY2026 Q3,2026-06-30,2026-07-06,54,marcus.okafor@kestrelledger.example,2026-07-24,marcus.okafor@kestrelledger.example
 UAR-FY26-Q4,FY2026 Q4,2026-09-30,2026-10-05,52,marcus.okafor@kestrelledger.example,2026-10-21,marcus.okafor@kestrelledger.example

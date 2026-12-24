@@ -258,36 +258,6 @@
         "Username": "m.okafor"
       },
       {
-        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"bc9ab444-b1b6-71e9-37e4-3dadd98c0d73\",\"eventName\":\"DeleteUser\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-05-11T20:15:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"j.alvarez\"},\"sourceIPAddress\":\"203.0.113.189\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
-        "EventId": "bc9ab444-b1b6-71e9-37e4-3dadd98c0d73",
-        "EventName": "DeleteUser",
-        "EventSource": "iam.amazonaws.com",
-        "EventTime": "2026-05-11T20:15:00+00:00",
-        "ReadOnly": "false",
-        "Resources": [
-          {
-            "ResourceName": "j.alvarez",
-            "ResourceType": "AWS::IAM::User"
-          }
-        ],
-        "Username": "m.okafor"
-      },
-      {
-        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"7f5ac6cd-ccfa-8174-7376-33b42a8c0ab2\",\"eventName\":\"DeleteLoginProfile\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-05-11T20:12:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"j.alvarez\"},\"sourceIPAddress\":\"203.0.113.128\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
-        "EventId": "7f5ac6cd-ccfa-8174-7376-33b42a8c0ab2",
-        "EventName": "DeleteLoginProfile",
-        "EventSource": "iam.amazonaws.com",
-        "EventTime": "2026-05-11T20:12:00+00:00",
-        "ReadOnly": "false",
-        "Resources": [
-          {
-            "ResourceName": "j.alvarez",
-            "ResourceType": "AWS::IAM::User"
-          }
-        ],
-        "Username": "m.okafor"
-      },
-      {
         "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"fbbbd3ef-62ef-896e-53c7-059d7141056d\",\"eventName\":\"DeleteUser\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-04-24T20:15:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"c.duarte\"},\"sourceIPAddress\":\"203.0.113.2\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
         "EventId": "fbbbd3ef-62ef-896e-53c7-059d7141056d",
         "EventName": "DeleteUser",
@@ -312,6 +282,36 @@
         "Resources": [
           {
             "ResourceName": "c.duarte",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"3c31816b-ffeb-5cc1-0059-4471f88778cb\",\"eventName\":\"DeleteUser\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-04-17T20:15:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"j.alvarez\"},\"sourceIPAddress\":\"203.0.113.61\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "3c31816b-ffeb-5cc1-0059-4471f88778cb",
+        "EventName": "DeleteUser",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-04-17T20:15:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "j.alvarez",
+            "ResourceType": "AWS::IAM::User"
+          }
+        ],
+        "Username": "m.okafor"
+      },
+      {
+        "CloudTrailEvent": "{\"awsRegion\":\"us-east-1\",\"eventID\":\"0c4e1a56-cf87-7ba0-4e8f-c5c46abca55a\",\"eventName\":\"DeleteLoginProfile\",\"eventSource\":\"iam.amazonaws.com\",\"eventTime\":\"2026-04-17T20:12:00Z\",\"eventType\":\"AwsApiCall\",\"eventVersion\":\"1.09\",\"managementEvent\":true,\"readOnly\":false,\"recipientAccountId\":\"210987654321\",\"requestParameters\":{\"userName\":\"j.alvarez\"},\"sourceIPAddress\":\"203.0.113.13\",\"userIdentity\":{\"accountId\":\"210987654321\",\"arn\":\"arn:aws:iam::210987654321:user/m.okafor\",\"type\":\"IAMUser\",\"userName\":\"m.okafor\"}}",
+        "EventId": "0c4e1a56-cf87-7ba0-4e8f-c5c46abca55a",
+        "EventName": "DeleteLoginProfile",
+        "EventSource": "iam.amazonaws.com",
+        "EventTime": "2026-04-17T20:12:00+00:00",
+        "ReadOnly": "false",
+        "Resources": [
+          {
+            "ResourceName": "j.alvarez",
             "ResourceType": "AWS::IAM::User"
           }
         ],

@@ -140,39 +140,10 @@
       },
       "parents": [
         {
-          "sha": "37081c091b1d17997c63c83ed8c4c48a2d2a9059"
-        }
-      ],
-      "sha": "ce4596b69ba98f1bb589433f4a1211800d804f0e"
-    },
-    {
-      "author": {
-        "id": 200777464,
-        "login": "posei-ops",
-        "type": "User"
-      },
-      "commit": {
-        "author": {
-          "date": "2026-06-18T22:41:00Z",
-          "name": "posei-ops"
-        },
-        "committer": {
-          "date": "2026-06-18T22:41:00Z",
-          "name": "posei-ops"
-        },
-        "message": "Increase reconciliation batch timeout to 900s"
-      },
-      "committer": {
-        "id": 200777464,
-        "login": "posei-ops",
-        "type": "User"
-      },
-      "parents": [
-        {
           "sha": "feb12801b0653e25bb89af6054a87bfe695995bf"
         }
       ],
-      "sha": "37081c091b1d17997c63c83ed8c4c48a2d2a9059"
+      "sha": "ce4596b69ba98f1bb589433f4a1211800d804f0e"
     },
     {
       "author": {

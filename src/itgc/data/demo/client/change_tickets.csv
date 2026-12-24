@@ -19,7 +19,7 @@ CHG-2017,Validate currency codes on import (ledger-api),Standard,ledger-api,feli
 CHG-2018,Paginate trial balance export (ledger-api),Normal,ledger-api,ivan.rossi@kestrelledger.example,2026-03-25T14:32:00+00:00,wei.chen@kestrelledger.example,2026-03-28T10:32:00+00:00,Closed,,
 CHG-2019,Fix accrual reversal date handling (ledger-api),Normal,ledger-api,kevin.walsh@kestrelledger.example,2026-04-05T15:49:00+00:00,wei.chen@kestrelledger.example,2026-04-08T10:49:00+00:00,Closed,,
 CHG-2020,Upgrade PostgreSQL driver (ledger-api),Standard,ledger-api,maya.haddad@kestrelledger.example,2026-04-16T16:06:00+00:00,wei.chen@kestrelledger.example,2026-04-19T10:06:00+00:00,Closed,,
-CHG-2021,Add audit fields to vendor master (ledger-api),Normal,ledger-api,nils.berg@kestrelledger.example,2026-04-27T17:23:00+00:00,wei.chen@kestrelledger.example,2026-05-02T19:23:00+00:00,Closed,,
+CHG-2021,Add audit fields to vendor master (ledger-api),Normal,ledger-api,nils.berg@kestrelledger.example,2026-04-27T17:23:00+00:00,wei.chen@kestrelledger.example,2026-04-30T10:23:00+00:00,Closed,,
 CHG-2022,Round FX revaluation to 2 dp (ledger-api),Normal,ledger-api,sofia.novak@kestrelledger.example,2026-05-08T14:40:00+00:00,wei.chen@kestrelledger.example,2026-05-11T11:40:00+00:00,Closed,,
 CHG-2023,Retry bank feed download on 503 (ledger-api),Standard,ledger-api,uche.eze@kestrelledger.example,2026-05-19T15:57:00+00:00,wei.chen@kestrelledger.example,2026-05-22T11:57:00+00:00,Closed,,
 CHG-2024,Add period lock check to manual journals (ledger-api),Normal,ledger-api,avery.brooks@kestrelledger.example,2026-05-30T16:14:00+00:00,wei.chen@kestrelledger.example,2026-06-02T11:14:00+00:00,Closed,,
@@ -61,7 +61,8 @@ CHG-2059,Increase RDS storage for ledger database,Normal,,patrick.osei@kestrelle
 CHG-2060,Disable legacy SFTP endpoint,Normal,,remy.dubois@kestrelledger.example,2026-08-05T09:00:00+00:00,,,Rejected,,
 CHG-2061,Roll back bank feed parser (recon-service),Emergency,recon-service,qing.zhang@kestrelledger.example,2026-04-09T07:30:00+00:00,,,Cancelled,Suspected duplicate statement lines; withdrawn after the bank resent the file.,
 CHG-2062,Schedule month-end accruals posting job,Normal,,patrick.osei@kestrelledger.example,2026-01-12T10:00:00+00:00,marcus.okafor@kestrelledger.example,2026-01-14T16:00:00+00:00,Closed,,month-end-accruals
-CHG-2063,Point nightly GL batch at the new FX rates feed,Normal,,patrick.osei@kestrelledger.example,2026-04-20T11:00:00+00:00,patrick.osei@kestrelledger.example,2026-04-21T09:30:00+00:00,Closed,,gl-nightly-close
+CHG-2063,Point nightly GL batch at the new FX rates feed,Normal,,patrick.osei@kestrelledger.example,2026-04-20T11:00:00+00:00,marcus.okafor@kestrelledger.example,2026-04-21T09:30:00+00:00,Closed,,gl-nightly-close
 CHG-2064,Move nightly GL batch to 01:30,Normal,,patrick.osei@kestrelledger.example,2026-05-04T14:00:00+00:00,,,Cancelled,,gl-nightly-close
-CHG-2065,Run month-end accruals at 06:00 after the upstream feed moved,Normal,,patrick.osei@kestrelledger.example,2026-06-12T09:00:00+00:00,marcus.okafor@kestrelledger.example,2026-06-15T11:00:00+00:00,Closed,,month-end-accruals
+CHG-2065,Run month-end accruals at 06:00 after the upstream feed moved,Normal,,patrick.osei@kestrelledger.example,2026-06-08T09:00:00+00:00,marcus.okafor@kestrelledger.example,2026-06-09T11:00:00+00:00,Closed,,month-end-accruals
 CHG-2066,Billing platform cutover: pause invoice sync 3 to 7 August,Normal,,patrick.osei@kestrelledger.example,2026-07-27T10:00:00+00:00,marcus.okafor@kestrelledger.example,2026-07-29T15:00:00+00:00,Closed,,ar-invoice-sync
+CHG-2067,Pause nightly GL batch for 25 minutes of database maintenance,Normal,,remy.dubois@kestrelledger.example,2026-09-10T10:00:00+00:00,marcus.okafor@kestrelledger.example,2026-09-11T15:00:00+00:00,Closed,,gl-nightly-close

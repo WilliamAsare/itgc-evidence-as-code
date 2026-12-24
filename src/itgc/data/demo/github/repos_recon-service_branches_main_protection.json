@@ -7,7 +7,7 @@
       "enabled": false
     },
     "enforce_admins": {
-      "enabled": false
+      "enabled": true
     },
     "required_conversation_resolution": {
       "enabled": false
@@ -25,11 +25,16 @@
       "checks": [
         {
           "app_id": 15368,
-          "context": "ci"
+          "context": "build"
+        },
+        {
+          "app_id": 15368,
+          "context": "unit-tests"
         }
       ],
       "contexts": [
-        "ci"
+        "build",
+        "unit-tests"
       ],
       "strict": false
     },

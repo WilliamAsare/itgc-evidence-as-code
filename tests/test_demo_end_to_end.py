@@ -19,8 +19,8 @@ from typer.testing import CliRunner
 from itgc.cli import app
 from itgc.config import demo_data_dir
 from itgc.engine import registry
-from itgc.engine.models import Conclusion
-from itgc.engine.runner import RunResult
+from itgc.engine.models import Conclusion, Result
+from itgc.engine.runner import ControlResult, RunResult
 from itgc.ipe.models import IPEResult
 from itgc.ipe.verify import verify_run
 from itgc.workpaper.excel import TABS
@@ -72,10 +72,6 @@ SAMPLE_FINDINGS = {
     ("C", "UAR-FY26-Q3", "t.nguyen", True),
     ("C", "UAR-FY26-Q4", "t.nguyen", True),
 }
-OUTSIDE_FINDINGS = {
-    ("A", "UAR-FY26-Q2", "", False),
-    ("C", "UAR-FY26-Q2", "j.alvarez", False),
-}
 
 
 def test_demo_findings_default(demo_run: RunResult) -> None:
@@ -86,7 +82,7 @@ def test_demo_findings_default(demo_run: RunResult) -> None:
 
 
 def test_demo_findings_full_population(demo_run_full: RunResult) -> None:
-    assert _findings(demo_run_full) == SAMPLE_FINDINGS | OUTSIDE_FINDINGS
+    assert _findings(demo_run_full) == SAMPLE_FINDINGS  # nothing further outside the sample
     assert _ac01(demo_run_full).conclusion is Conclusion.NOT_CONCLUDED_IPE
 
 
@@ -101,8 +97,11 @@ def test_demo_outputs_and_integrity(demo_run_full: RunResult) -> None:
     assert any(isinstance(c, str) and c.startswith("- [IPE-AC01-05/UAR-FY26-Q4]")
                for c in summary)
     exc = [c for row in wp["Exceptions"].iter_rows(values_only=True) for c in row if c]
-    assert "3. Deviations identified outside the sample" in exc
-    assert "AC-01.OOS-01" in exc and "AC-01.DEV-01" in exc
+    assert "3. Attribute deviations identified outside the sample" in exc
+    assert "AC-01.DEV-01" in exc
+    cm01 = openpyxl.load_workbook(run.outputs["CM-01"])
+    cells = [c for row in cm01["Exceptions"].iter_rows(values_only=True) for c in row if c]
+    assert "CM-01.DEV-01" in cells and "CM-01.OOS-01" in cells
     rollup = openpyxl.load_workbook(run.outputs["ROLLUP"])
     assert rollup.sheetnames == ["Control Summary", "Deficiency Listing", "Framework Mappings"]
     md = run.outputs["SUMMARY"].read_text(encoding="utf-8")
@@ -114,25 +113,59 @@ def test_demo_summary_fits_on_a_page(demo_run_full: RunResult) -> None:
     (every deviation in full, plus the framework table, which is in the roll-up)."""
     md = demo_run_full.outputs["SUMMARY"].read_text(encoding="utf-8")
     assert len(md.splitlines()) <= 70
-    findings = [ln for ln in md.splitlines() if ln.startswith("- **") and " deviation(s) " in ln]
+    findings = [ln for ln in md.splitlines() if ln.startswith("- **")
+                and " attribute deviation(s) " in ln]
     assert len(findings) == len({cr.control_id for cr in demo_run_full.controls
                                  if cr.deviations})
     ac02 = next(ln for ln in findings if ln.startswith("- **AC-02**"))
-    assert "6 deviation(s) (6 in sample; attribute A x2, B x2, C x2)" in ac02
-    ac05 = next(ln for ln in findings if ln.startswith("- **AC-05**"))
-    assert ac05.endswith(" and 1 more.") and ac05.count("`") == 8
+    assert ac02 == ("- **AC-02** In sample: 2 item(s) with exceptions, 3 attribute deviation(s) "
+                    "(A x1, B x2): `E1011`, `E1028`.")
     assert "20 control workpaper(s)" in md
     cm02 = next(ln for ln in findings if ln.startswith("- **CM-02**"))
-    assert "8 deviation(s) (3 in sample, 5 outside;" in cm02
+    assert cm02 == ("- **CM-02** In sample: 1 item(s) with exceptions, 1 attribute deviation(s) "
+                    "(A x1): `ledger-api#421`. Outside sample: 1 item(s) with exceptions, 1 "
+                    "attribute deviation(s) (B x1): `ledger-api#435`.")
+
+
+CLEAN_CONTROLS = {"AC-06", "AC-09", "CM-03", "OP-01", "OP-04", "SD-02"}
+
+
+@pytest.mark.parametrize("fixture", ["demo_run", "demo_run_full"])
+def test_demo_conclusions(fixture: str, request: pytest.FixtureRequest) -> None:
+    """Six controls conclude Effective, AC-01 is held by its IPE exception, the rest fail in
+    the sample itself, so the picture is the same with and without --full-population."""
+    run: RunResult = request.getfixturevalue(fixture)
+    by_conclusion = {c: {cr.control_id for cr in run.controls if cr.conclusion is c}
+                     for c in Conclusion}
+    assert by_conclusion[Conclusion.EFFECTIVE] == CLEAN_CONTROLS
+    assert by_conclusion[Conclusion.NOT_CONCLUDED_IPE] == {"AC-01"}
+    assert len(by_conclusion[Conclusion.EXCEPTIONS]) == 13
+    for cr in run.controls:
+        assert bool(cr.sample_deviations) == (cr.control_id not in CLEAN_CONTROLS), cr.control_id
+
+
+def test_demo_plants_one_or_two_items_per_failing_control(demo_run_full: RunResult) -> None:
+    for cr in demo_run_full.controls:
+        failed = {d.occurrence_key for d in cr.deviations}
+        assert len(failed) == 0 if cr.control_id in CLEAN_CONTROLS else 1 <= len(failed) <= 2
+
+
+def test_demo_full_population_adds_findings(demo_run_full: RunResult) -> None:
+    assert {cr.control_id for cr in demo_run_full.controls if cr.outside_deviations} == {
+        "AC-08", "CM-01", "CM-02", "OP-02", "OP-03"}
+
+
+def _assert_every_attribute_passed(cr: ControlResult) -> None:
+    """Effective because each attribute was tested and passed, not because nothing was tested."""
+    assert cr.conclusion is Conclusion.EFFECTIVE and not cr.deviations
+    for a in cr.definition.attributes:
+        assert any(t.summary(a.id) is Result.PASS for t in cr.sample_tests), a.id
 
 
 AC02_FINDINGS = {
     ("A", "IAM:t.nguyen"),      # terminated 2026-05-15, console + key still active
     ("B", "IAM:t.nguyen"),      # never removed
-    ("C", "IAM:t.nguyen"),      # key used 2026-11-30
     ("B", "IAM:r.castillo"),    # removed 3 business days after termination
-    ("A", "GitHub:bholt"),      # still a GitHub org member
-    ("C", "IAM:b.holt"),        # activity two days after termination
 }
 
 
@@ -146,16 +179,14 @@ def test_demo_ac02(demo_run: RunResult) -> None:
     # o.adeyemi never had an account: every attribute N/A, not a pass.
     adeyemi = next(t for t in cr.sample_tests if "Adeyemi" in t.occurrence.label)
     assert {r.result.value for r in adeyemi.results} == {"N/A"}
-    # b.holt: removed on time (Fri -> Mon) even though he used access in between.
+    # b.holt: removed on time (Fri -> Mon); activity on the termination day is allowed.
     holt = next(t for t in cr.sample_tests if "Holt" in t.occurrence.label)
-    assert holt.summary("B").value == "Pass"
+    assert {holt.summary(a).value for a in "ABC"} == {"Pass"}
 
 
 AC03_FINDINGS = {
-    ("A", "AWS user:r.dubois", ""),       # admin via inline policy, not on register
-    ("A", "GitHub owner:rkhan-kl", ""),   # org owner, not on register
-    ("B", "AWS user:p.osei", ""),         # admin without MFA
-    ("C", "AWS root", "2026-07-22"),      # root used, not in break-glass log
+    ("A", "AWS user:r.dubois", ""),  # admin via inline policy, not on register
+    ("B", "AWS role:OrganizationAccountAccessRole", ""),  # admin role assumable without MFA
 }
 
 
@@ -171,16 +202,13 @@ def test_demo_ac03(demo_run: RunResult) -> None:
     assert {(d.attribute_id, d.occurrence_key, d.sub_item) for d in cr.deviations} == AC03_FINDINGS
     root = next(t for t in cr.sample_tests if t.occurrence.key == "AWS root")
     assert root.summary("B").value == "Pass" and root.summary("D").value == "Pass"
-    assert any(r.sub_item == "2026-02-10" and r.result.value == "Pass" for r in root.results)
+    assert {r.sub_item for r in root.results if r.attribute_id == "C"
+            and r.result.value == "Pass"} == {"2026-02-10", "2026-07-22"}  # both logged
 
 
 CM01_SAMPLE_FINDINGS = {
-    ("A", "recon-service@37081c0"),  # direct push to main, no ticket
-    ("C", "recon-service@37081c0"),
-    ("B", "recon-service#126"),      # merged with failing unit-tests
-    ("A", "ledger-api#419"),         # no change ticket referenced
+    ("A", "ledger-api#419"),  # no change ticket referenced
     ("C", "ledger-api#419"),
-    ("C", "ledger-api#432"),         # ticket approved the day after merge
 }
 CM01_OUTSIDE_FINDINGS = {("C", "ledger-api#439")}  # ticket approved by the change author
 
@@ -190,11 +218,11 @@ def test_demo_cm01_seed_puts_planted_exceptions_in_sample(demo_run: RunResult) -
     assert not cr.ipe_exceptions
     assert cr.sample is not None
     assert cr.sample.seed_material == "20261219:CM-01"
-    assert (cr.sample.population_size, len(cr.sample.items)) == (53, 25)
+    assert (cr.sample.population_size, len(cr.sample.items)) == (52, 25)
     assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == CM01_SAMPLE_FINDINGS
     assert cr.conclusion.value.startswith("Exceptions")
-    push = next(r for r in cr.ipe_results if r.check_id == "IPE-CM01-02/recon-service")
-    assert [d.explained for d in push.differences] == [True]
+    history = next(r for r in cr.ipe_results if r.check_id == "IPE-CM01-02/recon-service")
+    assert not history.differences  # no direct pushes: CM-03 enforces pull requests
 
 
 def test_demo_cm01_full_population_finds_outside_sample(demo_run_full: RunResult) -> None:
@@ -210,8 +238,6 @@ def test_demo_cm01_full_population_finds_outside_sample(demo_run_full: RunResult
 
 
 AC04_FINDINGS = {
-    ("B", "AWS user:d.whitfield"),           # approved the morning after creation
-    ("C", "AWS user:e.morrison"),            # approved by a peer
     ("D", "AWS user:n.patel"),               # DataEngineering granted, not requested
     ("A", "GitHub member:dwhitfield-data"),  # no request
     ("B", "GitHub member:dwhitfield-data"),
@@ -232,11 +258,8 @@ def test_demo_ac04(demo_run: RunResult) -> None:
 
 
 AC05_FINDINGS = {
-    ("A", "IAM user:svc-datadog-int", ""),          # no owner tag
-    ("A", "IAM user:svc-monitoring", ""),           # owner left 2026-09-11
-    ("B", "IAM user:svc-legacy-ftp", "key 1"),      # 144 days old
-    ("C", "IAM user:svc-backup-agent", "key 2"),    # never used in 68 days
-    ("D", "IAM user:svc-reporting-etl", ""),        # console password in use
+    ("A", "IAM user:svc-monitoring", ""),       # owner left 2026-09-11
+    ("B", "IAM user:svc-legacy-ftp", "key 1"),  # 144 days old
 }
 
 
@@ -247,18 +270,8 @@ def test_demo_ac05(demo_run: RunResult) -> None:
     assert {(d.attribute_id, d.occurrence_key, d.sub_item) for d in cr.deviations} == AC05_FINDINGS
 
 
-CM02_SAMPLE_FINDINGS = {
-    ("A", "ledger-api#421"),     # approver also pushed commits to the PR
-    ("B", "recon-service#128"),  # author merged own PR
-    ("C", "ledger-api#442"),     # only approval predates the final commit
-}
-CM02_OUTSIDE_FINDINGS = {
-    ("B", "ledger-api#435"),         # author merged own PR
-    ("B", "ledger-api#419"),         # hotfix merged by its author, no review
-    ("C", "ledger-api#419"),
-    ("B", "recon-service@37081c0"),  # direct push
-    ("C", "recon-service@37081c0"),
-}
+CM02_SAMPLE_FINDINGS = {("A", "ledger-api#421")}  # approver also pushed commits to the PR
+CM02_OUTSIDE_FINDINGS = {("B", "ledger-api#435")}  # author merged own PR
 
 
 def test_demo_cm02(demo_run: RunResult, demo_run_full: RunResult) -> None:
@@ -275,30 +288,19 @@ def test_demo_cm02(demo_run: RunResult, demo_run_full: RunResult) -> None:
     assert len(commits) == 1 and commits[0].controls == ["CM-01", "CM-02", "CM-04"]
 
 
-AC06_FINDINGS = {
-    ("A", "AWS account:210987654321", ""),  # minimum length 8, symbols not required
-    ("C", "AWS account:210987654321", "p.osei"),  # admin console user without MFA (AC-03)
-    ("C", "AWS account:210987654321", "svc-reporting-etl"),  # service console login (AC-05)
-    ("D", "GitHub organization:kestrel-ledger", ""),  # 2FA not required
-}
-
-
 def test_demo_ac06(demo_run: RunResult) -> None:
     cr = next(c for c in demo_run.controls if c.control_id == "AC-06")
     assert not cr.ipe_exceptions and cr.sample is not None and cr.sample.population_size == 2
     assert cr.sample.method.startswith("Not sampled")
-    assert {(d.attribute_id, d.occurrence_key, d.sub_item) for d in cr.deviations} == AC06_FINDINGS
+    _assert_every_attribute_passed(cr)
     trail = [e for e in demo_run.ctx.store.records
              if e.raw_path.endswith("LookupEvents_EventSource_iam.amazonaws.com.json")]
     assert len(trail) == 1 and {"AC-02", "AC-04", "AC-06"} <= set(trail[0].controls)
 
 
 AC07_FINDINGS = {
-    ("A", "Database user:ledger-prod/m_haddad"),   # developer write access, not on register
+    ("A", "Database user:ledger-prod/m_haddad"),    # developer write access, not on register
     ("B", "Database user:ledger-prod/dba_shared"),  # shared DBA login
-    ("B", "IAM user:svc-reporting-etl"),            # service credential with console password
-    ("C", "Database user:recon-prod/app_recon"),    # recon-prod: pgaudit not loaded
-    ("C", "Database user:recon-prod/postgres"),
 }
 
 
@@ -312,7 +314,6 @@ def test_demo_ac07(demo_run: RunResult) -> None:
 AC08_SAMPLE_FINDINGS = {
     ("A", "UAR-FY26-Q4", "user:d.whitfield"),    # omitted from the listing (AC-01 IPE)
     ("A", "UAR-FY26-Q4", "user:svc-recon-batch"),
-    ("B", "UAR-FY26-Q3", "user:g.ferreira"),     # deleted 2026-06-30, listed on 07-06 extract
 }
 
 
@@ -331,35 +332,21 @@ def test_demo_ac08(demo_run: RunResult, demo_run_full: RunResult) -> None:
     assert len(trail) == 1 and {"AC-02", "AC-04", "AC-06", "AC-08"} <= set(trail[0].controls)
 
 
-AC09_FINDINGS = {
-    ("A", "AWS account:210987654321"),  # org-security-trail stopped 7h35m on 2026-03-14
-    ("C", "AWS account:210987654321"),  # log bucket deletable: no Object Lock, MFA delete, deny
-}
-
-
 def test_demo_ac09(demo_run: RunResult) -> None:
     cr = next(c for c in demo_run.controls if c.control_id == "AC-09")
     assert not cr.ipe_exceptions
-    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == AC09_FINDINGS
+    _assert_every_attribute_passed(cr)
     trail_list = next(r for r in cr.ipe_results if r.check_id == "IPE-AC09-01")
     assert [d.key.rsplit("/", 1)[-1] for d in trail_list.explained] == ["eu-sandbox-trail"]
-
-
-CM03_FINDINGS = {
-    ("A", "ledger-api:main"),  # ruleset does not dismiss stale approvals (CM-02 PR #442)
-    ("B", "recon-service:main"),  # admins not enforced; override used for the direct push
-}
 
 
 def test_demo_cm03(demo_run: RunResult) -> None:
     cr = next(c for c in demo_run.controls if c.control_id == "CM-03")
     assert not cr.ipe_exceptions
-    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == CM03_FINDINGS
+    _assert_every_attribute_passed(cr)
 
 
 CM04_FINDINGS = {
-    ("A", "ledger-api#419"), ("B", "ledger-api#419"),  # hotfix: no review, no ticket
-    ("A", "recon-service@37081c0"), ("B", "recon-service@37081c0"),  # direct push
     ("A", "ledger-api#424"),  # CHG-2014 approved 4 business days after deployment
     ("B", "recon-service#139"),  # CHG-2053 records no emergency reason
 }
@@ -368,19 +355,10 @@ CM04_FINDINGS = {
 def test_demo_cm04(demo_run: RunResult) -> None:
     cr = next(c for c in demo_run.controls if c.control_id == "CM-04")
     assert not cr.ipe_exceptions
-    assert cr.sample is not None and cr.sample.population_size == 5
+    assert cr.sample is not None and cr.sample.population_size == 3
     assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == CM04_FINDINGS
     tickets = next(r for r in cr.ipe_results if r.check_id == "IPE-CM04-02")
     assert [d.key for d in tickets.explained] == ["CHG-2061"]  # cancelled, never deployed
-
-
-OP01_SAMPLE_FINDINGS = {
-    ("A", "recon-prod 2025-11-06 05:00"),   # snapshot failed, no incident raised
-    ("A", "ledger-prod 2026-04-14 05:00"),  # no job started at all (missed run)
-}
-OP01_OUTSIDE_FINDINGS = {
-    ("B", "kestrel-finance-exports 2026-05-07 05:00"),  # INC-3094 resolved 6 days later
-}
 
 
 def test_demo_op01(demo_run: RunResult, demo_run_full: RunResult) -> None:
@@ -388,21 +366,22 @@ def test_demo_op01(demo_run: RunResult, demo_run_full: RunResult) -> None:
     assert not cr.ipe_exceptions
     assert cr.sample is not None
     assert (cr.sample.population_size, len(cr.sample.items)) == (971, 20)
-    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == OP01_SAMPLE_FINDINGS
+    _assert_every_attribute_passed(cr)
     keys = {t.occurrence.key: t for t in cr.sample_tests}
     # Planted non-exceptions in the sample: ticketed and resolved, and retried in the window.
     assert keys["ledger-prod 2025-10-16 05:00"].summary("B").value == "Pass"
     assert "after 1 failed attempt" in keys["kestrel-finance-exports 2026-03-09 05:00"] \
         .results[0].comment
     full = next(c for c in demo_run_full.controls if c.control_id == "OP-01")
-    outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
-    assert outside == OP01_OUTSIDE_FINDINGS
+    assert not full.deviations
+    partial = next(t for t in full.outside_tests
+                   if t.occurrence.key == "kestrel-finance-exports 2026-05-07 05:00")
+    assert partial.summary("B").value == "Pass"  # INC-3094 resolved the next business day
 
 
 OP02_SAMPLE_FINDINGS = {("A", "ledger-prod 2026-01-01 to 2026-03-31")}  # no restore test
 OP02_OUTSIDE_FINDINGS = {
-    ("B", "recon-prod 2026-01-01 to 2026-03-31"),   # log says Pass, restore job FAILED
-    ("B", "ledger-prod 2025-10-01 to 2025-12-31"),  # tester reviewed their own test
+    ("B", "recon-prod 2026-01-01 to 2026-03-31"),  # log says Pass, restore job FAILED
 }
 
 
@@ -442,27 +421,18 @@ def test_demo_op03(demo_run: RunResult, demo_run_full: RunResult) -> None:
     assert outside == OP03_OUTSIDE_FINDINGS
 
 
-OP04_FINDINGS = {
-    ("A", "month-end-accruals 2026-06-10 11:20"),  # rescheduled; ticket approved 5 days later
-    ("A", "gl-nightly-close 2026-09-14 14:00"),    # paused and resumed with no ticket
-    ("B", "gl-nightly-close 2026-04-22 15:40"),    # approved by the engineer who made it
-}
-
-
 def test_demo_op04(demo_run: RunResult) -> None:
     cr = next(c for c in demo_run.controls if c.control_id == "OP-04")
     assert not cr.ipe_exceptions
     assert cr.sample is not None
     assert (cr.sample.population_size, len(cr.sample.items)) == (6, 6)  # all changes tested
-    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == OP04_FINDINGS
+    _assert_every_attribute_passed(cr)
     tickets = next(r for r in cr.ipe_results if r.check_id == "IPE-OP04-03")
     assert [d.key for d in tickets.explained] == ["CHG-2064"]  # cancelled, never made
 
 
 OP05_SAMPLE_FINDINGS = {("C", "INC-3057"),  # P1 with no root cause
                         ("B", "INC-3062")}  # P2 resolved in 6 business days (SLA 3)
-OP05_OUTSIDE_FINDINGS = {("B", "INC-3063"),  # still in progress at extraction
-                         ("A", "INC-3108")}  # no priority and no assignee
 
 
 def test_demo_op05(demo_run: RunResult, demo_run_full: RunResult) -> None:
@@ -474,14 +444,11 @@ def test_demo_op05(demo_run: RunResult, demo_run_full: RunResult) -> None:
     scope = next(r for r in cr.ipe_results if r.check_id == "IPE-OP05-03")
     assert [d.key for d in scope.explained] == ["INC-3077", "INC-3109"]  # cancelled
     full = next(c for c in demo_run_full.controls if c.control_id == "OP-05")
-    outside = {(d.attribute_id, d.occurrence_key) for d in full.deviations if not d.in_sample}
-    assert outside == OP05_OUTSIDE_FINDINGS
+    assert not full.outside_deviations
 
 
 SD01_FINDINGS = {
     ("A", "REL-103"),            # UAT signed off by an engineer
-    ("C", "REL-104"),            # conversion validated after go-live
-    ("B", "REL-105"),            # recorded as minor; go-live approved after go-live
     ("A", "ledger-api v5.0.0"),  # major release on GitHub, not in the register
     ("B", "ledger-api v5.0.0"),
     ("C", "ledger-api v5.0.0"),
@@ -498,20 +465,12 @@ def test_demo_sd01(demo_run: RunResult) -> None:
     assert sorted(d.key for d in github.explained) == ["REL-105", "ledger-api v5.0.0"]
 
 
-SD02_FINDINGS = {
-    ("B", "MIG-202"),  # one GL balance 1,250.00 lower in the target
-    ("C", "MIG-202"),  # reconciler signed off own work, after go-live
-    ("A", "MIG-203"),  # 12 bank statement lines lost
-    ("B", "MIG-203"),
-}
-
-
 def test_demo_sd02(demo_run: RunResult) -> None:
     cr = next(c for c in demo_run.controls if c.control_id == "SD-02")
     assert not cr.ipe_exceptions
     assert cr.sample is not None
     assert (cr.sample.population_size, len(cr.sample.items)) == (3, 3)
-    assert {(d.attribute_id, d.occurrence_key) for d in cr.deviations} == SD02_FINDINGS
+    _assert_every_attribute_passed(cr)
     redone = next(r for r in cr.ipe_results if r.check_id == "IPE-SD02-03")
     assert (redone.count_a, redone.count_b) == (6, 6)
     manifest = {e["raw_path"] for e in json.loads(

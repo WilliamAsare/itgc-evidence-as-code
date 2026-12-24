@@ -25,7 +25,10 @@ This tool treats every population as IPE:
 
 The output is a Big 4-style Excel workpaper per control (Summary, Population,
 IPE Validation, Sample, Test Results, Exceptions), a roll-up with a deficiency
-listing, and a one-page Markdown summary.
+listing, and a one-page Markdown summary. The tool never classifies severity: the
+deficiency listing has blank columns for the auditor to record the
+classification, compensating controls, accounts and assertions affected,
+likelihood and magnitude, remediation, and conclusion.
 
 ## 30-second demo
 
@@ -37,10 +40,20 @@ pip install -e .
 itgc run --demo --full-population
 ```
 
-The demo finds that the Q4 access review listing is missing two accounts that
-existed in IAM. AC-01 is therefore reported as *Not concluded: IPE exception
-unresolved*, even though testing still found a self-review and unactioned
-removals. See [docs/demo-data.md](docs/demo-data.md) for every planted exception.
+The headline finding is an IPE exception: the Q4 access review listing is missing
+two accounts that existed in IAM. AC-01 is therefore reported as *Not concluded:
+IPE exception unresolved*, even though testing still found a self-review and
+unactioned removals.
+
+Of the other 19 controls, 6 conclude *Effective* and 13 conclude *Exceptions
+noted*, each with one or two planted exceptions. For five controls,
+`--full-population` also finds an exception outside the sample. See
+[docs/demo-data.md](docs/demo-data.md) for every planted exception and which
+controls are clean.
+
+Every output reports failed items and failed attributes separately, in and
+outside the sample. One access review that fails two attributes is one item with
+exceptions and two attribute deviations.
 
 ```bash
 itgc verify runs/<run id>     # recompute every evidence hash and the manifest hash
