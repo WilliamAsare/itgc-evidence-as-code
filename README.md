@@ -30,15 +30,41 @@ deficiency listing has blank columns for the auditor to record the
 classification, compensating controls, accounts and assertions affected,
 likelihood and magnitude, remediation, and conclusion.
 
-## 30-second demo
+## Quick start: 30-second demo
 
-Synthetic data, no credentials:
+You need Python 3.11 or later and Git. The demo uses synthetic data and needs no
+credentials.
+
+**macOS or Linux**
 
 ```bash
-python -m venv .venv && source .venv/Scripts/activate   # Windows Git Bash / MSYS2
+git clone https://github.com/WilliamAsare/itgc-evidence-as-code.git
+cd itgc-evidence-as-code
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e .
 itgc run --demo --full-population
 ```
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/WilliamAsare/itgc-evidence-as-code.git
+cd itgc-evidence-as-code
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e .
+itgc run --demo --full-population
+```
+
+In Git Bash on Windows, activate with `source .venv/Scripts/activate` instead.
+
+The run prints its results and the folder it wrote, `runs/<run id>/`. Open these
+first:
+
+1. `summary.md`: one page with the result for every control.
+2. `ITGC_Rollup.xlsx`: the same results, plus the deficiency listing.
+3. `workpapers/`: one Excel workpaper per control, with the full detail.
 
 The headline finding is an IPE exception: the Q4 access review listing is missing
 two accounts that existed in IAM. AC-01 is therefore reported as *Not concluded:
@@ -60,6 +86,71 @@ itgc verify runs/<run id>     # recompute every evidence hash and the manifest h
 itgc list-controls
 itgc mappings --control AC-02   # COBIT 2019 and NIST SP 800-53 Rev. 5 references
 ```
+
+## Run it on your own environment
+
+The tool only reads from AWS, GitHub and Jira. See [Safety](#safety) for how that
+is enforced. Get permission from the system owners first.
+
+**1. Create your config.** Copy the example. `itgc.yaml` is git-ignored.
+
+```bash
+cp itgc.example.yaml itgc.yaml
+```
+
+Set at least the entity, audit period, sampling seed, `aws.profile` and
+`aws.region`. For GitHub, set `github.org` and `github.production_repos`. If you
+are not using GitHub, delete the `github.org` line. Otherwise the run stops and
+asks for a token.
+
+**2. Set up credentials.** They never go in the config file.
+
+- **AWS:** a named profile with read-only access. Start with the AWS managed policy
+  `SecurityAudit`.
+- **GitHub:** a read-only token in `GITHUB_TOKEN`. Some checks need an organization
+  owner's token; see [Safety](#safety).
+- **Jira (optional):** `JIRA_EMAIL` and `JIRA_API_TOKEN`.
+
+```bash
+export GITHUB_TOKEN=...        # PowerShell: $env:GITHUB_TOKEN = "..."
+```
+
+**3. Start with one control.** AC-09 needs only AWS:
+
+```bash
+itgc run --config itgc.yaml --control AC-09
+```
+
+**4. Add the client's reports.** Most controls also need reports the tool can't pull
+itself, such as the HR roster. Each path is set under `sources:`, relative to the
+config file. Delete the lines for reports you don't have.
+
+| To run | You need |
+|---|---|
+| AC-09 | AWS |
+| AC-06, CM-03 | AWS and GitHub |
+| AC-05 | AWS, `hr_roster`, `identity_map` |
+| AC-01 | AWS, `hr_roster`, `identity_map`, `access_review_header`, `access_review_lines` |
+
+If a control is missing a source, the run stops before collecting anything and
+names it. The demo's files in `src/itgc/data/demo/client/` show the format: use the
+same column names. Beside each report, add a `<file>.meta.yaml` like the demo's, to
+record who ran the report, when, and with what parameters.
+
+**5. Run the rest.** Repeat `--control` to pick controls, or leave it out to run all
+20:
+
+```bash
+itgc run --config itgc.yaml --control AC-01 --control AC-05
+itgc run --config itgc.yaml --full-population
+```
+
+CloudTrail and the GitHub audit log only keep recent history, so a live run over a
+full year can raise IPE exceptions for the part of the period they don't cover. That
+is a real evidence gap, not an error.
+
+`runs/` will hold real user names, account IDs and client reports. It is
+git-ignored; store it as you would any audit evidence.
 
 ## Options that matter to an auditor
 
